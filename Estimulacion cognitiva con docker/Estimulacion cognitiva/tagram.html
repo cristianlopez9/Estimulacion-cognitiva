@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tangram Interactivo - Dos Cuadros</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #e6f2ff;
+            padding: 20px;
+            min-height: 100vh;
+            margin: 0;
+        }
+       
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.5);
+        }
+       
+        .subtitle {
+            color: #34495e;
+            text-align: center;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+       
+        .game-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+        }
+       
+        .tangram-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+       
+        .tangram-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            background-color: #ffffff;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+       
+        .tangram-piece {
+            position: absolute;
+            transition: all 0.5s ease;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+        }
+       
+        .movable {
+            cursor: move;
+        }
+       
+        .controls {
+            margin: 20px 0;
+            text-align: center;
+        }
+       
+        .figure-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            max-width: 800px;
+            margin: 0 auto 20px;
+        }
+       
+        button {
+            padding: 8px 16px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+       
+        button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+       
+        .reset-btn {
+            background-color: #e74c3c;
+        }
+       
+        .reset-btn:hover {
+            background-color: #c0392b;
+        }
+       
+        .scatter-btn {
+            background-color: #f39c12;
+        }
+       
+        .scatter-btn:hover {
+            background-color: #d35400;
+        }
+       
+        .instructions {
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 15px;
+            background-color: rgba(255,255,255,0.8);
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border: 1px solid #b3d9ff;
+        }
+       
+        .figure-name {
+            font-weight: bold;
+            margin-top: 20px;
+            color: #2c3e50;
+            background-color: rgba(255,255,255,0.7);
+            padding: 8px 15px;
+            border-radius: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+       
+        /* Colores específicos para cada pieza */
+        .piece1 { border-bottom-color: #e74c3c; } /* Rojo */
+        .piece2 { border-bottom-color: #3498db; } /* Azul */
+        .piece3 { border-bottom-color: #2ecc71; } /* Verde */
+        .piece4 { background-color: #f1c40f; }   /* Amarillo */
+        .piece5 { border-bottom-color: #9b59b6; } /* Morado */
+        .piece6 { border-bottom-color: #e67e22; } /* Naranja */
+        .piece7 { background-color: #1abc9c; }    /* Turquesa */
+
+        /* Estilos para el cronómetro y puntuación */
+        .game-info {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .timer, .score {
+            background-color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+            min-width: 150px;
+        }
+        
+        .timer-value, .score-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .timer-label, .score-label {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+        
+        .timer.warning {
+            background-color: #ffeaa7;
+        }
+        
+        .timer.danger {
+            background-color: #fab1a0;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Estilos para la sección de resultados */
+        .results-container {
+            display: none;
+            width: 100%;
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .results-title {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        
+        .chart-container {
+            width: 100%;
+            height: 300px;
+            margin-bottom: 20px;
+        }
+        
+        .results-summary {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+        
+        .result-item {
+            text-align: center;
+        }
+        
+        .result-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #3498db;
+        }
+        
+        .result-label {
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .validate-btn {
+            background-color: #2ecc71;
+        }
+        
+        .validate-btn:hover {
+            background-color: #27ae60;
+        }
+    </style>
+</head>
+<body>
+    
+    <h1>Tangram Interactivo - Dos Cuadros</h1>
+    <div class="subtitle">Mueve las piezas en el Tangram 1 y ve la solución en el Tangram 2</div>
+    <button onclick="window.history.back()" class="back-button">volver menu</button>
+    <div class="instructions">
+        <p>Arrastra las piezas del Tangram 1 para formar figuras. Selecciona una figura de los botones para ver su solución en el Tangram 2.</p>
+        <p>Usa las teclas 'A' y 'D' para rotar la pieza seleccionada (haz clic primero en una pieza del Tangram 1 para seleccionarla).</p>
+    </div>
+   
+    <div class="game-info">
+        <div class="timer">
+            <div class="timer-label">TIEMPO RESTANTE</div>
+            <div class="timer-value" id="timer">05:00</div>
+        </div>
+        <div class="score">
+            <div class="score-label">PUNTUACIÓN</div>
+            <div class="score-value" id="score">0</div>
+        </div>
+    </div>
+   
+    <div class="figure-buttons">
+        <button data-figure="square">Cuadrado</button>
+        <button data-figure="dog">Perro</button>
+        <button data-figure="cat">Gato</button>
+        <button data-figure="duck">Pato</button>
+        <button data-figure="lion">León</button>
+        <button data-figure="tiger">Tigre</button>
+        <button data-figure="person">Persona</button>
+        <button data-figure="bird">Pájaro</button>
+    </div>
+
+    <div class="game-container">
+        <!-- Tangram 1 - Interactivo -->
+        <div class="tangram-box">
+            <h3>Tangram 1 (Interactivo)</h3>
+            <div class="tangram-container" id="tangram-container-1">
+                <!-- Piezas del Tangram -->
+                <!-- Triángulo grande 1 -->
+                <div class="tangram-piece piece1 movable" style="width: 0; height: 0; border-left: 140px solid transparent; border-right: 0px solid transparent; border-bottom: 140px solid #e74c3c;"></div>
+               
+                <!-- Triángulo grande 2 -->
+                <div class="tangram-piece piece2 movable" style="width: 0; height: 0; border-left: 140px solid transparent; border-right: 0px solid transparent; border-bottom: 140px solid #3498db;"></div>
+               
+                <!-- Triángulo mediano -->
+                <div class="tangram-piece piece3 movable" style="width: 0; height: 0; border-left: 100px solid transparent; border-right: 0px solid transparent; border-bottom: 100px solid #2ecc71;"></div>
+               
+                <!-- Cuadrado -->
+                <div class="tangram-piece piece4 movable" style="width: 70px; height: 70px; background-color: #f1c40f;"></div>
+               
+                <!-- Triángulo pequeño 1 -->
+                <div class="tangram-piece piece5 movable" style="width: 0; height: 0; border-left: 70px solid transparent; border-right: 0px solid transparent; border-bottom: 70px solid #9b59b6;"></div>
+               
+                <!-- Triángulo pequeño 2 -->
+                <div class="tangram-piece piece6 movable" style="width: 0; height: 0; border-left: 70px solid transparent; border-right: 0px solid transparent; border-bottom: 70px solid #e67e22;"></div>
+               
+                <!-- Paralelogramo -->
+                <div class="tangram-piece piece7 movable" style="width: 100px; height: 50px; transform: skew(45deg); background-color: #1abc9c;"></div>
+            </div>
+           
+            <div class="controls">
+                <button class="reset-btn" data-container="1">Reiniciar</button>
+                <button class="scatter-btn" data-container="1">Separar</button>
+                <button class="validate-btn" id="validate-btn">Validar Figura</button>
+            </div>
+            <div class="figure-name" id="current-figure-1">Tangram 1 - Listo</div>
+        </div>
+
+        <!-- Tangram 2 - Solución -->
+        <div class="tangram-box">
+            <h3>Tangram 2 (Solución)</h3>
+            <div class="tangram-container" id="tangram-container-2">
+                <!-- Piezas del Tangram -->
+                <!-- Triángulo grande 1 -->
+                <div class="tangram-piece piece1" style="width: 0; height: 0; border-left: 140px solid transparent; border-right: 0px solid transparent; border-bottom: 140px solid #e74c3c;"></div>
+               
+                <!-- Triángulo grande 2 -->
+                <div class="tangram-piece piece2" style="width: 0; height: 0; border-left: 140px solid transparent; border-right: 0px solid transparent; border-bottom: 140px solid #3498db;"></div>
+               
+                <!-- Triángulo mediano -->
+                <div class="tangram-piece piece3" style="width: 0; height: 0; border-left: 100px solid transparent; border-right: 0px solid transparent; border-bottom: 100px solid #2ecc71;"></div>
+               
+                <!-- Cuadrado -->
+                <div class="tangram-piece piece4" style="width: 70px; height: 70px; background-color: #f1c40f;"></div>
+               
+                <!-- Triángulo pequeño 1 -->
+                <div class="tangram-piece piece5" style="width: 0; height: 0; border-left: 70px solid transparent; border-right: 0px solid transparent; border-bottom: 70px solid #9b59b6;"></div>
+               
+                <!-- Triángulo pequeño 2 -->
+                <div class="tangram-piece piece6" style="width: 0; height: 0; border-left: 70px solid transparent; border-right: 0px solid transparent; border-bottom: 70px solid #e67e22;"></div>
+               
+                <!-- Paralelogramo -->
+                <div class="tangram-piece piece7" style="width: 100px; height: 50px; transform: skew(45deg); background-color: #1abc9c;"></div>
+            </div>
+           
+            <div class="controls">
+                <button class="reset-btn" data-container="2">Reiniciar</button>
+            </div>
+            <div class="figure-name" id="current-figure-2">Tangram 2 - Selecciona una figura</div>
+        </div>
+    </div>
+
+    <!-- Sección de resultados -->
+    <div class="results-container" id="results-container">
+        <h2 class="results-title">Resultados del Juego</h2>
+        
+        <div class="results-summary">
+            <div class="result-item">
+                <div class="result-value" id="final-score">0</div>
+                <div class="result-label">PUNTUACIÓN FINAL</div>
+            </div>
+            <div class="result-item">
+                <div class="result-value" id="figures-completed">0/8</div>
+                <div class="result-label">FIGURAS COMPLETADAS</div>
+            </div>
+            <div class="result-item">
+                <div class="result-value" id="time-used">00:00</div>
+                <div class="result-label">TIEMPO UTILIZADO</div>
+            </div>
+        </div>
+        
+        <div class="chart-container">
+            <canvas id="results-chart"></canvas>
+        </div>
+        
+        <div class="action-buttons">
+            <button class="reset-btn" id="play-again-btn">Jugar de Nuevo</button>
+            <button onclick="window.history.back()">Volver al Menú</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Soluciones para las figuras
+        const solutions = {
+            square: {
+                name: "Cuadrado",
+                positions: [
+                    { top: '60px', left: '60px', transform: 'rotate(0deg)' },
+                    { top: '60px', left: '200px', transform: 'rotate(90deg)' },
+                    { top: '200px', left: '130px', transform: 'rotate(225deg)' },
+                    { top: '200px', left: '200px', transform: 'rotate(45deg)' },
+                    { top: '270px', left: '200px', transform: 'rotate(0deg)' },
+                    { top: '270px', left: '270px', transform: 'rotate(270deg)' },
+                    { top: '200px', left: '60px', transform: 'skew(45deg)' }
+                ]
+            },
+            dog: {
+                name: "Perro",
+                positions: [
+                    { top: '50px', left: '150px', transform: 'rotate(45deg)' },
+                    { top: '150px', left: '150px', transform: 'rotate(225deg)' },
+                    { top: '250px', left: '150px', transform: 'rotate(315deg)' },
+                    { top: '200px', left: '200px', transform: 'rotate(0deg)' },
+                    { top: '100px', left: '200px', transform: 'rotate(315deg)' },
+                    { top: '100px', left: '100px', transform: 'rotate(225deg)' },
+                    { top: '200px', left: '100px', transform: 'skew(0deg) rotate(45deg)' }
+                ]
+            },
+            cat: {
+                name: "Gato",
+                positions: [
+                    { top: '50px', left: '150px', transform: 'rotate(135deg)' },
+                    { top: '150px', left: '150px', transform: 'rotate(225deg)' },
+                    { top: '250px', left: '150px', transform: 'rotate(315deg)' },
+                    { top: '200px', left: '200px', transform: 'rotate(45deg)' },
+                    { top: '100px', left: '200px', transform: 'rotate(315deg)' },
+                    { top: '100px', left: '100px', transform: 'rotate(225deg)' },
+                    { top: '200px', left: '100px', transform: 'skew(45deg)' }
+                ]
+            },
+            duck: {
+                name: "Pato",
+                positions: [
+                    { top: '50px', left: '100px', transform: 'rotate(0deg)' },
+                    { top: '190px', left: '100px', transform: 'rotate(180deg)' },
+                    { top: '120px', left: '150px', transform: 'rotate(315deg)' },
+                    { top: '190px', left: '220px', transform: 'rotate(45deg)' },
+                    { top: '260px', left: '220px', transform: 'rotate(0deg)' },
+                    { top: '260px', left: '290px', transform: 'rotate(270deg)' },
+                    { top: '190px', left: '150px', transform: 'skew(0deg) rotate(90deg)' }
+                ]
+            },
+            lion: {
+                name: "León",
+                positions: [
+                    { top: '50px', left: '170px', transform: 'rotate(0deg)' },
+                    { top: '190px', left: '170px', transform: 'rotate(180deg)' },
+                    { top: '120px', left: '120px', transform: 'rotate(315deg)' },
+                    { top: '190px', left: '220px', transform: 'rotate(45deg)' },
+                    { top: '260px', left: '220px', transform: 'rotate(0deg)' },
+                    { top: '260px', left: '290px', transform: 'rotate(270deg)' },
+                    { top: '190px', left: '120px', transform: 'skew(0deg)' }
+                ]
+            },
+            tiger: {
+                name: "Tigre",
+                positions: [
+                    { top: '50px', left: '100px', transform: 'rotate(45deg)' },
+                    { top: '50px', left: '240px', transform: 'rotate(135deg)' },
+                    { top: '150px', left: '170px', transform: 'rotate(0deg)' },
+                    { top: '220px', left: '170px', transform: 'rotate(45deg)' },
+                    { top: '290px', left: '170px', transform: 'rotate(90deg)' },
+                    { top: '290px', left: '240px', transform: 'rotate(180deg)' },
+                    { top: '220px', left: '100px', transform: 'skew(0deg) rotate(45deg)' }
+                ]
+            },
+            person: {
+                name: "Persona",
+                positions: [
+                    { top: '50px', left: '170px', transform: 'rotate(0deg)' },
+                    { top: '150px', left: '170px', transform: 'rotate(180deg)' },
+                    { top: '100px', left: '120px', transform: 'rotate(315deg)' },
+                    { top: '200px', left: '220px', transform: 'rotate(45deg)' },
+                    { top: '250px', left: '220px', transform: 'rotate(0deg)' },
+                    { top: '250px', left: '290px', transform: 'rotate(270deg)' },
+                    { top: '200px', left: '120px', transform: 'skew(0deg) rotate(90deg)' }
+                ]
+            },
+            bird: {
+                name: "Pájaro",
+                positions: [
+                    { top: '50px', left: '150px', transform: 'rotate(90deg)' },
+                    { top: '150px', left: '150px', transform: 'rotate(270deg)' },
+                    { top: '100px', left: '100px', transform: 'rotate(45deg)' },
+                    { top: '200px', left: '200px', transform: 'rotate(225deg)' },
+                    { top: '250px', left: '200px', transform: 'rotate(180deg)' },
+                    { top: '250px', left: '270px', transform: 'rotate(90deg)' },
+                    { top: '200px', left: '100px', transform: 'skew(0deg) rotate(45deg)' }
+                ]
+            }
+        };
+
+        // Configuración inicial para cada contenedor
+        const initialPositions = {
+            1: [
+                { top: '50px', left: '50px', transform: 'rotate(0deg)' },
+                { top: '200px', left: '200px', transform: 'rotate(180deg)' },
+                { top: '100px', left: '250px', transform: 'rotate(135deg)' },
+                { top: '300px', left: '100px', transform: 'rotate(45deg)' },
+                { top: '150px', left: '100px', transform: 'rotate(0deg)' },
+                { top: '250px', left: '50px', transform: 'rotate(270deg)' },
+                { top: '300px', left: '250px', transform: 'skew(45deg)' }
+            ],
+            2: [
+                { top: '100px', left: '100px', transform: 'rotate(45deg)' },
+                { top: '100px', left: '240px', transform: 'rotate(135deg)' },
+                { top: '200px', left: '170px', transform: 'rotate(0deg)' },
+                { top: '250px', left: '170px', transform: 'rotate(45deg)' },
+                { top: '300px', left: '170px', transform: 'rotate(90deg)' },
+                { top: '300px', left: '240px', transform: 'rotate(180deg)' },
+                { top: '200px', left: '100px', transform: 'skew(0deg)' }
+            ]
+        };
+
+        // Variables globales
+        let activePiece = null;
+        let offsetX, offsetY;
+        let selectedPiece = null;
+        let currentFigure = null;
+        let score = 0;
+        let completedFigures = {};
+        let totalFiguresCompleted = 0;
+        let gameTimer;
+        let timeRemaining = 300; // 5 minutos en segundos
+        let startTime;
+        let timeUsed = 0;
+        let resultsChart = null;
+
+        // Inicializar ambos Tangrams
+        function initializeTangrams() {
+            // Inicializar Tangram 1 (interactivo)
+            const pieces1 = document.querySelectorAll('#tangram-container-1 .tangram-piece');
+            pieces1.forEach((piece, index) => {
+                piece.style.top = initialPositions[1][index].top;
+                piece.style.left = initialPositions[1][index].left;
+                piece.style.transform = initialPositions[1][index].transform;
+                piece.dataset.container = '1';
+                piece.addEventListener('mousedown', startDrag);
+                piece.addEventListener('click', selectPiece);
+            });
+
+            // Inicializar Tangram 2 (solución) - no interactivo
+            const pieces2 = document.querySelectorAll('#tangram-container-2 .tangram-piece');
+            pieces2.forEach((piece, index) => {
+                piece.style.top = initialPositions[2][index].top;
+                piece.style.left = initialPositions[2][index].left;
+                piece.style.transform = initialPositions[2][index].transform;
+                piece.dataset.container = '2';
+            });
+
+            // Configurar botones de figura
+            document.querySelectorAll('.figure-buttons button').forEach(button => {
+                button.addEventListener('click', () => {
+                    const figure = button.dataset.figure;
+                    const solution = solutions[figure];
+                    if (!solution) return;
+                    
+                    currentFigure = figure;
+                    // Solo actualizar el Tangram 2 (solución)
+                    setFigure(figure, 2);
+                    document.getElementById('current-figure-1').textContent = `Tangram 1 - Intenta formar un ${solution.name}`;
+                });
+            });
+
+            // Configurar botones de control para Tangram 1
+            document.querySelectorAll('.reset-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    const containerNum = button.dataset.container;
+                    resetPieces(containerNum);
+                });
+            });
+
+            // Botón de separar solo para Tangram 1
+            document.querySelector('.scatter-btn').addEventListener('click', () => {
+                scatterPieces(1);
+            });
+
+            // Botón de validar
+            document.getElementById('validate-btn').addEventListener('click', validateFigure);
+
+            // Botón de jugar de nuevo
+            document.getElementById('play-again-btn').addEventListener('click', resetGame);
+
+            // Configurar teclado para rotación
+            document.addEventListener('keydown', rotateSelectedPiece);
+
+            // Iniciar el temporizador
+            startTimer();
+        }
+
+        // Función para iniciar el temporizador
+        function startTimer() {
+            startTime = Date.now();
+            updateTimerDisplay();
+            
+            gameTimer = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                
+                if (timeRemaining <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        // Función para actualizar la visualización del temporizador
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            document.getElementById('timer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Cambiar estilo según el tiempo restante
+            const timerElement = document.querySelector('.timer');
+            timerElement.classList.remove('warning', 'danger');
+            
+            if (timeRemaining <= 60) {
+                timerElement.classList.add('danger');
+            } else if (timeRemaining <= 120) {
+                timerElement.classList.add('warning');
+            }
+        }
+
+        // Función para seleccionar una pieza (solo en Tangram 1)
+        function selectPiece(e) {
+            e.stopPropagation();
+            
+            // Solo permitir selección en Tangram 1
+            if (e.target.dataset.container !== '1') return;
+            
+            // Deseleccionar la pieza anterior si existe
+            if (selectedPiece) {
+                selectedPiece.style.boxShadow = '2px 2px 5px rgba(0,0,0,0.2)';
+            }
+            
+            // Seleccionar la nueva pieza
+            selectedPiece = e.target;
+            selectedPiece.style.boxShadow = '0 0 10px 5px rgba(255,255,255,0.8)';
+        }
+
+        // Función para rotar la pieza seleccionada (solo en Tangram 1)
+        function rotateSelectedPiece(e) {
+            if (!selectedPiece || selectedPiece.dataset.container !== '1') return;
+            
+            let currentRotation = 0;
+            const transform = selectedPiece.style.transform;
+            const rotateMatch = transform.match(/rotate\((\d+)deg\)/);
+            
+            if (rotateMatch) {
+                currentRotation = parseInt(rotateMatch[1]);
+            }
+            
+            if (e.key.toLowerCase() === 'a') {
+                currentRotation -= 15;
+            } else if (e.key.toLowerCase() === 'd') {
+                currentRotation += 15;
+            } else {
+                return;
+            }
+            
+            // Mantener la rotación entre 0 y 360 grados
+            currentRotation = (currentRotation % 360 + 360) % 360;
+            
+            // Preservar otras transformaciones (como skew para el paralelogramo)
+            let newTransform = selectedPiece.style.transform.replace(/rotate\(\d+deg\)/, '');
+            if (newTransform.trim() === '') {
+                newTransform = `rotate(${currentRotation}deg)`;
+            } else {
+                newTransform += ` rotate(${currentRotation}deg)`;
+            }
+            
+            selectedPiece.style.transform = newTransform;
+        }
+
+        // Función para arrastrar piezas (solo en Tangram 1)
+        function startDrag(e) {
+            // Solo permitir arrastrar en Tangram 1
+            if (e.target.dataset.container !== '1') return;
+            
+            e.preventDefault();
+            activePiece = e.target;
+            
+            const rect = activePiece.getBoundingClientRect();
+            offsetX = e.clientX - rect.left;
+            offsetY = e.clientY - rect.top;
+            
+            activePiece.style.zIndex = 100;
+            activePiece.style.transition = 'none';
+            document.addEventListener('mousemove', dragPiece);
+            document.addEventListener('mouseup', stopDrag);
+        }
+
+        function dragPiece(e) {
+            e.preventDefault();
+            if (activePiece) {
+                const container = document.getElementById(`tangram-container-${activePiece.dataset.container}`);
+                const containerRect = container.getBoundingClientRect();
+                const pieceRect = activePiece.getBoundingClientRect();
+                
+                // Calcular posición relativa al contenedor
+                let newLeft = e.clientX - offsetX - containerRect.left;
+                let newTop = e.clientY - offsetY - containerRect.top;
+                
+                // Limitar al área del contenedor
+                newLeft = Math.max(0, Math.min(newLeft, containerRect.width - pieceRect.width));
+                newTop = Math.max(0, Math.min(newTop, containerRect.height - pieceRect.height));
+                
+                activePiece.style.left = newLeft + 'px';
+                activePiece.style.top = newTop + 'px';
+            }
+        }
+
+        function stopDrag() {
+            if (activePiece) {
+                activePiece.style.zIndex = 1;
+                activePiece.style.transition = 'all 0.3s ease';
+                activePiece = null;
+            }
+            document.removeEventListener('mousemove', dragPiece);
+            document.removeEventListener('mouseup', stopDrag);
+        }
+
+        // Función para reiniciar piezas
+        function resetPieces(containerNum) {
+            const pieces = document.querySelectorAll(`#tangram-container-${containerNum} .tangram-piece`);
+            pieces.forEach((piece, index) => {
+                piece.style.transition = 'all 0.8s ease';
+                piece.style.top = initialPositions[containerNum][index].top;
+                piece.style.left = initialPositions[containerNum][index].left;
+                piece.style.transform = initialPositions[containerNum][index].transform;
+                
+                setTimeout(() => {
+                    piece.style.transition = 'all 0.3s ease';
+                }, 800);
+            });
+            
+            if (containerNum === '1') {
+                document.getElementById(`current-figure-1`).textContent = `Tangram 1 - Listo`;
+            } else {
+                document.getElementById(`current-figure-2`).textContent = `Tangram 2 - Selecciona una figura`;
+            }
+        }
+
+        // Función para separar piezas aleatoriamente (solo Tangram 1)
+        function scatterPieces(containerNum) {
+            const container = document.getElementById(`tangram-container-${containerNum}`);
+            const containerRect = container.getBoundingClientRect();
+            const pieces = document.querySelectorAll(`#tangram-container-${containerNum} .tangram-piece`);
+            
+            pieces.forEach(piece => {
+                const pieceRect = piece.getBoundingClientRect();
+                const maxX = containerRect.width - pieceRect.width;
+                const maxY = containerRect.height - pieceRect.height;
+                
+                const randomX = Math.floor(Math.random() * maxX);
+                const randomY = Math.floor(Math.random() * maxY);
+                const randomRotate = Math.floor(Math.random() * 360);
+                
+                piece.style.transition = 'all 0.8s ease';
+                piece.style.top = randomY + 'px';
+                piece.style.left = randomX + 'px';
+                piece.style.transform = `rotate(${randomRotate}deg)`;
+                
+                setTimeout(() => {
+                    piece.style.transition = 'all 0.3s ease';
+                }, 800);
+            });
+            
+            document.getElementById(`current-figure-${containerNum}`).textContent = `Tangram ${containerNum} - Piezas separadas`;
+        }
+
+        // Función para configurar una figura específica en el Tangram 2
+        function setFigure(figure, containerNum) {
+            const solution = solutions[figure];
+            if (!solution) return;
+            
+            const pieces = document.querySelectorAll(`#tangram-container-${containerNum} .tangram-piece`);
+            pieces.forEach((piece, index) => {
+                piece.style.transition = 'all 0.8s ease';
+                piece.style.top = solution.positions[index].top;
+                piece.style.left = solution.positions[index].left;
+                piece.style.transform = solution.positions[index].transform;
+                
+                setTimeout(() => {
+                    piece.style.transition = 'all 0.3s ease';
+                }, 800);
+            });
+            
+            document.getElementById(`current-figure-${containerNum}`).textContent = `Tangram ${containerNum} - ${solution.name}`;
+        }
+
+        // Función para validar la figura actual
+        function validateFigure() {
+            if (!currentFigure) {
+                alert("Por favor, selecciona una figura primero.");
+                return;
+            }
+            
+            if (completedFigures[currentFigure]) {
+                alert("Ya completaste esta figura.");
+                return;
+            }
+            
+            const solution = solutions[currentFigure];
+            const pieces = document.querySelectorAll('#tangram-container-1 .tangram-piece');
+            let correctPieces = 0;
+            
+            // Verificar cada pieza
+            pieces.forEach((piece, index) => {
+                const pieceRect = piece.getBoundingClientRect();
+                const containerRect = document.getElementById('tangram-container-1').getBoundingClientRect();
+                
+                // Calcular posición relativa
+                const top = pieceRect.top - containerRect.top;
+                const left = pieceRect.left - containerRect.left;
+                
+                // Obtener rotación actual
+                let rotation = 0;
+                const transform = piece.style.transform;
+                const rotateMatch = transform.match(/rotate\((\d+)deg\)/);
+                if (rotateMatch) {
+                    rotation = parseInt(rotateMatch[1]);
+                }
+                
+                // Obtener rotación objetivo
+                let targetRotation = 0;
+                const targetTransform = solution.positions[index].transform;
+                const targetRotateMatch = targetTransform.match(/rotate\((\d+)deg\)/);
+                if (targetRotateMatch) {
+                    targetRotation = parseInt(targetRotateMatch[1]);
+                }
+                
+                // Verificar si la pieza está en la posición correcta (con un margen de error)
+                const targetTop = parseInt(solution.positions[index].top);
+                const targetLeft = parseInt(solution.positions[index].left);
+                
+                const positionTolerance = 30; // píxeles de tolerancia
+                const rotationTolerance = 30; // grados de tolerancia
+                
+                const isPositionCorrect = 
+                    Math.abs(top - targetTop) < positionTolerance && 
+                    Math.abs(left - targetLeft) < positionTolerance;
+                
+                const isRotationCorrect = 
+                    Math.abs((rotation % 360) - (targetRotation % 360)) < rotationTolerance ||
+                    Math.abs((rotation % 360) - (targetRotation % 360)) > (360 - rotationTolerance);
+                
+                if (isPositionCorrect && isRotationCorrect) {
+                    correctPieces++;
+                }
+            });
+            
+            // Calcular precisión
+            const accuracy = correctPieces / pieces.length;
+            
+            if (accuracy >= 0.7) {
+                // Figura completada con éxito
+                completedFigures[currentFigure] = true;
+                totalFiguresCompleted++;
+                
+                // Calcular puntos basados en precisión y tiempo restante
+                const timeBonus = Math.floor(timeRemaining / 10); // Bonus por tiempo restante
+                const accuracyPoints = Math.floor(accuracy * 100); // Puntos por precisión
+                const figurePoints = timeBonus + accuracyPoints;
+                
+                score += figurePoints;
+                updateScore();
+                
+                // Mostrar mensaje de éxito
+                document.getElementById('current-figure-1').textContent = 
+                    `¡Perfecto! Has completado el ${solution.name}. +${figurePoints} puntos`;
+                
+                // Resaltar la figura completada
+                const figureButtons = document.querySelectorAll('.figure-buttons button');
+                figureButtons.forEach(button => {
+                    if (button.dataset.figure === currentFigure) {
+                        button.style.backgroundColor = '#2ecc71';
+                        button.style.color = 'white';
+                    }
+                });
+                
+                // Verificar si se completaron todas las figuras
+                if (totalFiguresCompleted >= Object.keys(solutions).length) {
+                    endGame();
+                }
+            } else {
+                // Figura no completada correctamente
+                document.getElementById('current-figure-1').textContent = 
+                    `Sigue intentando. ${correctPieces}/${pieces.length} piezas correctas.`;
+            }
+        }
+
+        // Función para actualizar la puntuación
+        function updateScore() {
+            document.getElementById('score').textContent = score;
+        }
+
+        // Función para finalizar el juego
+        function endGame() {
+            clearInterval(gameTimer);
+            timeUsed = 300 - timeRemaining;
+            
+            // Calcular tiempo utilizado en formato mm:ss
+            const minutes = Math.floor(timeUsed / 60);
+            const seconds = timeUsed % 60;
+            const timeUsedFormatted = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Mostrar resultados
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('figures-completed').textContent = `${totalFiguresCompleted}/${Object.keys(solutions).length}`;
+            document.getElementById('time-used').textContent = timeUsedFormatted;
+            
+            // Mostrar sección de resultados
+            document.getElementById('results-container').style.display = 'block';
+            
+            // Desplazar hacia los resultados
+            document.getElementById('results-container').scrollIntoView({ behavior: 'smooth' });
+            
+            // Crear gráfica de resultados
+            createResultsChart();
+        }
+
+        // Función para crear la gráfica de resultados
+        function createResultsChart() {
+            const ctx = document.getElementById('results-chart').getContext('2d');
+            
+            // Preparar datos para la gráfica
+            const figures = Object.keys(solutions).map(fig => solutions[fig].name);
+            const completed = Object.keys(solutions).map(fig => completedFigures[fig] ? 100 : 0);
+            
+            if (resultsChart) {
+                resultsChart.destroy();
+            }
+            
+            resultsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: figures,
+                    datasets: [{
+                        label: 'Porcentaje de Completado',
+                        data: completed,
+                        backgroundColor: 'rgba(52, 152, 219, 0.7)',
+                        borderColor: 'rgba(52, 152, 219, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Función para reiniciar el juego
+        function resetGame() {
+            // Reiniciar variables
+            score = 0;
+            completedFigures = {};
+            totalFiguresCompleted = 0;
+            timeRemaining = 300;
+            timeUsed = 0;
+            currentFigure = null;
+            
+            // Actualizar UI
+            updateScore();
+            document.getElementById('results-container').style.display = 'none';
+            
+            // Reiniciar piezas
+            resetPieces(1);
+            resetPieces(2);
+            
+            // Reiniciar botones de figuras
+            document.querySelectorAll('.figure-buttons button').forEach(button => {
+                button.style.backgroundColor = '';
+                button.style.color = '';
+            });
+            
+            // Reiniciar temporizador
+            clearInterval(gameTimer);
+            startTimer();
+        }
+
+        // Inicializar los Tangrams cuando se cargue la página
+        window.addEventListener('DOMContentLoaded', initializeTangrams);
+    </script>
+</body>
+</html>

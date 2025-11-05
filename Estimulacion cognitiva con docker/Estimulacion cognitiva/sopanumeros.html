@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sopa de Números con Imágenes para Niños</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+            background-color: #f0f8ff;
+        }
+        
+        h1 {
+            color: #FF6B6B;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            font-size: 2.5em;
+        }
+        
+        .sopa-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .pistas {
+            text-align: left;
+            background-color: #FFFACD;
+            padding: 15px;
+            border-radius: 15px;
+            min-width: 200px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border: 3px solid #FFD700;
+        }
+        
+        .pistas h3 {
+            color: #4B9CD3;
+            border-bottom: 2px dashed #4B9CD3;
+            padding-bottom: 5px;
+        }
+        
+        .pista-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 10px;
+            transition: all 0.3s;
+            background-color: #E6F7FF;
+        }
+        
+        .pista-item:hover {
+            transform: scale(1.05);
+            background-color: #B0E0E6;
+        }
+        
+        .pista-item img {
+            width: 50px;
+            height: 50px;
+            margin-right: 15px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #FFA500;
+        }
+        
+        .pista-item span {
+            font-weight: bold;
+            color: #2E8B57;
+            font-size: 1.1em;
+        }
+        
+        .sopa-numeros {
+            border: 4px solid #4B9CD3;
+            border-radius: 15px;
+            padding: 15px;
+            background-color: #FFFFFF;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        
+        table {
+            border-collapse: collapse;
+            margin: 0 auto;
+        }
+        
+        td {
+            width: 35px;
+            height: 35px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            border: 2px solid #D3D3D3;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #333;
+            background-color: #F5F5F5;
+            border-radius: 5px;
+        }
+        
+        td:hover {
+            background-color: #ADD8E6;
+            transform: scale(1.1);
+        }
+        
+        .selected {
+            background-color: #FFD700 !important;
+            color: #000;
+            transform: scale(1.1);
+        }
+        
+        .found {
+            background-color: #90EE90 !important;
+            color: #006400;
+            animation: celebrate 0.5s ease;
+        }
+        
+        @keyframes celebrate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .mensaje {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+            font-size: 1.2em;
+            font-weight: bold;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .success {
+            background-color: #98FB98;
+            color: #006400;
+            border: 2px solid #2E8B57;
+        }
+        
+        button {
+            margin-top: 25px;
+            padding: 12px 25px;
+            background-color: #FF6B6B;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        button:hover {
+            background-color: #FF4500;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+        
+        .numero-counter {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #4B9CD3;
+            color: white;
+            border-radius: 10px;
+            font-size: 1.1em;
+            display: inline-block;
+        }
+        
+        .timer-container {
+            margin: 20px auto;
+            padding: 10px;
+            background-color: #FF6B6B;
+            color: white;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            width: 200px;
+        }
+        
+        .score-container {
+            margin: 20px auto;
+            padding: 10px;
+            background-color: #2E8B57;
+            color: white;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            width: 200px;
+        }
+        
+        .results-container {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border: 3px solid #4B9CD3;
+        }
+        
+        .results-container h2 {
+            color: #FF6B6B;
+            margin-bottom: 20px;
+        }
+        
+        .chart-container {
+            width: 100%;
+            height: 300px;
+            margin: 20px 0;
+        }
+        
+        .results-details {
+            text-align: left;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #F0F8FF;
+            border-radius: 10px;
+        }
+        
+        .results-details p {
+            margin: 10px 0;
+            font-size: 1.1em;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <h1>🔢 Sopa de Números con Imágenes 🔢</h1>
+    <p>¡Haz clic en las imágenes para ver qué números debes buscar!</p>
+    
+    <div class="timer-container" id="timer">
+        Tiempo: 05:00
+    </div>
+    
+    <div class="score-container" id="score-display">
+        Puntuación: 0 puntos
+    </div>
+    
+    <div class="numero-counter" id="contador">
+        Números encontrados: 0 de 5
+    </div>
+    
+    <div class="sopa-container">
+        <div class="pistas">
+            <h3>🔍 Pistas de Números:</h3>
+            <div class="pista-item" onclick="resaltarNumero('10')">
+                <span>10</span>
+            </div>
+            <div class="pista-item" onclick="resaltarNumero('25')">
+                <span>25</span>
+            </div>
+            <div class="pista-item" onclick="resaltarNumero('50')">
+                <span>50</span>
+            </div>
+            <div class="pista-item" onclick="resaltarNumero('100')">
+                <span>100</span>
+            </div>
+            <div class="pista-item" onclick="resaltarNumero('200')">
+                <span>200</span>
+            </div>
+        </div>
+        
+        <div class="sopa-numeros">
+            <table id="sopa">
+                <!-- La sopa de números se generará con JavaScript -->
+            </table>
+        </div>
+    </div>
+    
+    <div id="mensaje" class="mensaje"></div>
+    
+    <button onclick="window.history.back()" class="back-button">volver menu</button>
+    <button onclick="reiniciarJuego()">🔄 Reiniciar Juego</button>
+    
+    <div class="results-container" id="results">
+        <h2>🎉 ¡Juego Terminado! 🎉</h2>
+        
+        <div class="results-details">
+            <p id="results-summary"></p>
+            <p id="results-time"></p>
+            <p id="results-score"></p>
+        </div>
+        
+        <div class="chart-container">
+            <canvas id="results-chart"></canvas>
+        </div>
+        
+        <button onclick="ocultarResultados()">Cerrar Resultados</button>
+    </div>
+    
+    <script>
+        // Números a buscar
+        const numeros = [
+            { numero: "10", encontrado: false },
+            { numero: "25", encontrado: false },
+            { numero: "50", encontrado: false },
+            { numero: "100", encontrado: false },
+            { numero: "200", encontrado: false }
+        ];
+        
+        // Tamaño de la sopa de números
+        const filas = 12;
+        const columnas = 12;
+        
+        // Variables para selección de celdas
+        let seleccionInicio = null;
+        let seleccionFin = null;
+        let celdasSeleccionadas = [];
+        
+        // Variables para el sistema de puntuación
+        let puntuacion = 0;
+        let tiempoInicio = null;
+        let tiempoRestante = 5 * 60; // 5 minutos en segundos
+        let intervalo = null;
+        let juegoTerminado = false;
+        
+        // Generar la sopa de números al cargar la página
+        window.onload = function() {
+            generarSopaNumeros();
+            actualizarContador();
+            iniciarTemporizador();
+        };
+        
+        // Función para iniciar el temporizador
+        function iniciarTemporizador() {
+            tiempoInicio = new Date();
+            intervalo = setInterval(actualizarTemporizador, 1000);
+        }
+        
+        // Función para actualizar el temporizador
+        function actualizarTemporizador() {
+            if (tiempoRestante <= 0) {
+                clearInterval(intervalo);
+                terminarJuego();
+                return;
+            }
+            
+            tiempoRestante--;
+            
+            const minutos = Math.floor(tiempoRestante / 60);
+            const segundos = tiempoRestante % 60;
+            
+            document.getElementById("timer").textContent = 
+                `Tiempo: ${minutos.toString().padStart(2, '0')}:${segundos.toString().padStart(2, '0')}`;
+        }
+        
+        // Función para actualizar la puntuación
+        function actualizarPuntuacion(numeroEncontrado) {
+            // Puntos base por encontrar un número
+            let puntos = 100;
+            
+            // Bonificación por números más grandes
+            if (numeroEncontrado === "25") puntos = 125;
+            if (numeroEncontrado === "50") puntos = 150;
+            if (numeroEncontrado === "100") puntos = 200;
+            if (numeroEncontrado === "200") puntos = 300;
+            
+            // Bonificación por tiempo restante (1 punto por segundo restante)
+            puntos += tiempoRestante;
+            
+            puntuacion += puntos;
+            
+            document.getElementById("score-display").textContent = `Puntuación: ${puntuacion} puntos`;
+            
+            return puntos;
+        }
+        
+        // Función para actualizar el contador
+        function actualizarContador() {
+            const encontrados = numeros.filter(n => n.encontrado).length;
+            document.getElementById("contador").textContent = 
+                `Números encontrados: ${encontrados} de ${numeros.length}`;
+            
+            // Cambiar color según progreso
+            const contador = document.getElementById("contador");
+            if (encontrados === numeros.length) {
+                contador.style.backgroundColor = "#4CAF50";
+                // Si encuentra todos los números, terminar el juego
+                if (!juegoTerminado) {
+                    terminarJuego();
+                }
+            } else if (encontrados >= numeros.length / 2) {
+                contador.style.backgroundColor = "#FFA500";
+            } else {
+                contador.style.backgroundColor = "#4B9CD3";
+            }
+        }
+        
+        // Función para generar la sopa de números
+        function generarSopaNumeros() {
+            const tabla = document.getElementById("sopa");
+            tabla.innerHTML = "";
+            
+            // Crear matriz vacía
+            let matriz = new Array(filas);
+            for (let i = 0; i < filas; i++) {
+                matriz[i] = new Array(columnas).fill("");
+            }
+            
+            // Colocar números en la matriz (como cadenas de 2-3 dígitos)
+            numeros.forEach(num => {
+                colocarNumero(matriz, num.numero);
+            });
+            
+            // Rellenar espacios vacíos con números aleatorios de 1-2 dígitos
+            for (let i = 0; i < filas; i++) {
+                for (let j = 0; j < columnas; j++) {
+                    if (matriz[i][j] === "") {
+                        // 70% de probabilidad de número de 1 dígito, 30% de 2 dígitos
+                        const usarUnDigito = Math.random() < 0.7;
+                        matriz[i][j] = usarUnDigito 
+                            ? Math.floor(Math.random() * 10).toString()
+                            : Math.floor(10 + Math.random() * 90).toString();
+                    }
+                }
+            }
+            
+            // Dibujar la tabla
+            for (let i = 0; i < filas; i++) {
+                const tr = document.createElement("tr");
+                for (let j = 0; j < columnas; j++) {
+                    const td = document.createElement("td");
+                    td.textContent = matriz[i][j];
+                    td.dataset.fila = i;
+                    td.dataset.columna = j;
+                    
+                    // Colores alternados para las celdas
+                    if ((i + j) % 2 === 0) {
+                        td.style.backgroundColor = "#E6F7FF";
+                    } else {
+                        td.style.backgroundColor = "#F0FFFF";
+                    }
+                    
+                    // Eventos para selección
+                    td.addEventListener("mousedown", iniciarSeleccion);
+                    td.addEventListener("mouseenter", continuarSeleccion);
+                    td.addEventListener("mouseup", finalizarSeleccion);
+                    
+                    tr.appendChild(td);
+                }
+                tabla.appendChild(tr);
+            }
+        }
+        
+        // Función para colocar un número en la matriz
+        function colocarNumero(matriz, numero) {
+            const direcciones = [
+                { dr: 0, dc: 1 },   // Horizontal
+                { dr: 1, dc: 0 },   // Vertical
+                { dr: 1, dc: 1 },   // Diagonal derecha
+                { dr: 1, dc: -1 }   // Diagonal izquierda
+            ];
+            
+            let colocado = false;
+            let intentos = 0;
+            const maxIntentos = 50;
+            
+            while (!colocado && intentos < maxIntentos) {
+                intentos++;
+                
+                // Elegir dirección aleatoria
+                const dir = direcciones[Math.floor(Math.random() * direcciones.length)];
+                
+                // Elegir posición inicial aleatoria
+                let filaIni = Math.floor(Math.random() * filas);
+                let colIni = Math.floor(Math.random() * columnas);
+                
+                // Calcular posición final
+                const filaFin = filaIni + (numero.length - 1) * dir.dr;
+                const colFin = colIni + (numero.length - 1) * dir.dc;
+                
+                // Verificar que esté dentro de los límites
+                if (filaFin < 0 || filaFin >= filas || colFin < 0 || colFin >= columnas) {
+                    continue;
+                }
+                
+                // Verificar que no haya conflicto con otros números
+                let conflicto = false;
+                for (let i = 0; i < numero.length; i++) {
+                    const fila = filaIni + i * dir.dr;
+                    const col = colIni + i * dir.dc;
+                    
+                    if (matriz[fila][col] !== "" && matriz[fila][col] !== numero[i]) {
+                        conflicto = true;
+                        break;
+                    }
+                }
+                
+                if (conflicto) continue;
+                
+                // Colocar el número (dígito por dígito)
+                for (let i = 0; i < numero.length; i++) {
+                    const fila = filaIni + i * dir.dr;
+                    const col = colIni + i * dir.dc;
+                    matriz[fila][col] = numero[i];
+                }
+                
+                colocado = true;
+            }
+            
+            if (!colocado) {
+                console.warn(`No se pudo colocar el número: ${numero}`);
+            }
+        }
+        
+        // Funciones para selección de celdas
+        function iniciarSeleccion(e) {
+            if (juegoTerminado) return;
+            limpiarSeleccion();
+            seleccionInicio = { fila: parseInt(e.target.dataset.fila), columna: parseInt(e.target.dataset.columna) };
+            e.target.classList.add("selected");
+            celdasSeleccionadas.push(e.target);
+        }
+        
+        function continuarSeleccion(e) {
+            if (seleccionInicio === null || juegoTerminado) return;
+            
+            const filaActual = parseInt(e.target.dataset.fila);
+            const colActual = parseInt(e.target.dataset.columna);
+            
+            // Determinar dirección de selección
+            const df = filaActual - seleccionInicio.fila;
+            const dc = colActual - seleccionInicio.columna;
+            
+            // Solo permitir selección en línea recta
+            if (Math.abs(df) > 0 && Math.abs(dc) > 0 && Math.abs(df) !== Math.abs(dc)) return;
+            
+            // Limpiar selección anterior
+            limpiarSeleccion();
+            
+            // Determinar paso para cada dirección
+            const pasoF = df === 0 ? 0 : (df > 0 ? 1 : -1);
+            const pasoC = dc === 0 ? 0 : (dc > 0 ? 1 : -1);
+            
+            // Seleccionar celdas en la línea
+            let fila = seleccionInicio.fila;
+            let col = seleccionInicio.columna;
+            celdasSeleccionadas = [];
+            
+            while (true) {
+                const celda = document.querySelector(`td[data-fila="${fila}"][data-columna="${col}"]`);
+                if (!celda) break;
+                
+                celda.classList.add("selected");
+                celdasSeleccionadas.push(celda);
+                
+                if (fila === filaActual && col === colActual) break;
+                
+                fila += pasoF;
+                col += pasoC;
+            }
+        }
+        
+        function finalizarSeleccion() {
+            if (celdasSeleccionadas.length === 0 || juegoTerminado) return;
+            
+            // Obtener el número seleccionado (concatenando los dígitos)
+            const numeroSeleccionado = celdasSeleccionadas.map(c => c.textContent).join("");
+            
+            // Verificar si coincide con algún número buscado
+            for (let i = 0; i < numeros.length; i++) {
+                const num = numeros[i];
+                if (!num.encontrado && numeroSeleccionado === num.numero) {
+                    // Marcar como encontrado
+                    num.encontrado = true;
+                    
+                    // Calcular y actualizar puntuación
+                    const puntosObtenidos = actualizarPuntuacion(num.numero);
+                    
+                    celdasSeleccionadas.forEach(c => {
+                        c.classList.add("found");
+                        c.classList.remove("selected");
+                    });
+                    
+                    // Mostrar mensaje con emoji
+                    mostrarMensaje(`¡Correcto! Encontraste el número ${num.numero} +${puntosObtenidos} puntos 🎉`, "success");
+                    
+                    // Actualizar contador
+                    actualizarContador();
+                    
+                    break;
+                }
+            }
+            
+            seleccionInicio = null;
+            celdasSeleccionadas = [];
+        }
+        
+        function limpiarSeleccion() {
+            document.querySelectorAll(".selected").forEach(celda => {
+                if (!celda.classList.contains("found")) {
+                    celda.classList.remove("selected");
+                }
+            });
+        }
+        
+        // Función para resaltar un número (al hacer clic en la imagen)
+        function resaltarNumero(numero) {
+            if (juegoTerminado) return;
+            
+            const num = numeros.find(n => n.numero === numero);
+            if (!num) return;
+            
+            mostrarMensaje(`Busca el número: ${numero} 🔍`, "success");
+        }
+        
+        // Función para mostrar mensajes
+        function mostrarMensaje(texto, tipo) {
+            const mensaje = document.getElementById("mensaje");
+            mensaje.textContent = texto;
+            mensaje.className = "mensaje " + tipo;
+            mensaje.style.display = "block";
+            
+            setTimeout(() => {
+                mensaje.style.display = "none";
+            }, 3000);
+        }
+        
+        // Función para terminar el juego
+        function terminarJuego() {
+            juegoTerminado = true;
+            clearInterval(intervalo);
+            
+            // Calcular tiempo utilizado
+            const tiempoUtilizado = (5 * 60) - tiempoRestante;
+            const minutos = Math.floor(tiempoUtilizado / 60);
+            const segundos = tiempoUtilizado % 60;
+            const tiempoFormateado = `${minutos.toString().padStart(2, '0')}:${segundos.toString().padStart(2, '0')}`;
+            
+            // Mostrar resultados
+            const encontrados = numeros.filter(n => n.encontrado).length;
+            
+            document.getElementById("results-summary").textContent = 
+                `Encontraste ${encontrados} de ${numeros.length} números.`;
+            document.getElementById("results-time").textContent = 
+                `Tiempo utilizado: ${tiempoFormateado}`;
+            document.getElementById("results-score").textContent = 
+                `Puntuación final: ${puntuacion} puntos`;
+            
+            document.getElementById("results").style.display = "block";
+            
+            // Generar gráfica de resultados
+            generarGraficaResultados(encontrados, tiempoUtilizado, puntuacion);
+        }
+        
+        // Función para generar la gráfica de resultados
+        function generarGraficaResultados(aciertos, tiempo, puntuacion) {
+            const ctx = document.getElementById('results-chart').getContext('2d');
+            
+            // Destruir gráfica anterior si existe
+            if (window.resultChart) {
+                window.resultChart.destroy();
+            }
+            
+            window.resultChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Aciertos', 'Tiempo (seg)', 'Puntuación'],
+                    datasets: [{
+                        label: 'Resultados del Juego',
+                        data: [aciertos, tiempo, puntuacion / 10], // Dividimos la puntuación para que no domine la gráfica
+                        backgroundColor: [
+                            'rgba(54, 162, 235, 0.7)',
+                            'rgba(255, 99, 132, 0.7)',
+                            'rgba(75, 192, 192, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(75, 192, 192, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Valores'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Métricas'
+                            }
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Resumen de tu desempeño',
+                            font: {
+                                size: 16
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        if (context.label === 'Puntuación') {
+                                            label += puntuacion + ' puntos';
+                                        } else if (context.label === 'Tiempo (seg)') {
+                                            label += tiempo + ' segundos';
+                                        } else {
+                                            label += context.parsed.y;
+                                        }
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Función para ocultar los resultados
+        function ocultarResultados() {
+            document.getElementById("results").style.display = "none";
+        }
+        
+        // Función para reiniciar el juego
+        function reiniciarJuego() {
+            // Reiniciar variables del juego
+            numeros.forEach(num => {
+                num.encontrado = false;
+            });
+            
+            puntuacion = 0;
+            tiempoRestante = 5 * 60;
+            juegoTerminado = false;
+            
+            // Actualizar displays
+            document.querySelectorAll(".found").forEach(celda => {
+                celda.classList.remove("found");
+            });
+            
+            document.getElementById("score-display").textContent = "Puntuación: 0 puntos";
+            document.getElementById("timer").textContent = "Tiempo: 05:00";
+            
+            // Ocultar resultados
+            ocultarResultados();
+            
+            // Regenerar sopa de números
+            generarSopaNumeros();
+            actualizarContador();
+            
+            // Reiniciar temporizador
+            clearInterval(intervalo);
+            iniciarTemporizador();
+            
+            mostrarMensaje("¡Nuevo juego! Encuentra todos los números 🔢", "success");
+        }
+    </script>
+</body>
+</html>

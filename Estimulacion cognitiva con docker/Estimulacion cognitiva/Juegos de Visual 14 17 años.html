@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juegos de Memoria y Habilidad</title>
+    <style>
+        /* Estilos generales */
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        
+        /* Botones principales */
+        .main-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .main-btn {
+            padding: 15px 25px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            min-width: 200px;
+        }
+        
+        .main-btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        
+        /* Estilos para cada juego (se mostrarán uno a la vez) */
+        .game-container {
+            display: none;
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+        
+        .game-container.active {
+            display: block;
+        }
+        
+        .back-btn {
+            padding: 10px 20px;
+            background-color: #7f8c8d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+        
+        .back-btn:hover {
+            background-color: #34495e;
+        }
+        
+        /* Panel de estadísticas */
+        .stats-panel {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: left;
+        }
+        
+        .stats-title {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #3498db;
+            margin: 5px 0;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+        
+        .stats-chart {
+            margin-top: 20px;
+            height: 200px;
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        /* Cronómetro */
+        .timer-container {
+            background-color: #2c3e50;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            margin: 10px 0;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .timer {
+            color: #f39c12;
+        }
+
+        /* Estilos específicos para cada juego */
+        
+        /* Laberinto */
+        #laberinto-container {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f0f0f0;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        #laberinto-container h1 {
+            color: #F39C12;
+        }
+        
+        #laberinto-game-container {
+            margin-top: 20px;
+            position: relative;
+        }
+        
+        #laberinto-maze {
+            border: 3px solid #F39C12;
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+        
+        #laberinto-player {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            transition: all 0.2s ease;
+            pointer-events: none;
+            image-rendering: pixelated;
+        }
+        
+        .laberinto-controls {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .laberinto-button {
+            padding: 10px 20px;
+            margin: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #F39C12;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .laberinto-button:hover {
+            background-color: #E67E22;
+        }
+        
+        .laberinto-info {
+            margin-top: 10px;
+            font-size: 18px;
+            color: #7F8C8D;
+        }
+        
+        #laberinto-message {
+            margin-top: 15px;
+            font-size: 20px;
+            color: #D35400;
+            height: 30px;
+            font-weight: bold;
+        }
+        
+        /* Secuencia de figuras/números/colores */
+        .sequence-game {
+            font-family: 'Press Start 2P', cursive;
+            text-align: center;
+            background-color: #0a0a1a;
+            color: #e0e0e0;
+            overflow: hidden;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(30, 30, 80, 0.8) 0%, transparent 30%),
+                radial-gradient(circle at 80% 70%, rgba(80, 30, 30, 0.6) 0%, transparent 30%);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .ps2-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: rgba(20, 20, 40, 0.7);
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0, 100, 255, 0.3);
+            border: 4px solid #3a3a7a;
+        }
+        
+        .ps2-title {
+            color: #ffcc00;
+            text-shadow: 3px 3px 0 #cc0000, 5px 5px 0 #0000cc;
+            margin-bottom: 30px;
+            font-size: 28px;
+            letter-spacing: 2px;
+            animation: titleGlow 2s infinite alternate;
+        }
+        
+        @keyframes titleGlow {
+            from { text-shadow: 3px 3px 0 #cc0000, 5px 5px 0 #0000cc; }
+            to { text-shadow: 3px 3px 10px #ff3333, 5px 5px 15px #3333ff; }
+        }
+        
+        .ps2-button {
+            width: 80px;
+            height: 80px;
+            margin: 10px;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 rgba(0,0,0,0.5), inset 0 0 10px rgba(255,255,255,0.3);
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+            font-size: 30px;
+            background-color: #2a2a4a;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .ps2-button:hover {
+            transform: scale(1.05);
+        }
+        
+        .ps2-button:active {
+            transform: translateY(5px) scale(0.95);
+            box-shadow: 0 0 0 rgba(0,0,0,0.5);
+        }
+        
+        .ps2-button::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .ps2-button:active::after {
+            opacity: 0.5;
+        }
+        
+        .ps2-message {
+            font-size: 18px;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            background-color: rgba(0,0,0,0.5);
+            border: 2px solid #444;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .ps2-level {
+            font-size: 18px;
+            color: #00ccff;
+            margin: 15px 0;
+            text-shadow: 0 0 10px #00ccff;
+        }
+        
+        .ps2-score {
+            font-size: 16px;
+            color: #ffcc00;
+            margin: 10px 0;
+            text-shadow: 0 0 5px #ffcc00;
+        }
+        
+        .ps2-start {
+            background-color: #cc0000;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #880000, 0 0 20px rgba(255,0,0,0.5);
+            transition: all 0.2s;
+            margin: 20px 0;
+            text-transform: uppercase;
+        }
+        
+        .ps2-start:hover {
+            background-color: #ff0000;
+            box-shadow: 0 5px 0 #aa0000, 0 0 30px rgba(255,0,0,0.8);
+        }
+        
+        .ps2-start:active {
+            transform: translateY(5px);
+            box-shadow: 0 0 0 #880000, 0 0 30px rgba(255,0,0,0.8);
+        }
+        
+        .ps2-errors {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: rgba(100, 0, 0, 0.3);
+            border-radius: 10px;
+            border: 2px solid #cc0000;
+            display: none;
+        }
+        
+        .ps2-errors h3 {
+            color: #ff6666;
+            margin-bottom: 10px;
+        }
+        
+        .ps2-logo {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 12px;
+            color: #ffffff;
+            opacity: 0.5;
+        }
+        
+        .ps2-animation {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .ps2-particle {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background-color: rgba(100, 150, 255, 0.5);
+            animation: float 10s infinite linear;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-500px) translateX(100px); opacity: 0; }
+        }
+        
+        .button-effect {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, transparent 70%);
+            opacity: 0;
+            animation: buttonFlash 0.5s;
+            border-radius: 15px;
+        }
+        
+        @keyframes buttonFlash {
+            0% { opacity: 0.8; transform: scale(0.5); }
+            100% { opacity: 0; transform: scale(2); }
+        }
+        
+        .combo-effect {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 60px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 0 10px currentColor;
+            opacity: 0;
+            pointer-events: none;
+            animation: comboFade 1s;
+            z-index: 100;
+        }
+        
+        @keyframes comboFade {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); }
+        }
+        
+        .level-up {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 40px;
+            font-weight: bold;
+            color: #00ff00;
+            text-shadow: 0 0 20px #00ff00;
+            opacity: 0;
+            pointer-events: none;
+            animation: levelUp 1.5s;
+            z-index: 100;
+        }
+        
+        @keyframes levelUp {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            20% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            80% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); }
+        }
+        
+        .progress-container {
+            width: 100%;
+            height: 10px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00ccff, #0066ff);
+            border-radius: 5px;
+            transition: width 0.3s;
+        }
+        
+        /* Estilos específicos para el juego de números */
+        .number-button {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 0 #000;
+        }
+        
+        /* Estilos específicos para el juego de colores */
+        .color-button {
+            border-radius: 50%;
+            font-size: 0;
+        }
+        
+        /* Tangram */
+        .tangram-game {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #e6f2ff;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .tangram-subtitle {
+            color: #34495e;
+            text-align: center;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+        
+        .tangram-game-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        .tangram-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .tangram-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            background-color: #ffffff;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .tangram-piece {
+            position: absolute;
+            transition: all 0.5s ease;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .movable {
+            cursor: move;
+        }
+        
+        .tangram-controls {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .tangram-figure-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            max-width: 800px;
+            margin: 0 auto 20px;
+        }
+        
+        .tangram-button {
+            padding: 8px 16px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .tangram-button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .tangram-reset-btn {
+            background-color: #e74c3c;
+        }
+        
+        .tangram-reset-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        .tangram-scatter-btn {
+            background-color: #f39c12;
+        }
+        
+        .tangram-scatter-btn:hover {
+            background-color: #d35400;
+        }
+        
+        .tangram-instructions {
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 15px;
+            background-color: rgba(255,255,255,0.8);
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border: 1px solid #b3d9ff;
+        }
+        
+        .tangram-figure-name {
+            font-weight: bold;
+            margin-top: 20px;
+            color: #2c3e50;
+            background-color: rgba(255,255,255,0.7);
+            padding: 8px 15px;
+            border-radius: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        /* Colores específicos para cada pieza del Tangram */
+        .piece1 { border-bottom-color: #e74c3c; } /* Rojo */
+        .piece2 { border-bottom-color: #3498db; } /* Azul */
+        .piece3 { border-bottom-color: #2ecc71; } /* Verde */
+        .piece4 { background-color: #f1c40f; }   /* Amarillo */
+        .piece5 { border-bottom-color: #9b59b6; } /* Morado */
+        .piece6 { border-bottom-color: #e67e22; } /* Naranja */
+        .piece7 { background-color: #1abc9c; }    /* Turquesa */
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .main-btn {
+                width: 100%;
+            }
+            
+            .tangram-container {
+                width: 300px;
+                height: 300px;
+            }
+            
+            .ps2-button {
+                width: 60px;
+                height: 60px;
+                font-size: 20px;
+            }
+            
+            .ps2-title {
+                font-size: 22px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <h1>Juegos de Memoria y Habilidad</h1>
+        
+        <!-- Cronómetro Global -->
+        <div class="timer-container">
+            Tiempo de juego: <span class="timer" id="global-timer">00:00</span>
+        </div>
+        
+        <div class="main-buttons">
+            <button onclick="window.history.back()" class="back-button">Estimulacion cognitiva</button>
+            <button class="main-btn" onclick="showGame('laberinto')">Laberinto</button>
+            <button class="main-btn" onclick="showGame('figuras')">Memoria de Figuras</button>
+            <button class="main-btn" onclick="showGame('numeros')">Memoria de Números</button>
+            <button class="main-btn" onclick="showGame('colores')">Memoria de Colores</button>
+            <button class="main-btn" onclick="showGame('tangram')">Tangram</button>
+            <button class="main-btn" onclick="showGame('estadisticas')">Estadísticas</button>
+        </div>
+        
+        <!-- Panel de Estadísticas -->
+        <div id="estadisticas" class="game-container">
+            <h2>Estadísticas de Juegos</h2>
+            
+            <div class="stats-panel">
+                <h3 class="stats-title">Estadísticas Generales</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-sessions">0</div>
+                        <div class="stat-label">Sesiones Totales</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-play-time">0 min</div>
+                        <div class="stat-label">Tiempo Total Jugado</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="favorite-game">-</div>
+                        <div class="stat-label">Juego Favorito</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-score">0</div>
+                        <div class="stat-label">Puntuación Total</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stats-panel">
+                <h3 class="stats-title">Estadísticas por Juego</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="laberinto-stats">0</div>
+                        <div class="stat-label">Laberintos Completados</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="figuras-stats">0</div>
+                        <div class="stat-label">Nivel Máximo Figuras</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="numeros-stats">0</div>
+                        <div class="stat-label">Nivel Máximo Números</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="colores-stats">0</div>
+                        <div class="stat-label">Nivel Máximo Colores</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="tangram-stats">0</div>
+                        <div class="stat-label">Figuras de Tangram</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stats-panel">
+                <h3 class="stats-title">Rendimiento en Juegos de Memoria</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="memoria-accuracy">0%</div>
+                        <div class="stat-label">Precisión Promedio</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="memoria-combo">0</div>
+                        <div class="stat-label">Combo Máximo</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="memoria-errors">0</div>
+                        <div class="stat-label">Errores Totales</div>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="back-btn" onclick="hideGames()">Volver al Menú</button>
+        </div>
+        
+        <!-- Laberinto -->
+        <div id="laberinto" class="game-container">
+            <div id="laberinto-container">
+                <h1>Laberinto de Homero</h1>
+                <div class="timer-container">
+                    Tiempo: <span class="timer" id="laberinto-timer">00:00</span>
+                </div>
+                <div class="laberinto-info">Usa las teclas de flecha para mover a Homero hacia la cerveza</div>
+                <div id="laberinto-game-container">
+                    <canvas id="laberinto-maze" width="400" height="400"></canvas>
+                    <img id="laberinto-player" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgPJjr4-l42IPlGylqB_2uP6kqIufdVi1Gintn3j48-clNKiBoVq2w_XCGPLQEQRk0TxPS3um-xZkSuhvp-1kVfOCZcme8BXL4FNyvKkI2qXuZpqNbM2XAulrZGmOxkT9yyNG9ajatP_u7A3KSh_YTdhDhvBJ6Xb29IkSIHJpsAeWvM3SRqXZNKXgK3bro/w66-h109/simsoms.png" alt="Homero Simpson">
+                </div>
+                <div class="laberinto-controls">
+                    <button class="laberinto-button" id="laberinto-generate-btn">Generar Nuevo Laberinto</button>
+                    <div id="laberinto-message"></div>
+                </div>
+            </div>
+            <button class="back-btn" onclick="hideGames()">Volver al Menú</button>
+        </div>
+        
+        <!-- Secuencia de figuras -->
+        <div id="figuras" class="game-container">
+            <div class="sequence-game">
+                <div class="ps2-animation" id="figuras-particles"></div>
+                
+                <div class="ps2-container">
+                    <div class="ps2-logo">SHAPE SEQUENCE ™</div>
+                    <h1 class="ps2-title">SHAPE MEMORY CHALLENGE</h1>
+                    <div class="timer-container">
+                        Tiempo: <span class="timer" id="figuras-timer">00:00</span>
+                    </div>
+                    <div class="ps2-level">LEVEL: <span id="figuras-nivel">1</span></div>
+                    <div class="ps2-score">SCORE: <span id="figuras-puntaje">0</span></div>
+                    <div class="progress-container">
+                        <div class="progress-bar" id="figuras-progress-bar"></div>
+                    </div>
+                    <div class="ps2-message" id="figuras-mensaje">PRESS START BUTTON</div>
+                    <div id="figuras-botones-container" style="display: flex; flex-wrap: wrap; justify-content: center;"></div>
+                    <button class="ps2-start" id="figuras-iniciar" onclick="iniciarJuegoFiguras()">START GAME</button>
+                    
+                    <div class="ps2-errors" id="figuras-errores-frecuentes">
+                        <h3>COMMON MISTAKES:</h3>
+                        <p id="figuras-errores-texto"></p>
+                    </div>
+                </div>
+            </div>
+            <button class="back-btn" onclick="hideGames()">Volver al Menú</button>
+        </div>
+        
+        <!-- Secuencia de números -->
+        <div id="numeros" class="game-container">
+            <div class="sequence-game">
+                <div class="ps2-animation" id="numeros-particles"></div>
+                
+                <div class="ps2-container">
+                    <div class="ps2-logo">NUMBER SEQUENCE ™</div>
+                    <h1 class="ps2-title">NUMBER MEMORY GAME</h1>
+                    <div class="timer-container">
+                        Tiempo: <span class="timer" id="numeros-timer">00:00</span>
+                    </div>
+                    <div class="ps2-level">LEVEL: <span id="numeros-nivel">1</span></div>
+                    <div class="ps2-score">SCORE: <span id="numeros-puntaje">0</span></div>
+                    <div class="progress-container">
+                        <div class="progress-bar" id="numeros-progress-bar"></div>
+                    </div>
+                    <div class="ps2-message" id="numeros-mensaje">PRESS START BUTTON</div>
+                    <div id="numeros-botones-container" style="display: flex; flex-wrap: wrap; justify-content: center;"></div>
+                    <button class="ps2-start" id="numeros-iniciar" onclick="iniciarJuegoNumeros()">START GAME</button>
+                    
+                    <div class="ps2-errors" id="numeros-errores-frecuentes">
+                        <h3>COMMON MISTAKES:</h3>
+                        <p id="numeros-errores-texto"></p>
+                    </div>
+                </div>
+            </div>
+            <button class="back-btn" onclick="hideGames()">Volver al Menú</button>
+        </div>
+        
+        <!-- Secuencia de colores -->
+        <div id="colores" class="game-container">
+            <div class="sequence-game">
+                <div class="ps2-animation" id="colores-particles"></div>
+                
+                <div class="ps2-container">
+                    <div class="ps2-logo">COLOR SEQUENCE ™</div>
+                    <h1 class="ps2-title">COLOR MEMORY CHALLENGE</h1>
+                    <div class="timer-container">
+                        Tiempo: <span class="timer" id="colores-timer">00:00</span>
+                    </div>
+                    <div class="ps2-level">LEVEL: <span id="colores-nivel">1</span></div>
+                    <div class="ps2-score">SCORE: <span id="colores-puntaje">0</span></div>
+                    <div class="progress-container">
+                        <div class="progress-bar" id="colores-progress-bar"></div>
+                    </div>
+                    <div class="ps2-message" id="colores-mensaje">PRESS START BUTTON</div>
+                    <div id="colores-botones-container" style="display: flex; flex-wrap: wrap; justify-content: center;"></div>
+                    <button class="ps2-start" id="colores-iniciar" onclick="iniciarJuegoColores()">START GAME</button>
+                    
+                    <div class="ps2-errors" id="colores-errores-frecuentes">
+                        <h3>COMMON MISTAKES:</h3>
+                        <p id="colores-errores-texto"></p>
+                    </div>
+                </div>
+            </div>
+            <button class="back-btn" onclick="hideGames()">Volver al Menú</button>
+        </div>
+        
+        <!-- Tangram -->
+        <div id="tangram" class="game-container">
+            <div class="tangram-game">
+                <h1>Tangram Interactivo - Dos Cuadros</h1>
+                <div class="timer-container">
+                    Tiempo: <span class="timer" id="tangram-timer">00:00</span>
+                </div>
+                <div class="tangram-subtitle">Mueve las piezas en el Tangram 1 y ve la solución en el Tangram 2</div>
+                
+                <div class="tangram-instructions">
+                    <p>Arrastra las piezas del Tangram 1 para formar figuras. Selecciona una figura de los botones para ver su solución en el Tangram 2.</p>
+                    <p>Usa las teclas 'A' y 'D' para rotar la pieza seleccionada (haz clic primero en una pieza del Tangram 1 para seleccionarla).</p>
+                </div>
+                
+                <div class="tangram-figure-buttons">
+                    <button class="tangram-button" data-figure="square">Cuadrado</button>
+                    <button class="tangram-button" data-figure="dog">Perro</button>
+                    <button class="tangram-button" data-figure="cat">Gato</button>
+                    <button class="tangram-button" data-figure="duck">Pato</button>
+                    <button class="tangram-button" data-figure="lion">León</button>
+                    <button class="tangram-button" data-figure="tiger">Tigre</button>
+                    <button class="tangram-button" data-figure="person">Persona</button>
+                    <button class="tangram-button" data-figure="bird">Pájaro</button>
+                </div>
+
+                <div class="tangram-game-container">
+                    <!-- Tangram 1 - Interactivo -->
+                    <div class="tangram-box">
+                        <h3>Tangram 1 (Interactivo)</h3>
+                        <div class="tangram-container" id="tangram-container-1">
+                            <!-- Piezas del Tangram -->
+                            <div class="tangram-piece piece1 movable" style="width: 0; height: 0; border-left: 140px solid transparent; border-right: 0px solid transparent; border-bottom: 140px solid #e74c3c;"></div>
+                            <div class="tangram-piece piece2 movable" style="width: 0; height: 0; border-left: 140px solid transparent; border-right: 0px solid transparent; border-bottom: 140px solid #3498db;"></div>
+                            <div class="tangram-piece piece3 movable" style="width: 0; height: 0; border-left: 100px solid transparent; border-right: 0px solid transparent; border-bottom: 100px solid #2ecc71;"></div>
+                            <div class="tangram-piece piece4 movable" style="width: 70px; height: 70px; background-color: #f1c40f;"></div>
+                            <div class="tangram-piece piece5 movable" style="width: 0; height: 0; border-left: 70px solid transparent; border-right: 0px solid transparent; border-bottom: 70px solid #9b59b6;"></div>
+                            <div class="tangram-piece piece6 movable" style="width: 0; height: 0; border-left: 70px solid transparent; border-right: 0px solid transparent; border-bottom: 70px solid #e67e22;"></div>
+                            <div class="tangram-piece piece7 movable" style="width: 100px; height: 50px; transform: skew(45deg); background-color: #1abc9c;"></div>
+                        </div>
+                        
+                        <div class="tangram-controls">
+                            <button class="tangram-button tangram-reset-btn" data-container="1">Reiniciar</button>
+                            <button class="tangram-button tangram-scatter-btn" data-container="1">Separar</button>
+                        </div>
+                        <div class="tangram-figure-name" id="current-figure-1">Tangram 1 - Listo</div>
+                    </div>
+
+                    <!-- Tangram 2 - Solución -->
+                    <div class="tangram-box">
+                        <h3>Tangram 2 (Solución)</h3>
+                        <div class="tangram-container" id="tangram-container-2">
+                            <!-- Piezas del Tangram -->
+                            <div class="tangram-piece piece1" style="width: 0; height: 0; border-left: 140px solid transparent; border-right: 0px solid transparent; border-bottom: 140px solid #e74c3c;"></div>
+                            <div class="tangram-piece piece2" style="width: 0; height: 0; border-left: 140px solid transparent; border-right: 0px solid transparent; border-bottom: 140px solid #3498db;"></div>
+                            <div class="tangram-piece piece3" style="width: 0; height: 0; border-left: 100px solid transparent; border-right: 0px solid transparent; border-bottom: 100px solid #2ecc71;"></div>
+                            <div class="tangram-piece piece4" style="width: 70px; height: 70px; background-color: #f1c40f;"></div>
+                            <div class="tangram-piece piece5" style="width: 0; height: 0; border-left: 70px solid transparent; border-right: 0px solid transparent; border-bottom: 70px solid #9b59b6;"></div>
+                            <div class="tangram-piece piece6" style="width: 0; height: 0; border-left: 70px solid transparent; border-right: 0px solid transparent; border-bottom: 70px solid #e67e22;"></div>
+                            <div class="tangram-piece piece7" style="width: 100px; height: 50px; transform: skew(45deg); background-color: #1abc9c;"></div>
+                        </div>
+                        
+                        <div class="tangram-controls">
+                            <button class="tangram-button tangram-reset-btn" data-container="2">Reiniciar</button>
+                        </div>
+                        <div class="tangram-figure-name" id="current-figure-2">Tangram 2 - Selecciona una figura</div>
+                    </div>
+                </div>
+            </div>
+            <button class="back-btn" onclick="hideGames()">Volver al Menú</button>
+        </div>
+    </div>
+
+    <script>
+        // =============================================
+        // SISTEMA DE CRONÓMETRO
+        // =============================================
+        let globalTimer = 0;
+        let gameTimers = {
+            laberinto: 0,
+            figuras: 0,
+            numeros: 0,
+            colores: 0,
+            tangram: 0
+        };
+        let timerIntervals = {};
+        let currentGameTimer = null;
+
+        function startTimer(gameId) {
+            if (timerIntervals[gameId]) {
+                clearInterval(timerIntervals[gameId]);
+            }
+            
+            gameTimers[gameId] = 0;
+            updateTimerDisplay(gameId);
+            
+            timerIntervals[gameId] = setInterval(() => {
+                gameTimers[gameId]++;
+                updateTimerDisplay(gameId);
+            }, 1000);
+            
+            currentGameTimer = gameId;
+        }
+
+        function stopTimer(gameId) {
+            if (timerIntervals[gameId]) {
+                clearInterval(timerIntervals[gameId]);
+                timerIntervals[gameId] = null;
+            }
+        }
+
+        function updateTimerDisplay(gameId) {
+            const timerElement = document.getElementById(`${gameId}-timer`);
+            if (timerElement) {
+                const minutes = Math.floor(gameTimers[gameId] / 60);
+                const seconds = gameTimers[gameId] % 60;
+                timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }
+
+        function startGlobalTimer() {
+            setInterval(() => {
+                globalTimer++;
+                const minutes = Math.floor(globalTimer / 60);
+                const seconds = globalTimer % 60;
+                document.getElementById('global-timer').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        // =============================================
+        // SISTEMA DE ESTADÍSTICAS
+        // =============================================
+        const gameStats = {
+            totalSessions: 0,
+            totalPlayTime: 0,
+            favoriteGame: null,
+            totalScore: 0,
+            
+            laberinto: {
+                completed: 0,
+                bestTime: null,
+                totalMoves: 0,
+                sessions: 0
+            },
+            figuras: {
+                maxLevel: 0,
+                totalScore: 0,
+                totalErrors: 0,
+                maxCombo: 0,
+                sessions: 0
+            },
+            numeros: {
+                maxLevel: 0,
+                totalScore: 0,
+                totalErrors: 0,
+                maxCombo: 0,
+                sessions: 0
+            },
+            colores: {
+                maxLevel: 0,
+                totalScore: 0,
+                totalErrors: 0,
+                maxCombo: 0,
+                sessions: 0
+            },
+            tangram: {
+                figuresCompleted: 0,
+                totalMoves: 0,
+                sessions: 0
+            },
+            
+            sessionStartTime: null,
+            currentGame: null
+        };
+
+        function loadStats() {
+            const savedStats = localStorage.getItem('gameStats');
+            if (savedStats) {
+                Object.assign(gameStats, JSON.parse(savedStats));
+            }
+            updateStatsDisplay();
+        }
+
+        function saveStats() {
+            localStorage.setItem('gameStats', JSON.stringify(gameStats));
+            updateStatsDisplay();
+        }
+
+        function updateStatsDisplay() {
+            document.getElementById('total-sessions').textContent = gameStats.totalSessions;
+            document.getElementById('total-play-time').textContent = gameStats.totalPlayTime + ' min';
+            document.getElementById('favorite-game').textContent = gameStats.favoriteGame || '-';
+            document.getElementById('total-score').textContent = gameStats.totalScore;
+            
+            document.getElementById('laberinto-stats').textContent = gameStats.laberinto.completed;
+            document.getElementById('figuras-stats').textContent = gameStats.figuras.maxLevel;
+            document.getElementById('numeros-stats').textContent = gameStats.numeros.maxLevel;
+            document.getElementById('colores-stats').textContent = gameStats.colores.maxLevel;
+            document.getElementById('tangram-stats').textContent = gameStats.tangram.figuresCompleted;
+            
+            const totalMemoriaSessions = gameStats.figuras.sessions + gameStats.numeros.sessions + gameStats.colores.sessions;
+            const totalMemoriaErrors = gameStats.figuras.totalErrors + gameStats.numeros.totalErrors + gameStats.colores.totalErrors;
+            const totalMemoriaAttempts = totalMemoriaErrors + (gameStats.figuras.totalScore + gameStats.numeros.totalScore + gameStats.colores.totalScore) / 100;
+            
+            const memoriaAccuracy = totalMemoriaAttempts > 0 ? 
+                Math.round(((totalMemoriaAttempts - totalMemoriaErrors) / totalMemoriaAttempts) * 100) : 0;
+            
+            document.getElementById('memoria-accuracy').textContent = memoriaAccuracy + '%';
+            document.getElementById('memoria-combo').textContent = Math.max(
+                gameStats.figuras.maxCombo, 
+                gameStats.numeros.maxCombo, 
+                gameStats.colores.maxCombo
+            );
+            document.getElementById('memoria-errors').textContent = totalMemoriaErrors;
+        }
+
+        function startGameSession(gameName) {
+            gameStats.sessionStartTime = new Date();
+            gameStats.currentGame = gameName;
+            gameStats.totalSessions++;
+            
+            if (gameStats[gameName] && gameStats[gameName].sessions !== undefined) {
+                gameStats[gameName].sessions++;
+            }
+            
+            startTimer(gameName);
+            saveStats();
+        }
+
+        function endGameSession() {
+            if (gameStats.sessionStartTime && gameStats.currentGame) {
+                const sessionTime = Math.round((new Date() - gameStats.sessionStartTime) / 60000);
+                gameStats.totalPlayTime += sessionTime;
+                gameStats.sessionStartTime = null;
+                
+                if (currentGameTimer) {
+                    stopTimer(currentGameTimer);
+                    currentGameTimer = null;
+                }
+                
+                gameStats.currentGame = null;
+                saveStats();
+            }
+        }
+
+        function updateLaberintoStats(completed = false) {
+            if (completed) {
+                gameStats.laberinto.completed++;
+                if (!gameStats.laberinto.bestTime || gameTimers.laberinto < gameStats.laberinto.bestTime) {
+                    gameStats.laberinto.bestTime = gameTimers.laberinto;
+                }
+            }
+            calculateFavoriteGame();
+            saveStats();
+        }
+
+        function updateMemoryStats(game, level, score, errors, combo) {
+            if (gameStats[game]) {
+                if (level > gameStats[game].maxLevel) {
+                    gameStats[game].maxLevel = level;
+                }
+                gameStats[game].totalScore += score;
+                gameStats[game].totalErrors += errors;
+                
+                if (combo > gameStats[game].maxCombo) {
+                    gameStats[game].maxCombo = combo;
+                }
+                
+                gameStats.totalScore += score;
+                calculateFavoriteGame();
+                saveStats();
+            }
+        }
+
+        function updateTangramStats(figureCompleted = false) {
+            if (figureCompleted) {
+                gameStats.tangram.figuresCompleted++;
+            }
+            calculateFavoriteGame();
+            saveStats();
+        }
+
+        function calculateFavoriteGame() {
+            const gameScores = {
+                laberinto: gameStats.laberinto.completed * 10,
+                figuras: gameStats.figuras.maxLevel * 5 + gameStats.figuras.totalScore / 100,
+                numeros: gameStats.numeros.maxLevel * 5 + gameStats.numeros.totalScore / 100,
+                colores: gameStats.colores.maxLevel * 5 + gameStats.colores.totalScore / 100,
+                tangram: gameStats.tangram.figuresCompleted * 15
+            };
+            
+            let favorite = null;
+            let maxScore = 0;
+            
+            for (const game in gameScores) {
+                if (gameScores[game] > maxScore) {
+                    maxScore = gameScores[game];
+                    favorite = game;
+                }
+            }
+            
+            gameStats.favoriteGame = favorite ? 
+                favorite.charAt(0).toUpperCase() + favorite.slice(1) : null;
+        }
+
+        // =============================================
+        // SISTEMA PRINCIPAL
+        // =============================================
+        function showGame(gameId) {
+            document.querySelectorAll('.game-container').forEach(game => {
+                game.classList.remove('active');
+            });
+            
+            document.getElementById(gameId).classList.add('active');
+            
+            if (gameId !== 'estadisticas') {
+                startGameSession(gameId);
+            }
+            
+            if (gameId === 'laberinto' && !laberintoInitialized) {
+                initLaberinto();
+                laberintoInitialized = true;
+            }
+            
+            if (gameId === 'estadisticas') {
+                updateStatsDisplay();
+            }
+        }
+        
+        function hideGames() {
+            endGameSession();
+            document.querySelectorAll('.game-container').forEach(game => {
+                game.classList.remove('active');
+            });
+        }
+
+        // =============================================
+        // JUEGO DEL LABERINTO - CORREGIDO
+        // =============================================
+        const laberintoCanvas = document.getElementById('laberinto-maze');
+        const laberintoCtx = laberintoCanvas.getContext('2d');
+        const laberintoPlayer = document.getElementById('laberinto-player');
+        const laberintoGenerateBtn = document.getElementById('laberinto-generate-btn');
+        const laberintoMessageDiv = document.getElementById('laberinto-message');
+        
+        const laberintoCellSize = 20;
+        const laberintoRows = 20;
+        const laberintoCols = 20;
+        let laberintoMaze = [];
+        let laberintoPlayerPos = { x: 0, y: 0 };
+        let laberintoExitPos = { x: laberintoCols-1, y: laberintoRows-1 };
+        let laberintoInitialized = false;
+        let laberintoMoveCount = 0;
+        
+        // Precargar imágenes
+        const homeroImg = new Image();
+        homeroImg.src = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgPJjr4-l42IPlGylqB_2uP6kqIufdVi1Gintn3j48-clNKiBoVq2w_XCGPLQEQRk0TxPS3um-xZkSuhvp-1kVfOCZcme8BXL4FNyvKkI2qXuZpqNbM2XAulrZGmOxkT9yyNG9ajatP_u7A3KSh_YTdhDhvBJ6Xb29IkSIHJpsAeWvM3SRqXZNKXgK3bro/w66-h109/simsoms.png";
+        
+        const beerImg = new Image();
+        beerImg.src = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhD5Lqxr3bi3d2pEF-RC98d5UYu8-jO2Yw6ZF2YjNTYV6boTF89jC-MHpVGSppRBveDatB5uXeYWv7Yrtf49tmlUMnVFf2S6CF-NlL-mTZK9JmO8uhWblDZBpFpJG3yYCHeWVScBE_hnIHzzI2SL9H7TE3KMbybT4cG0T7SvIsymOOgt2ISpSuPRlaD0mk/w74-h77/OIP.jfif";
+        
+        function initLaberinto() {
+            generateLaberinto();
+            drawLaberinto();
+            placeLaberintoPlayer();
+            addLaberintoEventListeners();
+        }
+        
+        function generateLaberinto() {
+            // Inicializar laberinto con paredes
+            laberintoMaze = Array(laberintoRows).fill().map(() => Array(laberintoCols).fill(1));
+            
+            // Algoritmo de generación de laberinto (DFS)
+            let stack = [];
+            let current = { x: 0, y: 0 };
+            laberintoMaze[current.y][current.x] = 0;
+            
+            stack.push(current);
+            
+            while (stack.length > 0) {
+                let neighbors = getLaberintoUnvisitedNeighbors(current);
+                
+                if (neighbors.length > 0) {
+                    let next = neighbors[Math.floor(Math.random() * neighbors.length)];
+                    // Remover pared entre celdas
+                    laberintoMaze[next.y][next.x] = 0;
+                    laberintoMaze[(current.y + next.y) / 2][(current.x + next.x) / 2] = 0;
+                    
+                    stack.push(next);
+                    current = next;
+                } else {
+                    current = stack.pop();
+                }
+            }
+            
+            // Asegurar salida
+            laberintoMaze[laberintoRows-1][laberintoCols-1] = 0;
+        }
+        
+        function getLaberintoUnvisitedNeighbors(cell) {
+            let neighbors = [];
+            const directions = [
+                { x: 0, y: -2 }, { x: 2, y: 0 }, 
+                { x: 0, y: 2 }, { x: -2, y: 0 }
+            ];
+            
+            for (let dir of directions) {
+                let nx = cell.x + dir.x;
+                let ny = cell.y + dir.y;
+                
+                if (nx >= 0 && nx < laberintoCols && ny >= 0 && ny < laberintoRows && laberintoMaze[ny][nx] === 1) {
+                    neighbors.push({ x: nx, y: ny });
+                }
+            }
+            
+            return neighbors;
+        }
+        
+        function drawLaberinto() {
+            // Fondo
+            laberintoCtx.fillStyle = '#fff';
+            laberintoCtx.fillRect(0, 0, laberintoCanvas.width, laberintoCanvas.height);
+            
+            // Paredes
+            laberintoCtx.fillStyle = '#333';
+            for (let y = 0; y < laberintoRows; y++) {
+                for (let x = 0; x < laberintoCols; x++) {
+                    if (laberintoMaze[y][x] === 1) {
+                        laberintoCtx.fillRect(x * laberintoCellSize, y * laberintoCellSize, laberintoCellSize, laberintoCellSize);
+                    }
+                }
+            }
+            
+            // Salida (cerveza)
+            if (beerImg.complete) {
+                laberintoCtx.drawImage(beerImg, laberintoExitPos.x * laberintoCellSize, laberintoExitPos.y * laberintoCellSize, laberintoCellSize, laberintoCellSize);
+            }
+        }
+        
+        function placeLaberintoPlayer() {
+            laberintoPlayerPos = { x: 0, y: 0 };
+            laberintoMoveCount = 0;
+            updateLaberintoPlayerPosition();
+            laberintoMessageDiv.textContent = '';
+        }
+        
+        function updateLaberintoPlayerPosition() {
+            laberintoPlayer.style.left = (laberintoPlayerPos.x * laberintoCellSize) + 'px';
+            laberintoPlayer.style.top = (laberintoPlayerPos.y * laberintoCellSize) + 'px';
+            
+            // Verificar victoria
+            if (laberintoPlayerPos.x === laberintoExitPos.x && laberintoPlayerPos.y === laberintoExitPos.y) {
+                laberintoMessageDiv.textContent = '¡Mmm... cerveza! - Homero';
+                updateLaberintoStats(true);
+                
+                setTimeout(() => {
+                    generateLaberinto();
+                    drawLaberinto();
+                    placeLaberintoPlayer();
+                }, 2000);
+            }
+        }
+        
+        function addLaberintoEventListeners() {
+            // Teclado
+            document.addEventListener('keydown', (e) => {
+                let newPos = { ...laberintoPlayerPos };
+                
+                switch(e.key) {
+                    case 'ArrowUp': newPos.y--; break;
+                    case 'ArrowRight': newPos.x++; break;
+                    case 'ArrowDown': newPos.y++; break;
+                    case 'ArrowLeft': newPos.x--; break;
+                    default: return;
+                }
+                
+                // Verificar movimiento válido
+                if (newPos.x >= 0 && newPos.x < laberintoCols && newPos.y >= 0 && newPos.y < laberintoRows && laberintoMaze[newPos.y][newPos.x] === 0) {
+                    laberintoPlayerPos = newPos;
+                    laberintoMoveCount++;
+                    updateLaberintoPlayerPosition();
+                }
+            });
+            
+            // Botón generar nuevo laberinto
+            laberintoGenerateBtn.addEventListener('click', () => {
+                generateLaberinto();
+                drawLaberinto();
+                placeLaberintoPlayer();
+            });
+        }
+
+        // =============================================
+        // JUEGOS DE MEMORIA - CORREGIDOS
+        // =============================================
+        
+        // Figuras
+        const figuras = ['🔴', '🟥', '🔺', '🟦', '⬟', '⬢', '🟢', '💠', '✚', '🌀'];
+        let figurasSecuencia = [];
+        let figurasIndiceUsuario = 0;
+        let figurasNivel = 1;
+        let figurasPuntaje = 0;
+        let figurasCombo = 0;
+
+        function iniciarJuegoFiguras() {
+            document.getElementById('figuras-iniciar').style.display = 'none';
+            document.getElementById('figuras-mensaje').textContent = 'WATCH THE SEQUENCE';
+            figurasSecuencia = [];
+            figurasIndiceUsuario = 0;
+            figurasCombo = 0;
+            
+            // Crear botones si no existen
+            if(!document.getElementById('figuras-boton0')) {
+                const container = document.getElementById('figuras-botones-container');
+                container.innerHTML = '';
+                
+                for(let i = 0; i < 4; i++) {
+                    const boton = document.createElement('button');
+                    boton.className = 'ps2-button';
+                    boton.id = 'figuras-boton' + i;
+                    boton.textContent = figuras[i];
+                    boton.onclick = () => verificarSecuenciaFiguras(i);
+                    container.appendChild(boton);
+                }
+            }
+            
+            // Generar secuencia
+            for(let i = 0; i < figurasNivel + 2; i++) {
+                figurasSecuencia.push(Math.floor(Math.random() * 4));
+            }
+            
+            mostrarSecuenciaFiguras();
+        }
+
+        function mostrarSecuenciaFiguras() {
+            let i = 0;
+            const interval = setInterval(() => {
+                if(i >= figurasSecuencia.length) {
+                    clearInterval(interval);
+                    document.getElementById('figuras-mensaje').textContent = 'YOUR TURN!';
+                    return;
+                }
+                
+                const boton = document.getElementById('figuras-boton' + figurasSecuencia[i]);
+                boton.style.transform = 'scale(1.2)';
+                setTimeout(() => boton.style.transform = 'scale(1)', 500);
+                
+                i++;
+            }, 1000);
+        }
+
+        function verificarSecuenciaFiguras(botonIndex) {
+            if(botonIndex === figurasSecuencia[figurasIndiceUsuario]) {
+                figurasCombo++;
+                figurasPuntaje += figurasNivel * 10;
+                document.getElementById('figuras-puntaje').textContent = figurasPuntaje;
+                
+                figurasIndiceUsuario++;
+                
+                if(figurasIndiceUsuario === figurasSecuencia.length) {
+                    updateMemoryStats('figuras', figurasNivel, figurasPuntaje, 0, figurasCombo);
+                    figurasNivel++;
+                    document.getElementById('figuras-nivel').textContent = figurasNivel;
+                    setTimeout(() => iniciarJuegoFiguras(), 1000);
+                }
+            } else {
+                updateMemoryStats('figuras', figurasNivel, 0, 1, figurasCombo);
+                document.getElementById('figuras-iniciar').style.display = 'inline-block';
+                document.getElementById('figuras-iniciar').textContent = 'TRY AGAIN';
+            }
+        }
+
+        // Números (similar a figuras)
+        const numeros = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+        let numerosSecuencia = [];
+        let numerosIndiceUsuario = 0;
+        let numerosNivel = 1;
+        let numerosPuntaje = 0;
+        let numerosCombo = 0;
+
+        function iniciarJuegoNumeros() {
+            document.getElementById('numeros-iniciar').style.display = 'none';
+            document.getElementById('numeros-mensaje').textContent = 'WATCH THE SEQUENCE';
+            numerosSecuencia = [];
+            numerosIndiceUsuario = 0;
+            numerosCombo = 0;
+            
+            if(!document.getElementById('numeros-boton0')) {
+                const container = document.getElementById('numeros-botones-container');
+                container.innerHTML = '';
+                
+                for(let i = 0; i < 4; i++) {
+                    const boton = document.createElement('button');
+                    boton.className = 'ps2-button';
+                    boton.id = 'numeros-boton' + i;
+                    boton.innerHTML = '<span class="button-number">' + numeros[i] + '</span>';
+                    boton.onclick = () => verificarSecuenciaNumeros(i);
+                    container.appendChild(boton);
+                }
+            }
+            
+            for(let i = 0; i < numerosNivel + 2; i++) {
+                numerosSecuencia.push(Math.floor(Math.random() * 4));
+            }
+            
+            mostrarSecuenciaNumeros();
+        }
+
+        function mostrarSecuenciaNumeros() {
+            let i = 0;
+            const interval = setInterval(() => {
+                if(i >= numerosSecuencia.length) {
+                    clearInterval(interval);
+                    document.getElementById('numeros-mensaje').textContent = 'YOUR TURN!';
+                    return;
+                }
+                
+                const boton = document.getElementById('numeros-boton' + numerosSecuencia[i]);
+                boton.style.transform = 'scale(1.2)';
+                setTimeout(() => boton.style.transform = 'scale(1)', 500);
+                
+                i++;
+            }, 1000);
+        }
+
+        function verificarSecuenciaNumeros(botonIndex) {
+            if(botonIndex === numerosSecuencia[numerosIndiceUsuario]) {
+                numerosCombo++;
+                numerosPuntaje += numerosNivel * 10;
+                document.getElementById('numeros-puntaje').textContent = numerosPuntaje;
+                
+                numerosIndiceUsuario++;
+                
+                if(numerosIndiceUsuario === numerosSecuencia.length) {
+                    updateMemoryStats('numeros', numerosNivel, numerosPuntaje, 0, numerosCombo);
+                    numerosNivel++;
+                    document.getElementById('numeros-nivel').textContent = numerosNivel;
+                    setTimeout(() => iniciarJuegoNumeros(), 1000);
+                }
+            } else {
+                updateMemoryStats('numeros', numerosNivel, 0, 1, numerosCombo);
+                document.getElementById('numeros-iniciar').style.display = 'inline-block';
+                document.getElementById('numeros-iniciar').textContent = 'TRY AGAIN';
+            }
+        }
+
+        // Colores (similar a figuras)
+        const colores = ['#FF0000', '#00FF00', '#0000FF', '#FFFF00'];
+        let coloresSecuencia = [];
+        let coloresIndiceUsuario = 0;
+        let coloresNivel = 1;
+        let coloresPuntaje = 0;
+        let coloresCombo = 0;
+
+        function iniciarJuegoColores() {
+            document.getElementById('colores-iniciar').style.display = 'none';
+            document.getElementById('colores-mensaje').textContent = 'WATCH THE SEQUENCE';
+            coloresSecuencia = [];
+            coloresIndiceUsuario = 0;
+            coloresCombo = 0;
+            
+            if(!document.getElementById('colores-boton0')) {
+                const container = document.getElementById('colores-botones-container');
+                container.innerHTML = '';
+                
+                for(let i = 0; i < 4; i++) {
+                    const boton = document.createElement('button');
+                    boton.className = 'ps2-button color-button';
+                    boton.id = 'colores-boton' + i;
+                    boton.style.backgroundColor = colores[i];
+                    boton.onclick = () => verificarSecuenciaColores(i);
+                    container.appendChild(boton);
+                }
+            }
+            
+            for(let i = 0; i < coloresNivel + 2; i++) {
+                coloresSecuencia.push(Math.floor(Math.random() * 4));
+            }
+            
+            mostrarSecuenciaColores();
+        }
+
+        function mostrarSecuenciaColores() {
+            let i = 0;
+            const interval = setInterval(() => {
+                if(i >= coloresSecuencia.length) {
+                    clearInterval(interval);
+                    document.getElementById('colores-mensaje').textContent = 'YOUR TURN!';
+                    return;
+                }
+                
+                const boton = document.getElementById('colores-boton' + coloresSecuencia[i]);
+                boton.style.transform = 'scale(1.2)';
+                setTimeout(() => boton.style.transform = 'scale(1)', 500);
+                
+                i++;
+            }, 1000);
+        }
+
+        function verificarSecuenciaColores(botonIndex) {
+            if(botonIndex === coloresSecuencia[coloresIndiceUsuario]) {
+                coloresCombo++;
+                coloresPuntaje += coloresNivel * 10;
+                document.getElementById('colores-puntaje').textContent = coloresPuntaje;
+                
+                coloresIndiceUsuario++;
+                
+                if(coloresIndiceUsuario === coloresSecuencia.length) {
+                    updateMemoryStats('colores', coloresNivel, coloresPuntaje, 0, coloresCombo);
+                    coloresNivel++;
+                    document.getElementById('colores-nivel').textContent = coloresNivel;
+                    setTimeout(() => iniciarJuegoColores(), 1000);
+                }
+            } else {
+                updateMemoryStats('colores', coloresNivel, 0, 1, coloresCombo);
+                document.getElementById('colores-iniciar').style.display = 'inline-block';
+                document.getElementById('colores-iniciar').textContent = 'TRY AGAIN';
+            }
+        }
+
+        // =============================================
+        // TANGRAM - CORREGIDO
+        // =============================================
+        const tangramSolutions = {
+            square: {
+                name: "Cuadrado",
+                positions: [
+                    { top: '50px', left: '50px', transform: 'rotate(0deg)' },
+                    { top: '50px', left: '200px', transform: 'rotate(90deg)' },
+                    { top: '200px', left: '125px', transform: 'rotate(225deg)' },
+                    { top: '200px', left: '200px', transform: 'rotate(45deg)' },
+                    { top: '275px', left: '200px', transform: 'rotate(0deg)' },
+                    { top: '275px', left: '275px', transform: 'rotate(270deg)' },
+                    { top: '200px', left: '50px', transform: 'skew(45deg)' }
+                ]
+            }
+        };
+
+        function initializeTangrams() {
+            // Configurar eventos para botones de figuras
+            document.querySelectorAll('.tangram-figure-buttons button').forEach(button => {
+                button.addEventListener('click', () => {
+                    const figure = button.dataset.figure;
+                    const solution = tangramSolutions[figure];
+                    if (solution) {
+                        setTangramFigure(figure, 2);
+                        updateTangramStats(true);
+                    }
+                });
+            });
+
+            // Configurar controles básicos
+            document.querySelectorAll('.tangram-reset-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    const containerNum = button.dataset.container;
+                    resetTangramPieces(containerNum);
+                });
+            });
+        }
+
+        function setTangramFigure(figure, containerNum) {
+            const solution = tangramSolutions[figure];
+            if (!solution) return;
+            
+            const pieces = document.querySelectorAll(`#tangram-container-${containerNum} .tangram-piece`);
+            pieces.forEach((piece, index) => {
+                piece.style.transition = 'all 0.8s ease';
+                piece.style.top = solution.positions[index].top;
+                piece.style.left = solution.positions[index].left;
+                piece.style.transform = solution.positions[index].transform;
+            });
+            
+            document.getElementById(`current-figure-${containerNum}`).textContent = 
+                `Tangram ${containerNum} - ${solution.name}`;
+        }
+
+        function resetTangramPieces(containerNum) {
+            const initialPositions = [
+                { top: '50px', left: '50px', transform: 'rotate(0deg)' },
+                { top: '200px', left: '200px', transform: 'rotate(180deg)' },
+                { top: '100px', left: '250px', transform: 'rotate(135deg)' },
+                { top: '300px', left: '100px', transform: 'rotate(45deg)' },
+                { top: '150px', left: '100px', transform: 'rotate(0deg)' },
+                { top: '250px', left: '50px', transform: 'rotate(270deg)' },
+                { top: '300px', left: '250px', transform: 'skew(45deg)' }
+            ];
+            
+            const pieces = document.querySelectorAll(`#tangram-container-${containerNum} .tangram-piece`);
+            pieces.forEach((piece, index) => {
+                piece.style.transition = 'all 0.8s ease';
+                piece.style.top = initialPositions[index].top;
+                piece.style.left = initialPositions[index].left;
+                piece.style.transform = initialPositions[index].transform;
+            });
+            
+            document.getElementById(`current-figure-${containerNum}`).textContent = 
+                `Tangram ${containerNum} - Listo`;
+        }
+
+        // =============================================
+        // INICIALIZACIÓN GENERAL
+        // =============================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadStats();
+            startGlobalTimer();
+            initializeTangrams();
+            
+            // Inicializar laberinto cuando las imágenes carguen
+            Promise.all([
+                new Promise(resolve => { homeroImg.onload = resolve; }),
+                new Promise(resolve => { beerImg.onload = resolve; })
+            ]).then(() => {
+                if (document.getElementById('laberinto').classList.contains('active')) {
+                    initLaberinto();
+                    laberintoInitialized = true;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

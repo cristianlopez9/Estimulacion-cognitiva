@@ -1,0 +1,785 @@
+<!DOCTYPE html> <!--declaración del documento html5-->
+<html lang="es">  <!--etiqueta de la raiz del documentop español-->
+<head> <!--es la cabezera del documento que contiene metadatos y enlace y recursos-->
+    <meta charset="UTF-8"> <!--Define la codificación como Utf-8 para caracteres especiales-->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>juegos auditiva 5 13 años</title> <!--Define el tititulo de la pestaña del navegador-->
+  <!-- Inicio de la sección de estilos CSS -->
+  <style> 
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap'); /* se define como una regla CSS para importar archivo externo de una hoja de calculo y también indica la dirección url desde donde se va desacrgar el recurso en este caso, la fuente poppins desde Google fonts*/
+        
+        :root { /* se refiera aun elemento de la etiqueta html*/
+            --main-color: #6c63ff; /* es un color de formato hexadecimal  una especie de morado azulado*/
+            --accent-color: #ffb74d; /*se utiliza para detallar o acentos por ejemplo iconos, enlaces,resultados secundarios*/
+            --bg-color: #f9f9ff; /* se  Define como color blanco con etiqueta lila y se usa generalmente para el fondo de la paguina o secciones*/
+            --text-color: #333; /* se definecomo color de texto principal de un gris oscuro, no negro puro*/
+        }
+        
+        * {
+            box-sizing: border-box; /* Hace que el padding y border se incluyan en el ancho/alto total*/
+            margin: 0;
+            padding: 0; /* Elimina márgenes y padding por defecto del navegador*/
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;  /* Define el tipo de letra y fuente que se usa para todo el tipo de texto del sitio web*/
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); /* Crea un color con un  degradado de color  gadiente lineal que indica el degradado que va un angulo de 135 grados diagonal de arriba a la izquierda hacia abajo ala derecha*/
+            margin: 0; /* Elimina los textos externos*/
+            padding: 20px; /* agrega espacios internos del body*/
+            min-height: 100vh; /* se define como la altura minima igaul 100%  de alto d la vntana dl navgador*/
+            color: #2c3e50; /* es color azul gris oscuro*/
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50; /* es color azul gris oscuro*/
+            font-size: 2.5em;/* sirve para establecer tamaño de la fuente*/
+            margin-bottom: 30px; /* añade el espacio de fuente de 30 pixeles debajo del elemento*/
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);  /* crea una sombra detras del texto*/
+            background: linear-gradient(to right, #FF416C, #FF4B2B); /* aplica un degradado lineal de color que va de derecha a izquierda*/
+            -webkit-background-clip: text; /* recorta el fondo brackground para solo se vaea dentro del texto*/
+            -webkit-text-fill-color: transparent; /* hace que el relleno normal del texto sea trasparente ver degrado del fondo aplicando la propieda anterior*/
+            padding: 10px; /*Agrega un espacio interno margen interno de 10 píxeles alrededor del texto.*/
+            position: relative; /* Establece que este elemento será posicionado de forma relativa a su posición norma*/
+        }
+        
+        h1::after {
+            content: ""; /*crea un pseudo-elemento vacío necesario para que exista.*/
+            position: absolute; /*permite colocarlo en una posición exacta.*/
+            bottom: 0; /*se coloca justo al final del texto.*/
+            left: 50%; /*centra horizontalmente la línea..*/
+            transform: translateX(-50%); /*permite colocarlo en una posición exacta.*/
+            width: 150px; /*define tamaño de la línea..*/
+            height: 4px; /*define tamaño de la línea..*/
+            background: linear-gradient(to right, #FF416C, #FF4B2B); /*degradado de rosa a rojo.*/
+            border-radius: 2px; /*esquinas redondeadas..*/
+        }
+        
+        .main-menu {
+            display: flex;   /*usa diseño flexible.*/
+            flex-wrap: wrap;  /*si hay muchos botones, pasan a la siguiente línea.*/
+            justify-content: center;  /*centra los botones..*/
+            gap: 20px;  /*espacio entre ellos..*/
+            max-width: 1000px; /*limita ancho y centra el bloque.*/
+            margin: 0 auto 40px;
+        }
+        
+        .menu-btn {
+            background: white; /*Le da un color de fondo blanco al botón.*/
+            border: none; /*Elimina cualquier borde visible que el navegador le pondría por defecto al botón.*/
+            border-radius: 20px; /*Redondea las esquinas del botón con un radio de 20 píxeles, dándole un aspecto más suave o circular.*/
+            padding: 20px; /*Agrega espacio interno entre el contenido del botón como texto o íconos y sus bordes.*/
+            width: 220px; /*Define un ancho y alto fijo de 220 píxeles, haciendo que el botón tenga forma de cuadro o círculo por el border-radius.*/
+            height: 220px; /*.Define un ancho y alto fijo de 220 píxeles, haciendo que el botón tenga forma de cuadro o círculo (por el border-radius).*/
+            display: flex; /*Convierte el botón en un contenedor flexible, lo que permite alinear fácilmente su contenido interno.*/
+            flex-direction: column; /*Organiza los elementos internos en columna, uno debajo del otro (por ejemplo, un ícono arriba y un texto abajo).*/
+            align-items: center; /*Centra los elementos horizontalmente dentro del botón..*/
+            justify-content: center; /*Centra los elementos verticalmente dentro del botón..*/
+            cursor: pointer; /*Hace que el cursor cambie a una mano cuando el usuario pasa sobre el botón, indicando que es clickeable.*/
+            transition: all 0.3s ease; /*Aplica una animación suave de 0.3 segundos a cualquier cambio de estilo por ejemplo, cuando pasa el mouse por encima).*/
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1); /*Agrega una sombra debajo del botón, dándole efecto de elevación como si flotara sobre la página.*/
+            text-align: center; /*Centra el texto dentro del botón..*/
+            position: relative; /*Posiciona el botón de forma relativa, permitiendo agregar efectos o elementos hijos con position: absolute dentro..*/
+            overflow: hidden; /*Oculta cualquier contenido que se salga del borde del botón por ejemplo, animaciones o efectos que sobrepasen los límites.*/
+        }
+        
+        .menu-btn:hover { /*se aplica a todos los elementos HTML que tengan la clase.*/
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+        
+        .menu-btn::before { /*se refiere a cualquier elemento HTML que tenga la clase.*/
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: linear-gradient(to right, #FF416C, #FF4B2B);
+        }
+        
+        .menu-icon {  /*por sí solo no es una propiedad ni palabra reservada de CSS, sino un nombre de clase que tú o el programador defines libremente..*/
+            font-size: 60px;
+            margin-bottom: 15px;
+            transition: transform 0.3s;
+        }
+        
+        .menu-btn:hover .menu-icon {  /*indica que es una clase.*/
+            font-size: 60px;
+            transform: scale(1.2);
+        }
+        
+        .menu-title {  /*Es el nombre de la clase.
+Tú o el diseñador puedes ponerle cualquier nombre, pero en este caso significa literalmente título del menú.*/
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .menu-desc {
+            font-size: 0.9em;
+            color: #7f8c8d;
+        }
+        
+        /* Estilos para las secciones de contenido */
+        .content-section {
+            display: none;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .active-section {
+            display: block;
+        }
+        
+        /* Estilos compartidos para las tarjetas */
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 30px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.12);
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .card:hover {
+            transform: translateY(-15px) scale(1.03);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+        }
+        
+        .card-img-container {
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .card:hover .card-img {
+            transform: scale(1.1);
+        }
+        
+        .card-name {
+            padding: 20px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #2c3e50;
+            background: white;
+            position: relative;
+            z-index: 2;
+        }
+        
+        audio {
+            width: 100%;
+            margin: 0;
+            border-radius: 0;
+            background: #f8f9fa;
+        }
+        
+        .card-info {
+            padding: 15px;
+            background: white;
+            text-align: center;
+            font-size: 0.9em;
+            color: #7f8c8d;
+            border-top: 1px solid #eee;
+        }
+        
+        /* Estilos específicos para la sección de cuentos */
+        .cuento-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 10px auto;
+            max-width: 95%;
+        }
+        
+        .cuento {
+            font-size: 22px;
+            margin: 15px auto;
+            padding: 20px;
+            border: 4px solid #F1C40F;
+            border-radius: 15px;
+            background: white;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+            line-height: 1.5;
+            text-align: left;
+            width: 90%;
+            max-width: 600px;
+        }
+        
+        .imagen-cuento {
+            max-width: 250px;
+            max-height: 200px;
+            margin: 10px auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+            object-fit: contain;
+        }
+        
+        .animal-sound {
+            display: inline-block;
+            margin: 0 5px;
+            cursor: pointer;
+        }
+        
+        .controles {
+            margin: 15px 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .control-btn {
+            font-size: 18px;
+            margin: 8px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 30px;
+            background-color: #3498DB;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+            min-width: 180px;
+        }
+        
+        .control-btn:hover {
+            background-color: #2980B9;
+            transform: scale(1.05);
+        }
+        
+        /* Estilos para la sección de videos */
+        .video-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 20px;
+        }
+        
+        .video-box {
+            background: white;
+            border-radius: 20px;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            max-width: 320px;
+            transition: transform 0.3s;
+        }
+        
+        .video-box:hover {
+            transform: scale(1.03);
+        }
+        
+        .video-frame {
+            border-radius: 16px;
+            width: 100%;
+            height: 315px;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            color: #7f8c8d;
+            font-style: italic;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        /* Botón de volver */
+        .back-btn {
+            display: block;
+            margin: 20px auto;
+            padding: 10px 25px;
+            background: linear-gradient(to right, #FF416C, #FF4B2B);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .back-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .menu-btn {
+                width: 160px;
+                height: 160px;
+                padding: 15px;
+            }
+            
+            .menu-icon {
+                font-size: 40px;
+            }
+            
+            .menu-title {
+                font-size: 1.1em;
+            }
+            
+            .card-container {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 20px;
+            }
+            
+            .video-frame {
+                height: 200px;
+            }
+            
+            .cuento {
+                font-size: 18px;
+                padding: 15px;
+            }
+            
+            .control-btn {
+                font-size: 16px;
+                padding: 8px 15px;
+                min-width: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>auditiva 5 13 años </h1>
+    
+    <div class="main-menu">
+          <button onclick="window.history.back()" class="back-button">Estimulacion cognitiva</button>  <!-- Se devuelve al menu estimulacion cognitiva -->
+        <div class="menu-btn" onclick="showSection('animales')">
+            <div class="menu-icon">🦁</div>
+            <div class="menu-title">Animales</div>
+            <div class="menu-desc">Sonidos de animales del zoológico</div>  <!-- sirve para mustra el texto -->
+        </div>
+        
+        <div class="menu-btn" onclick="showSection('cuentos')">
+            <div class="menu-icon">📖</div>
+            <div class="menu-title">Cuentos</div>
+            <div class="menu-desc">Cuentos infantiles con voz</div>
+        </div>
+        
+        <div class="menu-btn" onclick="showSection('canciones')">
+            <div class="menu-icon">🎵</div>
+            <div class="menu-title">Canciones</div>
+            <div class="menu-desc">Videos musicales educativos</div> <!-- sirve para mustra el texto -->
+        </div>
+        
+        <div class="menu-btn" onclick="showSection('naturaleza')">
+            <div class="menu-icon">🌿</div>
+            <div class="menu-title">Naturaleza</div>
+            <div class="menu-desc">Sonidos relajantes de la naturaleza</div> <!-- sirve para mustra el texto -->
+        </div>
+    </div>
+    
+    <!-- Sección de Animales -->
+    <div id="animales" class="content-section">
+        <h1>🦁 Zoológico Sonoro 🐘</h1>
+        
+        <div class="card-container">
+            <!-- Gato -->
+            <div class="card">
+                <div class="card-img-container">
+                    <img src="https://cdn.pixabay.com/photo/2017/02/20/18/03/cat-2083492_960_720.jpg" alt="Gato" class="card-img">
+                </div>
+                <div class="card-name">🐱 Maullido de Gato</div>
+                <audio src="gato.mp3" preload="none" controls></audio>
+                <div class="card-info">El sonido característico de los felinos domésticos</div>
+            </div>
+            
+            <!-- Perro -->
+            <div class="card">
+                <div class="card-img-container">
+                    <img src="https://cdn.pixabay.com/photo/2016/12/13/05/15/puppy-1903313_960_720.jpg" alt="Perro" class="card-img">
+                </div>
+                <div class="card-name">🐶 Ladrido de Perro</div>
+                <audio src="perro.mp3" preload="none" controls></audio>
+                <div class="card-info">El lenguaje canino en su expresión más pura</div>
+            </div>
+            
+            <!-- Oso -->
+            <div class="card">
+                <div class="card-img-container">
+                    <img src="https://images.unsplash.com/photo-1589656966895-2f33e7653819?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" alt="Oso" class="card-img">
+                </div>
+                <div class="card-name">🐻 Rugido de Oso</div>
+                <audio src="oso.mp3" preload="none" controls></audio>
+                <div class="card-info">El poderoso sonido del rey del bosque</div>
+            </div>
+            
+            <!-- Tigre -->
+            <div class="card">
+                <div class="card-img-container">
+                    <img src="https://cdn.pixabay.com/photo/2017/07/24/19/57/tiger-2535888_960_720.jpg" alt="Tigre" class="card-img">
+                </div>
+                <div class="card-name">🐯 Rugido de Tigre</div>
+                <audio src="tigre.mp3" preload="none" controls></audio>
+                <div class="card-info">El impresionante rugido del gran felino</div>
+            </div>
+            
+            <!-- Gallo -->
+            <div class="card">
+                <div class="card-img-container">
+                    <img src="https://blogger.googleusercontent.com/img/a/AVvXsEj40F4evxL9XPngwiqs7ktXfWOcRwkoEbKSohMqbN962p4ap8hzUWKY-gG8cnEJ647v9VzjG9V28xcIJeOU312MeFerMS-IyJCrOl2T61r-GBIA_h2JywV4uf2PejxetagIVtwNoHiOpNUcXmP5K3jTmeHEpt1MaP5EhK0wxJIpOPLK3YDNXWiiqFBOL8k=w145-h128" alt="Gallo" class="card-img">
+                </div>
+                <div class="card-name">🐓 Quiriqui Gallo</div>
+                <audio src="gallo.mp3" preload="none" controls></audio>
+                <div class="card-info">El canto del gallo al amanecer</div>
+            </div>
+        </div>
+        
+        <button class="back-btn" onclick="showMainMenu()">Volver al Menú Principal</button>
+    </div>
+    
+    <!-- Sección de Cuentos -->
+    <div id="cuentos" class="content-section">
+        <h1>📖 Cuentos Infantiles con Voz</h1>
+        
+        <div class="cuento-container">
+            <img id="imagen-cuento" class="imagen-cuento" src="" alt="Dibujo del cuento">
+            <div id="cuento">Presiona el botón "Leer Cuento" para iniciar el cuento.</div>
+        </div>
+        
+        <div class="controles">
+            <button class="control-btn" onclick="leerCuento()">🔊 Leer Cuento</button>
+            <button class="control-btn" onclick="anteriorCuento()">⏮️ Anterior Cuento</button>
+            <button class="control-btn" onclick="siguienteCuento()">⏭️ Siguiente Cuento</button>
+            <button class="control-btn" onclick="detenerVoz()">⏹️ Detener Voz</button>
+        </div>
+        
+        <audio id="sonido-animal" src=""></audio>
+        
+        <button class="back-btn" onclick="showMainMenu()">Volver al Menú Principal</button>
+    </div>
+    
+    <!-- Sección de Canciones -->
+    <div id="canciones" class="content-section">
+        <h1>🎵 Canciones Infantiles Populares</h1>
+        
+        <div class="video-container">
+            <div class="video-box">
+                <iframe class="video-frame" src="https://www.youtube.com/embed/ExaWNagWYBI?si=jXPYAwGq_NyA5bwm" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <p>Canción infantil</p>
+            </div>
+            
+            <div class="video-box">
+                <iframe class="video-frame" src="https://www.youtube.com/embed/KYwNrelmicc?si=xg3bbFImMvyh_pmG" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <p>Aprender a vestirse</p>
+            </div>
+            
+            <div class="video-box">
+                <iframe class="video-frame" src="https://www.youtube.com/embed/-uw8j-s8X50?si=uqOMajDjvBnm9qTZ" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <p>Los colores</p>
+            </div>
+            
+            <div class="video-box">
+                <iframe class="video-frame" src="https://www.youtube.com/embed/8ac31Ae9sew?si=OmmpM3m3viyXPxsz" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <p>Conocer medios de transporte</p>
+            </div>
+            
+            <div class="video-box">
+                <iframe class="video-frame" src="https://www.youtube.com/embed/84tlB-gqxuY?si=s7nC9l1dh1WwUNlP" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <p>Conocer los animales</p>
+            </div>
+            
+            <div class="video-box">
+                <iframe class="video-frame" src="https://www.youtube.com/embed/N9TTN5smxcs?si=AERmcaTDYVEPq4jk" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <p>Conocer frutas</p>
+            </div>
+            
+            <div class="video-box">
+                <iframe class="video-frame" src="https://www.youtube.com/embed/65wZuz-8u-k?si=HAQvwGjsPEPBuChu" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <p>Conocer figuras geométricas</p>
+            </div>
+            
+            <div class="video-box">
+                <iframe class="video-frame" src="https://www.youtube.com/embed/SYY357gVkSg?si=dhIliNgJPvgO4hpn" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <p>Las vocales</p>
+            </div>
+            
+            <div class="video-box">
+                <iframe class="video-frame" src="https://www.youtube.com/embed/OdGKb55gArA?si=euwKJvBvBejMTckR" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <p>Aprender el abecedario</p>
+            </div>
+            
+            <div class="video-box">
+                <iframe class="video-frame" src="https://www.youtube.com/embed/uGgw4yciJMc?si=G7ARg2hc4R5EK1P5" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <p>Los números</p>
+            </div>
+            
+            <div class="video-box">
+                <iframe class="video-frame" src="https://www.youtube.com/embed/rXF5yQ7HYVQ?si=DEO--3zrXSQz4WhZ" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <p>Aprender sumar</p>
+            </div>
+            
+            <div class="video-box">
+                <iframe class="video-frame" src="https://www.youtube.com/embed/kd6cJnIXd2Y?si=tDUHirP8wUsnnDh8" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <p>Aprender a restar</p>
+            </div>
+            
+            <div class="video-box">
+                <iframe class="video-frame" src="https://www.youtube.com/embed/ecSMePh4Mzw?si=JScyPRt39YVkAVFi" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <p>Aprender a multiplicar</p>
+            </div>
+        </div>
+        
+        <button class="back-btn" onclick="showMainMenu()">Volver al Menú Principal</button>
+    </div>
+    
+    <!-- Sección de Naturaleza -->
+    <div id="naturaleza" class="content-section">
+        <h1>🌿 Sonidos de la Naturaleza 🏜️</h1>
+        
+        <div class="card-container">
+            <!-- Río -->
+            <div class="card">
+                <div class="card-img-container">
+                    <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhVkTvipcpnc6i6OmkPMWopolI82gj64zj1DVBeF_-cIDWD6jL7CB1p5v1ISiCjEGlTrrIVSnUQbCoio5ke1tKaThVN2A52nMV3vFKp77JnVM5Bnc81VA8iYAOPGstbQKpBy15OhMsypRaGf4anyC20TA99l0MFSCU79bbrocHFclrCxKUad-k1NzpxvFc/w246-h129/rio.jpg" class="card-img">
+                </div>
+                <div class="card-name">🌊 Sonido de un río</div>
+                <audio src="rios.mp3" preload="none" controls></audio>
+                <div class="card-info">El relajante sonido del agua fluyendo</div>
+            </div>
+            
+            <!-- Bosque -->
+            <div class="card">
+                <div class="card-img-container">
+                    <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEimY5QhfwerPMdhrtbe1KkrhTeoGmpSoyWmnL6PKs4kOdp4PgOIDywClgmlzywqaOClIkCn0pjHxTvRn-BtJluA9d_iPnVQTogBC3TF4cxkmqNJfwarA95m0i2qa1KcesQeLOn1vbDLSR7hMEYXNbvavh6xMUYPVunVeOdzx7GrbWFtzBkDm7M6U92o2NY/w243-h200/bosque.jpg" class="card-img">
+                </div>
+                <div class="card-name">🌲 Sonido del bosque</div>
+                <audio src="bosque.mp3" preload="none" controls></audio>
+                <div class="card-info">Armonía natural de aves y viento</div>
+            </div>
+            
+            <!-- Olas de mar -->
+            <div class="card">
+                <div class="card-img-container">
+                    <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjXu2n4DJHVbe06GzUnN4VjC42rn_yUEiuDNOYFWwaM5JLQ21KWmmnjMeiosIHgVupYcq0LPTObWat8pP-fRHhFvCQSLxmPFnLos-wqHUXftU_nDHLoT5XcXZj3YdminzM5WHYsIlapjenz8siBf3cM7xmi30CyraZmDL_K2nLC_TMvdZDmX7iUZBaQv_U/w145-h144/ocean-waves-splash-water-marine-600nw-2427675833.webp" class="card-img">
+                </div>
+                <div class="card-name">🏄 Sonido de olas de mar</div>
+                <audio src="olas.mp3" preload="none" controls></audio>
+                <div class="card-info">El ritmo constante del océano</div>
+            </div>
+            
+            <!-- Aire -->
+            <div class="card">
+                <div class="card-img-container">
+                    <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhxjzMJXcb4Sa8PVlwaetpbiHi7J7EPoBEr-QYYpluHMedtYt6TboQtylw-META8Xjb0RFVGMHzDZ6xxwlXWM7ZP75XNf60LcawkeClXOGmf7dewsSnHeHo1fQFLekBC9g4V3nHQZUkev5vzvqD1Q2Jcx8TLrR44zmHND-a8FamTy5fkD1xnyVZ2HuSoSg/w220-h146/aire.jpg" class="card-img">
+                </div>
+                <div class="card-name">💨 Sonido del aire</div>
+                <audio src="aire.mp3" preload="none" controls></audio>
+                <div class="card-info">El sonido del viento y aire puro</div>
+            </div>
+            
+            <!-- Fuego -->
+            <div class="card">
+                <div class="card-img-container">
+                    <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgcby9BW5uVYicvpLK4HrY28CA7v5tcVybak-EeXXit_7W7aCg4t4eL5ixXbOktP-GEYfspZzRs2JuEDctoqeRNJsW2WZZu9p0X9vhkBXCdZHTXjbBHUeym1pHwUsMwLyjK1rKychIygmKeDFJXSQWS7GUpFmAc7ivsZtBgLzUaI4P7YJmPe8VgNNpPUuM/w318-h281/fuego.webp" class="card-img">
+                </div>
+                <div class="card-name">🔥 Sonido del fuego</div>
+                <audio src="fuego.mp3" preload="none" controls></audio>
+                <div class="card-info">El crepitar de las llamas</div>
+            </div>
+            
+            <!-- ambiente nocturno -->
+            <div class="card">
+                <div class="card-img-container">
+                    <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh7q_GGxyz_eySusYG890hboXVfYQ4FB9RfbFJhKMJ-_cOv0-EDJf9pUzlGoMBDmk5AbgRGRwQ0R-7hzSGbZ2OOJgT6cSIuLh-nmwWhk41ZF_ApbcHZSrOHTtn78rvm8wK5C8nb3Q8Clml6T-5iGFckjRXrelx6lkNO7enJYwP97BP9CVkff_WJNbDdXN4/s320/ambientenocturno.jfif" class="card-img">
+                </div>
+                <div class="card-name">🌙 Ambiente nocturno</div>
+                <audio src="ambientenocturno.mp3" preload="none" controls></audio>
+                <div class="card-info">Sonidos de la noche en la naturaleza</div>
+            </div>
+        </div>
+        
+        <button class="back-btn" onclick="showMainMenu()">Volver al Menú Principal</button>
+    </div>
+    
+    <div class="footer">
+        ¡Diviértete explorando este mundo interactivo!
+    </div>
+    
+    <script>
+        // Función para mostrar una sección específica y ocultar las demás
+        function showSection(sectionId) {
+            // Ocultar todas las secciones
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active-section');
+            });
+            
+            // Mostrar la sección seleccionada
+            document.getElementById(sectionId).classList.add('active-section');
+            
+            // Si es la sección de cuentos, cargar el primer cuento
+            if (sectionId === 'cuentos') {
+                cargarCuento(0);
+            }
+        }
+        
+        // Función para volver al menú principal
+        function showMainMenu() {
+            // Detener cualquier audio o voz que esté reproduciéndose
+            detenerVoz();
+            document.querySelectorAll('audio').forEach(audio => {
+                audio.pause();
+                audio.currentTime = 0;
+            });
+            
+            // Ocultar todas las secciones
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active-section');
+            });
+        }
+        
+        // Código para la sección de cuentos
+        const cuentos = [
+            {
+                titulo: "El Perrito Lolo",
+                texto: "Había una vez un perrito llamado Lolo. Lolo quería jugar con sus amigos. <span class='animal-sound' onclick='hacerSonido(\"perro\")'>🐶</span> Un día, Lolo encontró una pelota roja. ¡Era perfecta para jugar! Todos los amigos de Lolo se rieron y jugaron juntos hasta que el sol se escondió.",
+                imagen: "https://cdn.pixabay.com/photo/2016/12/13/05/15/puppy-1903313_640.jpg"
+            },
+            {
+                titulo: "La Vaca Mocha",
+                texto: "Mocha era una vaca muy especial. <span class='animal-sound' onclick='hacerSonido(\"vaca\")'>🐮</span> Tenía manchas marrones y blancas. Cada mañana, Mocha daba leche fresca. Los niños tomaban la leche y crecían fuertes. ¡Qué rica la leche de Mocha! Un día, hasta la luna quiso probarla.",
+                imagen: "https://static.wikia.nocookie.net/stiodopicapalamarelo/images/e/ed/Vacamocha.png/revision/latest?cb=20161107184517&path-prefix=pt-br"
+            },
+            {
+                titulo: "El Pato Pico",
+                texto: "Pico era un pato amarillo. <span class='animal-sound' onclick='hacerSonido(\"pato\")'>🦆</span> Vivía en un estanque con sus amigos. A Pico le encantaba nadar y hacer olas. Un día encontró un pan y lo compartió con todos. ¡Qué pato tan generoso! Las nubes aplaudieron su buena acción.",
+                imagen: "https://cdn.pixabay.com/photo/2017/02/28/23/00/swan-2107052_640.jpg"
+            }
+        ];
+        
+        let indice = 0;
+        const sonidosAnimales = {
+            perro: "https://www.soundjay.com/mechanical/sounds/dog-bark-01.mp3",
+            vaca: "https://www.soundjay.com/mechanical/sounds/cow-moo-01.mp3",
+            pato: "https://www.soundjay.com/mechanical/sounds/duck-quack-01.mp3"
+        };
+        
+        function hacerSonido(animal) {
+            const sonido = document.getElementById("sonido-animal");
+            sonido.src = sonidosAnimales[animal];
+            sonido.play();
+        }
+        
+        function leerCuento() {
+            // Detener cualquier lectura previa
+            window.speechSynthesis.cancel();
+            
+            // Obtener texto limpio (sin HTML) para la voz
+            let textoElement = document.getElementById("cuento");
+            let texto = textoElement.innerText || textoElement.textContent;
+            
+            // Configurar la voz
+            let speech = new SpeechSynthesisUtterance(texto);
+            speech.lang = "es-ES";
+            speech.rate = 0.9; // Velocidad un poco más lenta para niños
+            speech.pitch = 1.1; // Tono más agradable
+            speech.volume = 1;
+            
+            // Seleccionar voz femenina si está disponible
+            let voices = window.speechSynthesis.getVoices();
+            let femaleVoice = voices.find(voice => 
+                voice.lang === "es-ES" && voice.name.includes("Female"));
+            if (femaleVoice) {
+                speech.voice = femaleVoice;
+            }
+            
+            // Iniciar la lectura
+            window.speechSynthesis.speak(speech);
+        }
+        
+        function detenerVoz() {
+            window.speechSynthesis.cancel();
+        }
+        
+        function cargarCuento(index) {
+            // Detener voz actual
+            detenerVoz();
+            
+            // Asegurarse de que el índice esté dentro de los límites
+            if (index < 0) index = cuentos.length - 1;
+            if (index >= cuentos.length) index = 0;
+            
+            indice = index;
+            
+            let cuento = cuentos[indice];
+            document.getElementById("cuento").innerHTML = `<h3 style="color: #E67E22; text-align: center;">${cuento.titulo}</h3>` + cuento.texto;
+            document.getElementById("imagen-cuento").src = cuento.imagen;
+            
+            // Leer automáticamente el nuevo cuento
+            setTimeout(leerCuento, 500); // Pequeño retraso para cargar la imagen
+        }
+        
+        function siguienteCuento() {
+            cargarCuento(indice + 1);
+        }
+        
+        function anteriorCuento() {
+            cargarCuento(indice - 1);
+        }
+        
+        // Cargar voces cuando estén disponibles
+        window.speechSynthesis.onvoiceschanged = function() {
+            // Voces cargadas, podemos proceder
+        };
+        
+        // Código para manejar los audios (evitar que se superpongan)
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('click', function() {
+                const audio = this.querySelector('audio');
+                if (audio) {
+                    audio.play();
+                    
+                    // Efecto visual de "pulse"
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 300);
+                }
+            });
+        });
+        
+        // Pausar otros audios cuando se reproduce uno nuevo
+        document.querySelectorAll('audio').forEach(audio => {
+            audio.addEventListener('play', function() {
+                document.querySelectorAll('audio').forEach(otherAudio => {
+                    if (otherAudio !== audio && !otherAudio.paused) {
+                        otherAudio.pause();
+                        otherAudio.currentTime = 0;
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

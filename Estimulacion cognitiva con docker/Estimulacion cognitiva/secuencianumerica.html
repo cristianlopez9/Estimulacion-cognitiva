@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        
+        body {
+            font-family: 'Press Start 2P', cursive;
+            text-align: center;
+            background-color: #0a0a1a;
+            color: #e0e0e0;
+            overflow: hidden;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(30, 30, 80, 0.8) 0%, transparent 30%),
+                radial-gradient(circle at 80% 70%, rgba(80, 30, 30, 0.6) 0%, transparent 30%);
+        }
+        
+        .ps2-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: rgba(20, 20, 40, 0.7);
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0, 100, 255, 0.3);
+            border: 4px solid #3a3a7a;
+        }
+        
+        .ps2-title {
+            color: #ffcc00;
+            text-shadow: 3px 3px 0 #cc0000, 5px 5px 0 #0000cc;
+            margin-bottom: 30px;
+            font-size: 28px;
+            letter-spacing: 2px;
+            animation: titleGlow 2s infinite alternate;
+        }
+        
+        @keyframes titleGlow {
+            from { text-shadow: 3px 3px 0 #cc0000, 5px 5px 0 #0000cc; }
+            to { text-shadow: 3px 3px 10px #ff3333, 5px 5px 15px #3333ff; }
+        }
+        
+        .ps2-button {
+            width: 80px;
+            height: 80px;
+            margin: 10px;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 rgba(0,0,0,0.5), inset 0 0 10px rgba(255,255,255,0.3);
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 0 #000;
+            background-color: #3a3a7a;
+        }
+        
+        .ps2-button:hover {
+            transform: scale(1.05);
+        }
+        
+        .ps2-button:active {
+            transform: translateY(5px) scale(0.95);
+            box-shadow: 0 0 0 rgba(0,0,0,0.5);
+        }
+        
+        .ps2-button::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .ps2-button:active::after {
+            opacity: 0.5;
+        }
+        
+        .ps2-message {
+            font-size: 18px;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            background-color: rgba(0,0,0,0.5);
+            border: 2px solid #444;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .ps2-level {
+            font-size: 18px;
+            color: #00ccff;
+            margin: 15px 0;
+            text-shadow: 0 0 10px #00ccff;
+        }
+        
+        .ps2-score {
+            font-size: 16px;
+            color: #ffcc00;
+            margin: 10px 0;
+            text-shadow: 0 0 5px #ffcc00;
+        }
+        
+        .ps2-timer {
+            font-size: 18px;
+            color: #ff3333;
+            margin: 15px 0;
+            text-shadow: 0 0 10px #ff3333;
+        }
+        
+        .ps2-start {
+            background-color: #cc0000;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #880000, 0 0 20px rgba(255,0,0,0.5);
+            transition: all 0.2s;
+            margin: 20px 0;
+            text-transform: uppercase;
+        }
+        
+        .ps2-start:hover {
+            background-color: #ff0000;
+            box-shadow: 0 5px 0 #aa0000, 0 0 30px rgba(255,0,0,0.8);
+        }
+        
+        .ps2-start:active {
+            transform: translateY(5px);
+            box-shadow: 0 0 0 #880000, 0 0 30px rgba(255,0,0,0.8);
+        }
+        
+        .ps2-errors {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: rgba(100, 0, 0, 0.3);
+            border-radius: 10px;
+            border: 2px solid #cc0000;
+            display: none;
+        }
+        
+        .ps2-errors h3 {
+            color: #ff6666;
+            margin-bottom: 10px;
+        }
+        
+        .ps2-logo {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 12px;
+            color: #ffffff;
+            opacity: 0.5;
+        }
+        
+        .ps2-animation {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .ps2-particle {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background-color: rgba(100, 150, 255, 0.5);
+            animation: float 10s infinite linear;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-500px) translateX(100px); opacity: 0; }
+        }
+        
+        .button-effect {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, transparent 70%);
+            opacity: 0;
+            animation: buttonFlash 0.5s;
+            border-radius: 15px;
+        }
+        
+        @keyframes buttonFlash {
+            0% { opacity: 0.8; transform: scale(0.5); }
+            100% { opacity: 0; transform: scale(2); }
+        }
+        
+        .combo-effect {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 60px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 0 10px currentColor;
+            opacity: 0;
+            pointer-events: none;
+            animation: comboFade 1s;
+            z-index: 100;
+        }
+        
+        @keyframes comboFade {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); }
+        }
+        
+        .level-up {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 40px;
+            font-weight: bold;
+            color: #00ff00;
+            text-shadow: 0 0 20px #00ff00;
+            opacity: 0;
+            pointer-events: none;
+            animation: levelUp 1.5s;
+            z-index: 100;
+        }
+        
+        @keyframes levelUp {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            20% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            80% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); }
+        }
+        
+        .progress-container {
+            width: 100%;
+            height: 10px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00ccff, #0066ff);
+            border-radius: 5px;
+            transition: width 0.3s;
+        }
+        
+        /* Estilos para los números en los botones */
+        .button-number {
+            font-size: 32px;
+            font-weight: bold;
+            text-shadow: 2px 2px 0 #000, 0 0 10px rgba(255,255,255,0.5);
+        }
+        
+        /* Estilos para el cronómetro */
+        .timer-container {
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 10px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border: 2px solid #ff3333;
+        }
+        
+        /* Estilos para la sección de resultados */
+        .results-container {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background-color: rgba(0, 0, 40, 0.7);
+            border-radius: 15px;
+            border: 3px solid #00ccff;
+        }
+        
+        .results-title {
+            color: #00ccff;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #00ccff;
+        }
+        
+        .results-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+        
+        .stat-box {
+            padding: 15px;
+            border-radius: 10px;
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 2px solid;
+            min-width: 120px;
+        }
+        
+        .stat-aciertos {
+            border-color: #00cc00;
+            color: #00cc00;
+        }
+        
+        .stat-tiempo {
+            border-color: #00ccff;
+            color: #00ccff;
+        }
+        
+        .stat-puntaje {
+            border-color: #ffcc00;
+            color: #ffcc00;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            margin-top: 10px;
+        }
+        
+        .chart-container {
+            width: 100%;
+            height: 200px;
+            margin-top: 20px;
+            position: relative;
+        }
+        
+        .chart-bar {
+            position: absolute;
+            bottom: 0;
+            width: 40px;
+            background: linear-gradient(to top, #00ccff, #0066ff);
+            border-radius: 5px 5px 0 0;
+            transition: height 1s;
+        }
+        
+        .chart-label {
+            position: absolute;
+            bottom: -30px;
+            width: 40px;
+            text-align: center;
+            font-size: 10px;
+        }
+        
+        .back-button {
+            background-color: #3a3a7a;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 5px;
+            box-shadow: 0 3px 0 #2a2a5a;
+            transition: all 0.2s;
+        }
+        
+        .back-button:hover {
+            background-color: #4a4a8a;
+        }
+        
+        .back-button:active {
+            transform: translateY(3px);
+            box-shadow: 0 0 0 #2a2a5a;
+        }
+        
+        .ps2-finish {
+            background-color: #cc00cc;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #880088, 0 0 20px rgba(255,0,255,0.5);
+            transition: all 0.2s;
+            margin: 20px 0;
+            text-transform: uppercase;
+        }
+        
+        .ps2-finish:hover {
+            background-color: #ff00ff;
+            box-shadow: 0 5px 0 #aa00aa, 0 0 30px rgba(255,0,255,0.8);
+        }
+        
+        .ps2-finish:active {
+            transform: translateY(5px);
+            box-shadow: 0 0 0 #880088, 0 0 30px rgba(255,0,255,0.8);
+        }
+        
+        .performance-chart {
+            width: 100%;
+            height: 300px;
+            margin-top: 20px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+        }
+        
+        .chart-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 60px;
+        }
+        
+        .chart-bar-new {
+            width: 50px;
+            background: linear-gradient(to top, #00ccff, #0066ff);
+            border-radius: 5px 5px 0 0;
+            transition: height 1s ease-in-out;
+        }
+        
+        .chart-label-new {
+            margin-top: 10px;
+            font-size: 10px;
+            text-align: center;
+            color: #00ccff;
+        }
+        
+        .game-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="ps2-animation" id="particles"></div>
+    
+    <div class="ps2-container">
+        <div class="ps2-logo">secuencia numeros ™</div>
+        <h1 class="ps2-title">secuencia numeros</h1>
+        
+        <div class="timer-container">
+            <div class="ps2-timer">TIME: <span id="tiempo">60</span>s</div>
+        </div>
+        
+        <div class="ps2-level">LEVEL: <span id="nivel">1</span></div>
+        <div class="ps2-score">SCORE: <span id="puntaje">0</span></div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="ps2-message" id="mensaje">PRESS START BUTTON</div>
+        <div id="botones-container" style="display: flex; flex-wrap: wrap; justify-content: center;"></div>
+        
+        <div class="game-controls">
+            <button class="ps2-start" id="iniciar" onclick="iniciarJuego()">START GAME</button>
+            <button class="ps2-finish" id="finalizar" onclick="finalizarJuego()" disabled>FINISH GAME</button>
+        </div>
+        
+        <button onclick="window.history.back()" class="back-button">volver menu</button>
+        
+        <div class="ps2-errors" id="errores-frecuentes">
+            <h3>COMMON MISTAKES:</h3>
+            <p id="errores-texto"></p>
+        </div>
+        
+        <div class="results-container" id="resultados">
+            <h2 class="results-title">GAME RESULTS</h2>
+            <div class="results-stats">
+                <div class="stat-box stat-aciertos">
+                    CORRECT<br>
+                    <span class="stat-value" id="estadistica-aciertos">0</span>
+                </div>
+                <div class="stat-box stat-tiempo">
+                    TIME USED<br>
+                    <span class="stat-value" id="estadistica-tiempo">0s</span>
+                </div>
+                <div class="stat-box stat-puntaje">
+                    FINAL SCORE<br>
+                    <span class="stat-value" id="estadistica-puntaje">0</span>
+                </div>
+            </div>
+            
+            <h3>PERFORMANCE HISTORY</h3>
+            <div class="performance-chart" id="performance-chart">
+                <!-- Las barras del gráfico se generarán dinámicamente -->
+            </div>
+            
+            <button class="ps2-start" onclick="reiniciarJuego()">PLAY AGAIN</button>
+        </div>
+    </div>
+
+    <script>
+        // Números disponibles (0-9)
+        const numeros = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+        const coloresNumeros = [
+            '#00cc00', // 0 - verde
+            '#0066ff', // 1 - azul
+            '#cc0000', // 2 - rojo
+            '#ffcc00', // 3 - amarillo
+            '#ff00ff', // 4 - magenta
+            '#00ffff', // 5 - cyan
+            '#ff6600', // 6 - naranja
+            '#9900ff', // 7 - violeta
+            '#00ff99', // 8 - verde menta
+            '#ff0099'  // 9 - rosa
+        ];
+        
+        let secuencia = [];
+        let indiceUsuario = 0;
+        let nivel = 1;
+        let puntaje = 0;
+        let errores = {};
+        let combo = 0;
+        let maxCombo = 0;
+        let velocidad = 800; // velocidad inicial de la secuencia
+        let tiempoRestante = 60;
+        let temporizador;
+        let aciertos = 0;
+        let tiempoUtilizado = 0;
+        let juegoActivo = false;
+        let historialPuntajes = [];
+        let historialRendimiento = [];
+        
+        // Crear partículas de fondo
+        function crearParticulas() {
+            const container = document.getElementById('particles');
+            for(let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'ps2-particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + 100 + '%';
+                particle.style.animationDelay = Math.random() * 10 + 's';
+                particle.style.width = Math.random() * 6 + 3 + 'px';
+                particle.style.height = particle.style.width;
+                
+                // Dar color aleatorio a las partículas
+                const colorIndex = Math.floor(Math.random() * coloresNumeros.length);
+                particle.style.backgroundColor = coloresNumeros[colorIndex];
+                
+                container.appendChild(particle);
+            }
+        }
+        
+        // Iniciar temporizador
+        function iniciarTemporizador() {
+            clearInterval(temporizador);
+            tiempoRestante = 60;
+            document.getElementById('tiempo').textContent = tiempoRestante;
+            
+            temporizador = setInterval(function() {
+                tiempoRestante--;
+                document.getElementById('tiempo').textContent = tiempoRestante;
+                tiempoUtilizado = 60 - tiempoRestante;
+                
+                if (tiempoRestante <= 0) {
+                    clearInterval(temporizador);
+                    finalizarJuego();
+                }
+            }, 1000);
+        }
+        
+        // Efecto al presionar botón
+        function buttonPressEffect(button) {
+            const effect = document.createElement('div');
+            effect.className = 'button-effect';
+            button.appendChild(effect);
+            setTimeout(() => effect.remove(), 500);
+        }
+        
+        // Mostrar efecto de combo
+        function showComboEffect() {
+            if(combo > 3) {
+                const effect = document.createElement('div');
+                effect.className = 'combo-effect';
+                effect.textContent = combo + ' COMBO!';
+                effect.style.color = coloresNumeros[Math.floor(Math.random() * coloresNumeros.length)];
+                document.body.appendChild(effect);
+                setTimeout(() => effect.remove(), 1000);
+            }
+        }
+        
+        // Mostrar efecto de subida de nivel
+        function showLevelUpEffect() {
+            const effect = document.createElement('div');
+            effect.className = 'level-up';
+            effect.textContent = 'LEVEL UP!';
+            document.body.appendChild(effect);
+            setTimeout(() => effect.remove(), 1500);
+        }
+        
+        function iniciarJuego() {
+            juegoActivo = true;
+            document.getElementById('iniciar').style.display = 'none';
+            document.getElementById('finalizar').disabled = false;
+            document.getElementById('resultados').style.display = 'none';
+            document.getElementById('mensaje').textContent = 'WATCH THE SEQUENCE';
+            document.getElementById('mensaje').style.color = '#00ccff';
+            document.getElementById('mensaje').style.borderColor = '#0066ff';
+            secuencia = [];
+            indiceUsuario = 0;
+            combo = 0;
+            aciertos = 0;
+            
+            // Actualizar barra de progreso
+            document.getElementById('progress-bar').style.width = '0%';
+            
+            if(document.getElementById('boton0') === null) {
+                const container = document.getElementById('botones-container');
+                container.innerHTML = '';
+                
+                // Mostrar solo algunos números al principio y añadir más según el nivel
+                const numerosMostrar = Math.min(4 + Math.floor(nivel/3), numeros.length);
+                
+                for(let i = 0; i < numerosMostrar; i++) {
+                    const boton = document.createElement('button');
+                    boton.className = 'ps2-button';
+                    boton.id = 'boton' + i;
+                    boton.style.backgroundColor = coloresNumeros[i];
+                    boton.innerHTML = '<span class="button-number">' + numeros[i] + '</span>';
+                    
+                    // Efecto hover con sombra del mismo color
+                    boton.addEventListener('mouseover', function() {
+                        this.style.boxShadow = `0 0 20px ${coloresNumeros[i]}, 0 5px 0 rgba(0,0,0,0.5)`;
+                    });
+                    
+                    boton.addEventListener('mouseout', function() {
+                        this.style.boxShadow = '0 5px 0 rgba(0,0,0,0.5)';
+                    });
+                    
+                    boton.onclick = function() { 
+                        if (!juegoActivo) return;
+                        buttonPressEffect(this);
+                        verificarSecuencia(i); 
+                    };
+                    container.appendChild(boton);
+                }
+            }
+            
+            // Añadir elementos a la secuencia según el nivel
+            const elementosSecuencia = Math.min(nivel + 2, 15); // Máximo 15 elementos
+            for(let i = 0; i < elementosSecuencia; i++) {
+                const numerosDisponibles = Math.min(4 + Math.floor(nivel/3), numeros.length);
+                secuencia.push(Math.floor(Math.random() * numerosDisponibles));
+            }
+            
+            // Ajustar velocidad según nivel (más rápido en niveles altos)
+            velocidad = Math.max(800 - (nivel * 30), 300);
+            
+            // Iniciar temporizador
+            iniciarTemporizador();
+            
+            mostrarSecuencia();
+        }
+        
+        function mostrarSecuencia() {
+            let i = 0;
+            const interval = setInterval(function() {
+                if(i >= secuencia.length) {
+                    clearInterval(interval);
+                    document.getElementById('mensaje').textContent = 'YOUR TURN!';
+                    document.getElementById('mensaje').style.color = '#00ff00';
+                    document.getElementById('mensaje').style.borderColor = '#00cc00';
+                    return;
+                }
+                
+                const boton = document.getElementById('boton' + secuencia[i]);
+                buttonPressEffect(boton);
+                
+                // Efecto de sonido visual
+                boton.style.boxShadow = `0 0 20px white, 0 0 30px ${coloresNumeros[secuencia[i]]}`;
+                setTimeout(function() {
+                    boton.style.boxShadow = '0 5px 0 rgba(0,0,0,0.5)';
+                }, 300);
+                
+                i++;
+            }, velocidad);
+        }
+        
+        function verificarSecuencia(botonIndex) {
+            // Actualizar barra de progreso
+            const progress = (indiceUsuario / secuencia.length) * 100;
+            document.getElementById('progress-bar').style.width = progress + '%';
+            
+            if(botonIndex === secuencia[indiceUsuario]) {
+                // Respuesta CORRECTA
+                combo++;
+                aciertos++;
+                if(combo > maxCombo) maxCombo = combo;
+                
+                // Calcular puntaje: base + nivel + combo + tiempo bonus
+                const tiempoBonus = Math.max(0, Math.floor(tiempoRestante / 5));
+                const precisionBonus = Math.floor((aciertos / (aciertos + Object.keys(errores).reduce((acc, key) => acc + errores[key], 0)) || 1) * 20);
+                puntaje += (nivel * 10) + (combo * 5) + tiempoBonus + precisionBonus;
+                document.getElementById('puntaje').textContent = puntaje;
+                
+                document.getElementById('mensaje').textContent = 'GOOD!';
+                document.getElementById('mensaje').style.color = '#00ff00';
+                document.getElementById('mensaje').style.borderColor = '#00cc00';
+                
+                // Efecto de combo
+                showComboEffect();
+                
+                indiceUsuario++;
+                
+                if(indiceUsuario === secuencia.length) {
+                    nivel++;
+                    document.getElementById('nivel').textContent = nivel;
+                    document.getElementById('nivel').style.animation = 'none';
+                    setTimeout(() => {
+                        document.getElementById('nivel').style.animation = 'titleGlow 0.5s 3';
+                    }, 10);
+                    
+                    // Guardar rendimiento actual
+                    historialRendimiento.push({
+                        nivel: nivel - 1,
+                        aciertos: aciertos,
+                        tiempo: tiempoUtilizado,
+                        puntaje: puntaje
+                    });
+                    
+                    // Efecto de nivel completado
+                    showLevelUpEffect();
+                    
+                    setTimeout(function() {
+                        document.getElementById('mensaje').textContent = 'LEVEL COMPLETE! NEXT LEVEL: ' + nivel;
+                        iniciarJuego();
+                    }, 1500);
+                }
+            } else {
+                // Respuesta INCORRECTA
+                combo = 0;
+                
+                const boton = document.getElementById('boton' + botonIndex);
+                boton.style.boxShadow = '0 0 30px #ff0000';
+                setTimeout(function() {
+                    boton.style.boxShadow = '0 5px 0 rgba(0,0,0,0.5)';
+                }, 500);
+                
+                document.getElementById('mensaje').textContent = 'WRONG! TRY AGAIN';
+                document.getElementById('mensaje').style.color = '#ff0000';
+                document.getElementById('mensaje').style.borderColor = '#cc0000';
+                
+                // Registrar error
+                const errorKey = secuencia[indiceUsuario] + "-" + botonIndex;
+                errores[errorKey] = (errores[errorKey] || 0) + 1;
+                
+                mostrarErroresFrecuentes();
+            }
+        }
+        
+        function finalizarJuego() {
+            if (!juegoActivo) return;
+            
+            juegoActivo = false;
+            clearInterval(temporizador);
+            
+            // Guardar rendimiento final
+            historialRendimiento.push({
+                nivel: nivel,
+                aciertos: aciertos,
+                tiempo: tiempoUtilizado,
+                puntaje: puntaje
+            });
+            
+            // Guardar resultados en el historial
+            const resultado = {
+                puntaje: puntaje,
+                aciertos: aciertos,
+                nivel: nivel,
+                tiempo: tiempoUtilizado,
+                maxCombo: maxCombo,
+                precision: Math.round((aciertos / (aciertos + Object.keys(errores).reduce((acc, key) => acc + errores[key], 0)) || 1) * 100),
+                fecha: new Date()
+            };
+            
+            historialPuntajes.push(resultado);
+            if (historialPuntajes.length > 5) {
+                historialPuntajes.shift(); // Mantener solo los últimos 5 resultados
+            }
+            
+            // Mostrar resultados
+            document.getElementById('estadistica-aciertos').textContent = aciertos;
+            document.getElementById('estadistica-tiempo').textContent = tiempoUtilizado + 's';
+            document.getElementById('estadistica-puntaje').textContent = puntaje;
+            
+            // Generar gráfica
+            generarGrafica();
+            
+            document.getElementById('resultados').style.display = 'block';
+            document.getElementById('finalizar').disabled = true;
+            document.getElementById('iniciar').style.display = 'inline-block';
+        }
+        
+        function generarGrafica() {
+            const chartContainer = document.getElementById('performance-chart');
+            chartContainer.innerHTML = '';
+            
+            if (historialRendimiento.length === 0) return;
+            
+            // Encontrar valores máximos para escalar el gráfico
+            const maxPuntaje = Math.max(...historialRendimiento.map(r => r.puntaje));
+            const maxAciertos = Math.max(...historialRendimiento.map(r => r.aciertos));
+            const maxValor = Math.max(maxPuntaje, maxAciertos);
+            
+            // Crear barras para cada nivel completado
+            historialRendimiento.forEach((rendimiento, index) => {
+                const chartItem = document.createElement('div');
+                chartItem.className = 'chart-item';
+                
+                const barHeightPuntaje = (rendimiento.puntaje / maxValor) * 250;
+                const barHeightAciertos = (rendimiento.aciertos / maxValor) * 250;
+                
+                const barPuntaje = document.createElement('div');
+                barPuntaje.className = 'chart-bar-new';
+                barPuntaje.style.height = barHeightPuntaje + 'px';
+                barPuntaje.style.background = 'linear-gradient(to top, #ffcc00, #ff9900)';
+                
+                const barAciertos = document.createElement('div');
+                barAciertos.className = 'chart-bar-new';
+                barAciertos.style.height = barHeightAciertos + 'px';
+                barAciertos.style.marginTop = '5px';
+                
+                const label = document.createElement('div');
+                label.className = 'chart-label-new';
+                label.textContent = `Nivel ${rendimiento.nivel}`;
+                
+                const puntajeLabel = document.createElement('div');
+                puntajeLabel.className = 'chart-label-new';
+                puntajeLabel.textContent = rendimiento.puntaje;
+                puntajeLabel.style.color = '#ffcc00';
+                puntajeLabel.style.fontSize = '9px';
+                
+                const aciertosLabel = document.createElement('div');
+                aciertosLabel.className = 'chart-label-new';
+                aciertosLabel.textContent = `${rendimiento.aciertos} aciertos`;
+                aciertosLabel.style.fontSize = '8px';
+                
+                chartItem.appendChild(puntajeLabel);
+                chartItem.appendChild(barPuntaje);
+                chartItem.appendChild(aciertosLabel);
+                chartItem.appendChild(barAciertos);
+                chartItem.appendChild(label);
+                
+                chartContainer.appendChild(chartItem);
+            });
+        }
+        
+        function reiniciarJuego() {
+            nivel = 1;
+            puntaje = 0;
+            aciertos = 0;
+            errores = {};
+            historialRendimiento = [];
+            document.getElementById('nivel').textContent = nivel;
+            document.getElementById('puntaje').textContent = puntaje;
+            document.getElementById('iniciar').style.display = 'inline-block';
+            document.getElementById('resultados').style.display = 'none';
+            document.getElementById('botones-container').innerHTML = '';
+            document.getElementById('progress-bar').style.width = '0%';
+            document.getElementById('mensaje').textContent = 'PRESS START BUTTON';
+            document.getElementById('mensaje').style.color = '#e0e0e0';
+            document.getElementById('mensaje').style.borderColor = '#444';
+        }
+        
+        function mostrarErroresFrecuentes() {
+            const erroresContainer = document.getElementById('errores-frecuentes');
+            const erroresTexto = document.getElementById('errores-texto');
+            
+            if(Object.keys(errores).length > 0) {
+                erroresContainer.style.display = 'block';
+                let texto = '';
+                
+                // Ordenar errores por frecuencia
+                const erroresOrdenados = Object.keys(errores).sort((a, b) => errores[b] - errores[a]);
+                
+                // Mostrar solo los 3 errores más comunes
+                for(let i = 0; i < Math.min(3, erroresOrdenados.length); i++) {
+                    const error = erroresOrdenados[i];
+                    const partes = error.split('-');
+                    const correcto = parseInt(partes[0]);
+                    const incorrecto = parseInt(partes[1]);
+                    
+                    texto += `You pressed ${numeros[incorrecto]} instead of ${numeros[correcto]} (${errores[error]} times)<br>`;
+                }
+                
+                erroresTexto.innerHTML = texto;
+            }
+        }
+        
+        // Inicializar partículas al cargar
+        window.onload = function() {
+            crearParticulas();
+            
+            // Efecto de inicio
+            setTimeout(() => {
+                document.querySelector('.ps2-title').style.animation = 'titleGlow 2s infinite alternate';
+            }, 500);
+        };
+    </script>
+</body>
+</html>

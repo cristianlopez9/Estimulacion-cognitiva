@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Encuentra las Diferencias</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg,#6a11cb,#2575fc);
+      color: white;
+      text-align: center;
+      padding: 20px;
+      margin: 0;
+    }
+    h1 { margin-bottom: 10px; }
+    .game-container { display: flex; justify-content: center; align-items: start; gap: 20px; flex-wrap: wrap; margin-top: 20px; }
+    .image-container { position: relative; display: inline-block; }
+    .circle {
+      position: absolute;
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      border: 2px dashed yellow;
+      background: rgba(255, 235, 59, 0.0);
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      transition: background 0.3s, opacity 0.3s;
+      opacity: 0;
+    }
+    .circle:hover { background: rgba(255, 235, 59, 0.5); opacity: 1; }
+    .circle.found { background: rgba(76, 175, 80, 0.6); border: 2px solid #4caf50; opacity: 1; }
+    button { background: white; color: #2575fc; border: none; padding: 10px 20px; margin: 10px; border-radius: 20px; cursor: pointer; font-weight: bold; }
+    button:hover { background: #eee; }
+    #pista-texto {
+      margin-top: 15px; font-size: 1.1em; color: #fffde7; white-space: pre-line;
+      background: rgba(255, 255, 255, 0.1); padding: 10px 20px; border-radius: 10px; display: inline-block;
+    }
+    /* Felicitaciones / aviso guardado (misma estética) */
+    #felicitaciones, #aviso-guardado {
+      display: none;
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      color: #2575fc;
+      padding: 25px 40px;
+      border-radius: 15px;
+      box-shadow: 0 0 25px rgba(0,0,0,0.3);
+      font-size: 1.6em;
+      font-weight: bold;
+      z-index: 1000;
+      text-align: center;
+    }
+    #aviso-guardado button {
+      margin-top: 14px;
+      padding: 8px 18px;
+      border: none;
+      border-radius: 10px;
+      background: #2575fc;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #aviso-guardado button:hover { opacity: 0.9; }
+    #img-izq { width: 100%; height: auto; }
+    .score-container { display: flex; justify-content: center; gap: 30px; margin: 20px 0; flex-wrap: wrap; }
+    .score-box { background: rgba(255, 255, 255, 0.2); padding: 15px 25px; border-radius: 10px; min-width: 120px; }
+    .score-value { font-size: 1.8em; font-weight: bold; margin-top: 5px; }
+    #timer { color: #ffeb3b; }
+    #timer.warning { color: #ff5722; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%{opacity:1}50%{opacity:0.5}100%{opacity:1} }
+    #results-chart { background: white; border-radius: 10px; margin: 30px auto; padding: 20px; max-width: 800px; display: none; color:#333; }
+    .results-table { width: 100%; border-collapse: collapse; margin: 20px 0; color: #333; }
+    .results-table th, .results-table td { padding: 12px; text-align: center; border-bottom: 1px solid #ddd; }
+    .results-table th { background-color: #f2f2f2; }
+    .chart-container { width: 100%; height: 300px; margin-top: 20px; }
+  </style>
+</head>
+<body>
+
+<h1>Encuentra las Diferencias</h1>
+<p>Haz clic en las diferencias dentro de la imagen de la derecha</p>
+
+<div class="score-container">
+  <div class="score-box"><div>Tiempo</div><div id="timer" class="score-value">02:00</div></div>
+  <div class="score-box"><div>Aciertos</div><div id="score" class="score-value">0</div></div>
+  <div class="score-box"><div>Puntuación</div><div id="total-score" class="score-value">0</div></div>
+</div>
+
+<div class="game-container">
+  <div class="image-container"><img id="img-izq" src="" alt="Original"></div>
+  <div class="image-container" id="contenedor-der"><img id="img-der" src="" alt="Modificada" onload="ajustarIzquierda()"></div>
+</div>
+
+<div>
+  <button onclick="window.history.back()" class="back-button">volver menu</button>
+  <button onclick="siguiente()">Siguiente imagen</button>
+  <button onclick="mostrarPista()">Mostrar pista</button>
+</div>
+
+<p id="pista-texto"></p>
+
+<div id="felicitaciones">🎉 ¡Felicitaciones! Has encontrado todas las diferencias</div>
+
+<!-- Modal / aviso guardado (mismo estilo) -->
+<div id="aviso-guardado">
+  ✅ Estadísticas guardadas correctamente
+  <div><button id="aceptar-aviso">Aceptar</button></div>
+</div>
+
+<div id="results-chart">
+  <h2>Resultados</h2>
+  <table class="results-table">
+    <thead>
+      <tr><th>Nivel</th><th>Aciertos</th><th>Tiempo Restante</th><th>Puntuación</th></tr>
+    </thead>
+    <tbody id="results-body"></tbody>
+  </table>
+  <div class="chart-container"><canvas id="score-chart"></canvas></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  /* ---------- TU CÓDIGO ORIGINAL (sin cambios) ---------- */
+  const niveles = [
+    {
+      imagen1: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj4rImOrmGzaSJqSqIzpelBOFEl9YjP4KN53yXW_M8x0DzVp7hOlVPSmBwuFdOai3Ue37ubMok7QD1BiELOYGd3PL4AYRZOtaXeOby2cqgg4Xw_awPbBhI6_W1Uywrh3XFj83S8eaS_RYYLjcbIjbhsroKPDGa2qyKaEIe9-rRRwbh1Fo_gOxtyFUnBD-w/w379-h280/timiza.jpg",
+      imagen2: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg0N2MJkFrnfuf0ZDxsFljKlw3B4BFjmXbD_noZN8Ba1d9iML2iEgnfD_kiyFjmUGvFWB1ZqjxsyJdBz6-A69lkrj05Kcj6i4p8KYEZNWjMFlSqafT8XZH6Fki0_ixRgipKHYfviyDMWEaADq93y5haBdTWSMPY6IrJAz_wmXTcQS7WpUzEQ9SYV3lGjhw/w475-h261/parque2.png",
+      diferencias: [{x:54,y:149},{x:173,y:185},{x:400,y:163}],
+      pista: "1. Familia a la izquierda.\n2. Mujer con perro al centro.\n3. Tres patos en el lago."
+    },
+    {
+      imagen1: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjAX1ljxQA-WEB-N2KIGPKRqfv-bKhvLxj7gaDHZ5dblFSX94R6P0RcjMgYeNsNNt8Z9-j3MGdwWYqMbDTRBF0Vq1LnhAoxCa2wfGpBp9RkWScSe0TRGqaDAxNWiL9KtoN4AI9yXmArABuhiiXSeKaLiqOozDvMKMWtdTKf7xDQeEF_j_iZCQu8RZL2nOY/s320/Familia_Simpson.webp",
+      imagen2: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi9ha6r5lvRHspYJk6VqDxjO065DAWUXBDfTZb2EUvdYGTNZhxvztKLB9YYAv2F-kH-JZ0if3edj8hoDiaNpUiMo3AMLz9C565pWKJB8dJJqP8Gokcevvapf241Y2XFi9R6gcpVPRzGYTnvHOs_nKB3JcqaPdBbMkix2H_PDMkGIdSCnCK_Hxv8u3mnBsI/s320/Familia_Simpson.jpg",
+      diferencias: [{x:65,y:54},{x:120,y:122},{x:109,y:173},{x:52,y:263}],
+      pista: "1. Pelo de Marge.\n2. Sombra en saco de Homero.\n3. Chupete de Maggie.\n4. Ropa de Lisa."
+    },
+    {
+      imagen1: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhnyhJ1jrmIn1y5PI5CTfTqlog6cInoYfui7SEAkz6bk20THOVi3FhXsuAn_GfLR6enlLE4iWOWzDXVu9FVZ77m9na3SlgydLhJqoaRWcy-78y9yJnyKvDxqz6XitwOIBo6xCC9hTvFQbEHzEV1DzhDkEJLyy8VxlD_8920Wmr92knb7k0OB_cXihdFuiA/s630/Captura%20de%20pantalla%202025-07-21%20095701.png",
+      imagen2: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhXtzv6jpH9_tcpcFuqmQ528Hparyqt6J5ZIZzrB0HfN50M9h19fITxMg6Lh8waCg56wMI68o9Drzc7Jv1ELiED1rKDaLg94FuJKi8KYibaCvXewv1tQ58ePL0xq5AbXaTgIJosdo57CuZCJkZI95CKNX0KnbLZZskGx3RqhTIwFFpyMM6BvFwhmTx2B6E/w364-h264/Captura%20de%20pantalla%202025-07-21%20100224.png",
+      diferencias: [{x:196,y:128}],
+      pista: "Ventana eliminada en la mitad de la iglesia."
+    }
+  ];
+
+  let nivelActual = 0;
+  let tiempoRestante = 120; // 2 minutos en segundos (por nivel)
+  let timerInterval;
+  let puntuacionTotal = 0;
+  let resultados = [];
+  let diferenciasEncontradas = 0;
+  let tiempoInicioNivel;
+  let chart;
+
+  /* NUEVAS VARIABLES para errores y control */
+  let erroresNivel = 0;    // errores del nivel actual (clics fuera)
+  let erroresTotales = 0;  // acumulado en todo el juego
+
+  function cargarNivel() {
+    clearInterval(timerInterval);
+    tiempoRestante = 120;
+    diferenciasEncontradas = 0;
+    erroresNivel = 0; // resetear errores del nivel
+    actualizarPuntuacion();
+    iniciarTemporizador();
+
+    const n = niveles[nivelActual];
+    const iz = document.getElementById("img-izq");
+    const der = document.getElementById("img-der");
+    const cont = document.getElementById("contenedor-der");
+    iz.src = n.imagen1;
+    der.src = n.imagen2;
+    document.getElementById("pista-texto").textContent = "";
+    document.getElementById("felicitaciones").style.display = "none";
+
+    // eliminar círculos anteriores y volver a crear
+    cont.querySelectorAll(".circle").forEach(c => c.remove());
+
+    n.diferencias.forEach(d => {
+      const c = document.createElement("div");
+      c.className = "circle";
+      c.style.left = d.x + "px";
+      c.style.top = d.y + "px";
+      c.onclick = (ev) => {
+        // Evitar que el cont listener cuente este clic como error.
+        if (!c.classList.contains("found")) {
+          c.classList.add("found");
+          diferenciasEncontradas++;
+          actualizarPuntuacion();
+          verificarDiferencias();
+        }
+        ev.stopPropagation();
+      };
+      cont.appendChild(c);
+    });
+
+    tiempoInicioNivel = Date.now();
+  }
+
+  function iniciarTemporizador() {
+    actualizarTemporizador();
+
+    timerInterval = setInterval(() => {
+      tiempoRestante--;
+      actualizarTemporizador();
+
+      if (tiempoRestante <= 0) {
+        clearInterval(timerInterval);
+        nivelCompletado(false);
+      } else if (tiempoRestante <= 30) {
+        document.getElementById("timer").classList.add("warning");
+      }
+    }, 1000);
+  }
+
+  function actualizarTemporizador() {
+    const minutos = Math.floor(tiempoRestante / 60);
+    const segundos = tiempoRestante % 60;
+    document.getElementById("timer").textContent =
+      `${minutos.toString().padStart(2, '0')}:${segundos.toString().padStart(2, '0')}`;
+  }
+
+  function actualizarPuntuacion() {
+    document.getElementById("score").textContent = diferenciasEncontradas;
+    document.getElementById("total-score").textContent = puntuacionTotal;
+  }
+
+  function verificarDiferencias() {
+    const total = niveles[nivelActual].diferencias.length;
+
+    if (diferenciasEncontradas === total) {
+      clearInterval(timerInterval);
+      const mensaje = document.getElementById("felicitaciones");
+      mensaje.style.display = "block";
+
+      setTimeout(() => {
+        mensaje.style.display = "none";
+        nivelCompletado(true);
+      }, 2000);
+    }
+  }
+
+  function nivelCompletado(completadoConExito) {
+    // Calcular tiempo usado en segundos
+    const tiempoUtilizado = 120 - tiempoRestante;
+
+    // fórmula: puntos = aciertos*100 - errores*50
+    const aciertos = diferenciasEncontradas;
+    const errores = erroresNivel;
+    let puntuacionNivel = Math.max(0, (aciertos * 100) - (errores * 50));
+    if (completadoConExito) {
+      puntuacionTotal += puntuacionNivel;
+    }
+
+    // Guardar resultados del nivel (ahora incluyendo errores)
+    resultados.push({
+      nivel: nivelActual + 1,
+      aciertos: aciertos,
+      errores: errores,
+      tiempoUtilizado: tiempoUtilizado,
+      tiempoRestante: tiempoRestante,
+      completado: completadoConExito,
+      puntuacion: puntuacionNivel
+    });
+
+    // acumular errores totales
+    erroresTotales += erroresNivel;
+
+    // Si es el último nivel, mostrar resultados (y guardar estadística general)
+    if (nivelActual === niveles.length - 1) {
+      mostrarResultados();
+    } else {
+      siguiente();
+    }
+  }
+
+  function siguiente() {
+    nivelActual = (nivelActual + 1) % niveles.length;
+    cargarNivel();
+  }
+
+  function mostrarPista() {
+    document.getElementById("pista-texto").textContent = niveles[nivelActual].pista;
+
+    // Penalización por usar pista: -50 puntos (se resta del total)
+    puntuacionTotal = Math.max(0, puntuacionTotal - 50);
+    actualizarPuntuacion();
+  }
+
+  function mostrarResultados() {
+    document.getElementById("results-chart").style.display = "block";
+
+    const resultsBody = document.getElementById("results-body");
+    resultsBody.innerHTML = "";
+
+    resultados.forEach((resultado, index) => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${resultado.nivel}</td>
+        <td>${resultado.aciertos}/${niveles[index].diferencias.length}</td>
+        <td>${Math.floor(resultado.tiempoUtilizado / 60)}:${(resultado.tiempoUtilizado % 60).toString().padStart(2, '0')}</td>
+        <td>${resultado.puntuacion}</td>
+      `;
+      resultsBody.appendChild(row);
+    });
+
+    const totalRow = document.createElement("tr");
+    totalRow.style.fontWeight = "bold";
+    totalRow.innerHTML = `
+      <td>Total</td>
+      <td>${resultados.reduce((sum, r) => sum + r.aciertos, 0)}/${niveles.reduce((sum, n) => sum + n.diferencias.length, 0)}</td>
+      <td>${Math.floor(resultados.reduce((sum, r) => sum + r.tiempoUtilizado, 0) / 60)}:${(resultados.reduce((sum, r) => sum + r.tiempoUtilizado, 0) % 60).toString().padStart(2, '0')}</td>
+      <td>${puntuacionTotal}</td>
+    `;
+    resultsBody.appendChild(totalRow);
+
+    crearGrafica();
+
+    // ---------- Guardar en localStorage la estadística general ----------
+    guardarEstadisticasGenerales();
+  }
+
+  function crearGrafica() {
+    const ctx = document.getElementById('score-chart').getContext('2d');
+    if (chart) chart.destroy();
+    chart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: resultados.map((_, i) => `Nivel ${i + 1}`),
+        datasets: [
+          { label: 'Puntuación por nivel', data: resultados.map(r => r.puntuacion), backgroundColor: 'rgba(54,162,235,0.5)', borderColor:'rgba(54,162,235,1)', borderWidth:1 },
+          { label: 'Tiempo utilizado (seg)', data: resultados.map(r => r.tiempoUtilizado), backgroundColor: 'rgba(255,99,132,0.5)', borderColor:'rgba(255,99,132,1)', borderWidth:1, type:'line', yAxisID:'y1' }
+        ]
+      },
+      options: {
+        scales: {
+          y: { beginAtZero:true, title:{display:true,text:'Puntuación'} },
+          y1: { position:'right', beginAtZero:true, title:{display:true,text:'Tiempo (segundos)'}, grid:{drawOnChartArea:false} }
+        }
+      }
+    });
+  }
+
+  function ajustarIzquierda() {
+    const der = document.getElementById("img-der");
+    const iz = document.getElementById("img-izq");
+    setTimeout(() => { iz.style.width = der.width + "px"; }, 50);
+  }
+
+  /* ---------- NUEVO: detención de clics "fuera" para contar errores ---------- */
+  function handleContClick(e) {
+    // Sólo contar error si el elemento clicado NO es (ni está dentro) un .circle
+    if (!e.target.closest || !e.target.closest('.circle')) {
+      // contar errores solo si el temporizador sigue corriendo (tiempo > 0)
+      if (typeof tiempoRestante !== 'undefined' && tiempoRestante > 0) {
+        erroresNivel++;
+        // NO mostramos errores en pantalla (se guardan internamente)
+        // console.log('Error nivel (interno):', erroresNivel);
+      }
+    }
+  }
+
+  /* ---------- GUARDAR ESTADÍSTICAS GENERALES (estructura compatible) ---------- */
+  function guardarEstadisticasGenerales() {
+    const totalTiempo = resultados.reduce((sum, r) => sum + r.tiempoUtilizado, 0);
+    const totalAciertos = resultados.reduce((sum, r) => sum + r.aciertos, 0);
+    const totalErrores = resultados.reduce((sum, r) => sum + (r.errores || 0), 0); // usamos errores por nivel
+    const totalPuntos = resultados.reduce((sum, r) => sum + r.puntuacion, 0);
+
+    // Recuperar o inicializar estructura completa (igual que tu página de estadísticas generales)
+    let estadisticas = JSON.parse(localStorage.getItem("estadisticas")) || {
+      globales: { tiempoTotal: 0, aciertosTotales: 0, erroresTotales: 0, puntosTotales: 0 },
+      porJuego: {
+        sopaLetras: { tiempo: 0, aciertos: 0, errores: 0, puntos: 0 },
+        laberinto:  { tiempo: 0, aciertos: 0, errores: 0, puntos: 0 },
+        parejas:    { tiempo: 0, aciertos: 0, errores: 0, puntos: 0 },
+        analisis:   { tiempo: 0, aciertos: 0, errores: 0, puntos: 0 },
+        diferencias:{ tiempo: 0, aciertos: 0, errores: 0, puntos: 0 }
+      }
+    };
+
+    // Actualizar estadísticas globales
+    estadisticas.globales.tiempoTotal += totalTiempo;
+    estadisticas.globales.aciertosTotales += totalAciertos;
+    estadisticas.globales.erroresTotales += totalErrores;
+    estadisticas.globales.puntosTotales += totalPuntos;
+
+    // Actualizar estadísticas específicas de "diferencias"
+    estadisticas.porJuego.diferencias.tiempo += totalTiempo;
+    estadisticas.porJuego.diferencias.aciertos += totalAciertos;
+    estadisticas.porJuego.diferencias.errores += totalErrores;
+    estadisticas.porJuego.diferencias.puntos += totalPuntos;
+
+    // Guardar en localStorage
+    localStorage.setItem("estadisticas", JSON.stringify(estadisticas));
+
+    // Mostrar modal de confirmación (centrado, mismo estilo) y auto-cerrar
+    const aviso = document.getElementById("aviso-guardado");
+    aviso.style.display = "block";
+
+    // cierre automático tras 3 segundos
+    setTimeout(() => {
+      aviso.style.display = "none";
+    }, 3000);
+  }
+
+  // Cerrar aviso al pulsar Aceptar (si el usuario lo presiona antes de que se cierre)
+  document.addEventListener('click', (ev) => {
+    if (ev.target && ev.target.id === 'aceptar-aviso') {
+      document.getElementById('aviso-guardado').style.display = 'none';
+    }
+  });
+
+  /* ---------- Inicialización: attach listener de delegación y cargar primer nivel ---------- */
+  window.addEventListener('load', () => {
+    // event delegation: contar errores cuando se haga clic en contenedor pero no en un .circle
+    const cont = document.getElementById('contenedor-der');
+    cont.addEventListener('click', handleContClick);
+
+    // cargar primer nivel
+    cargarNivel();
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1992 @@
+<!DOCTYPE html>  <!--declaración del documento html5-->
+<html lang="es"> <!--etiqueta de la raiz del documentop español-->
+<head> <!--es la cabezera del documento que contiene metadatos y enlace y recursos-->
+    <meta charset="UTF-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!--Define la codificación como Utf-8 para caracteres especiales-->
+    <title>Juegos de memoria 5 13 años</title>      <!--Define el tititulo de la pestaña del navegador-->
+    <!-- Inicio de la sección de estilos CSS -->
+    <style>
+        :root { /* se refiera aun elemento de la etiqueta html*/
+            /* permite utilizar colores y valores entodo el documento*/
+            --color-primario: #6e6bff; /* color principal del diseño*/
+            --color-secundario: #b19cd9; /* color complementario*/
+            --color-fondo: #f9f0ff;/* Fondo de la paguina*/
+            --color-texto: #333;   /* color del texto*/
+            --color-blanco: #fff; /* Blanco puro*/
+            --color-exito: #4CAF50; /* vede éxito*/
+            --color-error: #F44336; /* rojo de error*/
+            --sombra: 0 4px 8px rgba(0,0,0,0.1); /* efecto de la somba de cajas*/
+        }
+        
+        * {
+            box-sizing: border-box; /* Hace que el padding y border se incluyan en el ancho/alto total*/
+            margin: 0; 
+            padding: 0;
+            /* Elimina márgenes y padding por defecto del navegador*/
+        }
+        
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif; /* es una propiedad CSS que define la fuente tipográfica que se ulizara para mostrar el texto en una paguina web*/
+            background-color: var(--color-fondo); /* Establece el color de fondo usando el valor almacenado en la variable llamada --color-fondo*/
+            color: var(--color-texto);  /* Es el color del texto que se utiliza para la variable*/
+            line-height: 1.6;  /* Es la  Altura de línea (espacio vertical entre líneas) de 1.6 veces la talla de fuente; mejora la legibilidad.*/
+            padding: 20px;  /* es un espacio interno del contenido del body*/
+            min-height: 100vh; /* Asegura que el body tenga al menos la altura de la ventana (100vh = 100% del alto de la viewport). Evita que el fondo quede corto en pantallas grandes.*/
+        }
+        
+        .container { /* contenedor principal para limitar el ancho del contenido .*/
+            max-width: 1200px; /* Ancho maximo.*/
+            margin: 0 auto; /* centra el horizonte del contenedor.*/
+            padding: 20px; /* Espacio interno del contenedor.*/
+        }
+        
+        header { /* centra el texto del encabezado.*/
+            text-align: center;  /* Centra el texto horizontal */
+            margin-bottom: 30px; /* sirve para definir la margen inferior y tambien el espacio inferior de 30 pixeles */
+        }
+        
+        h1 {
+            color: var(--color-primario);  /* Define el titulo principal usando variables*/
+            font-size: 2.5rem;  /* es la propiedad del tamaño de texto y el valor nuemerico 2.5 veces */
+            margin-bottom: 10px; /* sirve para definir la margen inferior y tambien el espacio inferior de 10 pixeles */
+            text-shadow: 3px 3px 0 rgba(0,0,0,0.1); /* Crea una sombra de texto que se desplaza 3 píxeles hacia abajo y a la derecha, sin desenfoque, con un color negro muy tenue (casi transparente) */
+        }
+        
+        .subtitle {
+            color: var(--color-secundario); /* color para subtitulos */
+        
+            font-size: 1.2rem; /* se define tamaño mas pequeño h1 */
+            margin-bottom: 20px; /* separacion abajo */
+        }
+        
+        .juegos-menu {
+            display: grid; /* usa grid para organizar los botones del juego */
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* crea las columnas que se ajusta automaticamente. */
+            gap: 20px; /* espacio entre columas y filas */
+            margin-bottom: 30px; 
+        }
+        
+        .juego-btn {
+            background-color: var(--color-primario); /* color del fondo del boton */
+            color: var(--color-blanco);/* color del texto del boton */
+            border: none;
+            padding: 15px; /* espacio interno */
+            border-radius: 15px; /* esquina rodeada */
+            font-size: 1.2rem; /* se define el tamaños del texto del boton */
+            cursor: pointer; /* curso al mano pasar */
+            transition: all 0.3s; /* transación suave para propiedad animables*/
+            box-shadow: var(--sombra); /*Define la sombra de la variable */
+            display: flex;
+            flex-direction: column; /* organiza el contenido de la columna */
+            align-items: center; /* centra el horizonte del contenedor interno*/
+            justify-content: center; /* centra el vertical del contenido interno */
+            min-height: 100px; /* altura minima del boton */
+        }
+        
+        .juego-btn:hover {
+            transform: translateY(-5px); /* s na traformación CSS que se mueve elemnto vertical hacia arriba */
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2); /* Aumenta la luzpara infatizar la interación*/
+        }
+        
+        .juego-btn .emoji {
+            font-size: 2rem; /* es un tamaño mayor del emogi */
+            margin-bottom: 10px; /* separación debajo del emogi */
+        }
+        
+        .juego-container {
+            display: none; /* por efecto oculto cada juego que se activa */
+            background-color: var(--color-blanco); /* fimdo blanco */
+            border-radius: 15px;
+            padding: 20px; /*espacio interno */
+            box-shadow: var(--sombra);
+            margin-top: 20px; /* separacion desde el menu */
+        }
+        
+        .juego-container.activo {
+            display: block; /* muestra el contenedor del juego */
+            animation: fadeIn 0.5s; /* anima la entrada usando keyframe */
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); } /*inicia invisible y desplazado 20px hacia abajo */
+            to { opacity: 1; transform: translateY(0); } /*termina visible y en su posición. */
+        }
+        
+        .juego-header {
+            display: flex; /*fexbox horizonatal. */
+        
+            justify-content: space-between; /*separa los subtitulos y botones. */
+            align-items: center;
+            margin-bottom: 20px; 
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--color-secundario); /*linea la divisoria con colores secundarios. */
+        }
+        
+        .juego-titulo {
+            color: var(--color-primario);
+            font-size: 1.8rem; /*titulo del juego. */
+        }
+        
+        .volver-btn {
+            background-color: var(--color-secundario);
+            color: var(--color-blanco);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .volver-btn:hover {
+            background-color: var(--color-primario);
+        }
+        
+        /* Estilos específicos para cada juego */
+        
+        /* Memoria */
+        .memory-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 20px auto;
+            max-width: 500px;
+        }
+        
+        .card {
+            width: 100%;
+            aspect-ratio: 1;
+            background-color: var(--color-secundario);
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            perspective: 1000px;
+        }
+        
+        .card.flipped {
+            background-color: var(--color-blanco);
+            color: var(--color-texto);
+            transform: rotateY(180deg);
+        }
+        
+        .card.matched {
+            background-color: var(--color-exito);
+            cursor: default;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .game-btn {
+            background-color: var(--color-primario);
+            color: var(--color-blanco);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .game-btn:hover {
+            opacity: 0.9;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px auto;
+            max-width: 500px;
+            font-size: 1.1rem;
+        }
+        
+        .difficulty {
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        select {
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            font-family: inherit;
+        }
+        
+        /* Sudoku */
+        .sudoku-container {
+            display: inline-block;
+            margin: 20px auto;
+            background-color: var(--color-blanco);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: var(--sombra);
+        }
+        
+        .sudoku-table {
+            border-collapse: collapse;
+            margin: 0 auto;
+        }
+        
+        .sudoku-table td {
+            width: 50px;
+            height: 50px;
+            border: 1px solid #aaa;
+            text-align: center;
+            font-size: 24px;
+            background-color: #fffacd;
+        }
+        
+        .sudoku-table td:nth-child(2n) {
+            border-right: 2px solid #333;
+        }
+        
+        .sudoku-table tr:nth-child(2n) td {
+            border-bottom: 2px solid #333;
+        }
+        
+        .sudoku-input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            text-align: center;
+            font-size: 24px;
+            background-color: transparent;
+        }
+        
+        .instructions {
+            background-color: #e6f9ff;
+            padding: 15px;
+            border-radius: 10px;
+            max-width: 500px;
+            margin: 20px auto;
+            text-align: left;
+        }
+        
+        .emoji-instruction {
+            font-size: 20px;
+            margin-right: 5px;
+        }
+        
+        /* Adivina la comida */
+        .animal-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .animal-image {
+            font-size: 5rem;
+            margin: 10px;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .puzzle-container {
+            display: flex;
+            flex-wrap: wrap;
+            width: 100%;
+            max-width: 400px;
+            justify-content: center;
+            margin: 20px auto;
+        }
+        
+        .puzzle-piece {
+            width: 80px;
+            height: 80px;
+            margin: 10px;
+            background: var(--color-blanco);
+            border: 3px solid var(--color-primario);
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 0 var(--color-primario);
+        }
+        
+        .puzzle-piece:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+        
+        .puzzle-piece.correct {
+            background: var(--color-exito);
+            color: var(--color-blanco);
+            animation: happy 0.5s ease;
+        }
+        
+        .puzzle-piece.incorrect {
+            background: var(--color-error);
+            color: var(--color-blanco);
+        }
+        
+        @keyframes happy {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        
+        .feedback {
+            font-size: 1.3rem;
+            margin: 20px;
+            padding: 15px;
+            background: var(--color-blanco);
+            border-radius: 50px;
+            min-width: 200px;
+            text-align: center;
+        }
+        
+        .progress-container {
+            width: 80%;
+            max-width: 300px;
+            height: 20px;
+            background: var(--color-blanco);
+            border-radius: 10px;
+            margin: 10px auto;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: var(--color-exito);
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        /* Rompecabezas */
+        .puzzle-game-container {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .puzzle-image-container {
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            border: 3px solid var(--color-secundario);
+            border-radius: 10px;
+            position: relative;
+            background-color: var(--color-blanco);
+        }
+        
+        .puzzle-piece-img {
+            width: 100px;
+            height: 100px;
+            position: absolute;
+            border: 2px solid #888;
+            background-color: #eee;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .puzzle-piece-img:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+        
+        .puzzle-original-img {
+            width: 150px;
+            height: 150px;
+            margin: 10px auto;
+            border: 2px solid var(--color-secundario);
+            border-radius: 8px;
+            object-fit: contain;
+        }
+        
+        .puzzle-controls {
+            margin: 10px 0;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .puzzle-counter {
+            margin: 10px 0;
+            font-weight: bold;
+            color: var(--color-primario);
+            text-align: center;
+        }
+        
+        /* Efectos de victoria */
+        .victory-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 107, 152, 0.9);
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            font-size: 3rem;
+            color: var(--color-blanco);
+            text-align: center;
+        }
+        
+        .victory-text {
+            animation: zoom 1s infinite alternate;
+        }
+        
+        @keyframes zoom {
+            from { transform: scale(1); }
+            to { transform: scale(1.2); }
+        }
+        
+        .floating-emoji {
+            position: absolute;
+            font-size: 2rem;
+            animation: float 5s linear infinite;
+            z-index: -1;
+        }
+        
+        @keyframes float {
+            from { transform: translateY(100vh) rotate(0deg); }
+            to { transform: translateY(-100px) rotate(360deg); }
+        }
+        
+        /* Nuevos estilos para el sistema de puntuación */
+        .timer-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 15px 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .timer {
+            background-color: var(--color-primario);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            margin: 0 10px;
+            min-width: 100px;
+            text-align: center;
+        }
+        
+        .score-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 15px 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .score {
+            background-color: var(--color-exito);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            margin: 0 10px;
+            min-width: 100px;
+            text-align: center;
+        }
+        
+        .game-over {
+            text-align: center;
+            margin: 20px 0;
+            padding: 20px;
+            background-color: #fffacd;
+            border-radius: 10px;
+            border: 2px solid var(--color-primario);
+        }
+        
+        .results-container {
+            margin-top: 40px;
+            padding: 20px;
+            background-color: var(--color-blanco);
+            border-radius: 15px;
+            box-shadow: var(--sombra);
+        }
+        
+        .results-title {
+            text-align: center;
+            color: var(--color-primario);
+            margin-bottom: 20px;
+        }
+        
+        .chart-container {
+            width: 100%;
+            height: 300px;
+            margin: 20px 0;
+        }
+        
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        .results-table th, .results-table td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .results-table th {
+            background-color: var(--color-secundario);
+            color: white;
+        }
+        
+        .results-table tr:nth-child(even) {
+            background-color: #f9f0ff;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .juegos-menu {
+                grid-template-columns: 1fr;
+            }
+            
+            .memory-board {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .card {
+                font-size: 1.5rem;
+            }
+            
+            .animal-image {
+                font-size: 4rem;
+            }
+            
+            .puzzle-piece {
+                width: 70px;
+                height: 70px;
+                font-size: 1.5rem;
+            }
+            
+            .chart-container {
+                height: 200px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .memory-board {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .sudoku-table td {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+            
+            .sudoku-input {
+                font-size: 18px;
+            }
+            
+            .timer, .score {
+                font-size: 1rem;
+                padding: 5px 10px;
+                min-width: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Juegos de Memoria 5-13 años</h1>
+            <p class="subtitle">Diversión y aprendizaje para los más pequeños</p>
+            <!--Muestra el ttulo principal y subtitulo de la aplicación-->
+        </header>
+        
+        <div class="juegos-menu">
+            <button onclick="window.history.back()" class="back-button">Estimulacion cognitiva</button> <!--la  funcion es cuando le da clic este boton se sevuelve al menu perincipal estimulacion cognitiva-->
+        <button class="juego-btn" onclick="mostrarJuego('abecedario')">
+            <button class="juego-btn" data-juego="memoria">
+                <span class="emoji">🧠</span>
+                Juego de Memoria
+            </button>
+            
+            <button class="juego-btn" data-juego="sudoku">
+                <span class="emoji">🧩</span>
+                Sudoku para Niños
+            </button>
+            
+            <button class="juego-btn" data-juego="adivina">
+                <span class="emoji">🍎</span>
+                Adivina la Comida
+            </button>
+            
+            <button class="juego-btn" data-juego="rompecabezas-nino">
+                <span class="emoji">🎭</span>
+                Rompecabezas Niño
+            </button>
+            
+            <button class="juego-btn" data-juego="rompecabezas-nina">
+                <span class="emoji">🎀</span>
+                Rompecabezas Niña
+            </button>
+        </div>
+        
+        <!-- Juego de Memoria -->
+        <div id="juego-memoria" class="juego-container">
+            <div class="juego-header">
+                <h2 class="juego-titulo">🧠 Juego de Memoria</h2>
+                <button class="volver-btn">Volver al Menú</button>
+            </div>
+            
+            <div class="timer-container">
+                Tiempo restante: <span id="timer-memoria" class="timer">02:00</span>
+            </div>
+            
+            <div class="score-container">
+                Puntuación: <span id="score-memoria" class="score">0</span>
+            </div>
+            
+            <div class="difficulty">
+                <label for="level">Dificultad:</label>
+                <select id="level">
+                    <option value="4">Fácil (4 pares)</option>
+                    <option value="6" selected>Normal (6 pares)</option>
+                    <option value="8">Difícil (8 pares)</option>
+                </select>
+            </div>
+            
+            <div class="controls">
+                <button id="start-btn" class="game-btn">Comenzar Juego</button>
+                <button id="reset-btn" class="game-btn">Reiniciar</button>
+            </div>
+            
+            <div class="stats">
+                <div>Movimientos: <span id="moves">0</span></div>
+                <div>Pares encontrados: <span id="pairs">0</span></div>
+            </div>
+            
+            <div class="memory-board" id="board"></div>
+            
+            <div id="game-over-memoria" class="game-over" style="display: none;">
+                <h3>¡Juego Terminado!</h3>
+                <p>Pares encontrados: <span id="final-pairs">0</span></p>
+                <p>Tiempo utilizado: <span id="final-time-memoria">00:00</span></p>
+                <p>Puntuación final: <span id="final-score-memoria">0</span></p>
+            </div>
+        </div>
+        
+        <!-- Sudoku para Niños -->
+        <div id="juego-sudoku" class="juego-container">
+            <div class="juego-header">
+                <h2 class="juego-titulo">🧩 Sudoku para Niños</h2>
+                <button class="volver-btn">Volver al Menú</button>
+            </div>
+            
+            <div class="timer-container">
+                Tiempo restante: <span id="timer-sudoku" class="timer">05:00</span>
+            </div>
+            
+            <div class="score-container">
+                Puntuación: <span id="score-sudoku" class="score">0</span>
+            </div>
+            
+            <div class="instructions">
+                <h3>¿Cómo jugar?</h3>
+                <p><span class="emoji-instruction">1️⃣</span> Completa la cuadrícula con números del 1 al 4.</p>
+                <p><span class="emoji-instruction">2️⃣</span> Cada número debe aparecer solo una vez en cada fila, columna y cuadro de 2x2.</p>
+                <p><span class="emoji-instruction">3️⃣</span> Usa los botones para verificar tu solución o reiniciar el juego.</p>
+            </div>
+            
+            <div class="sudoku-container">
+                <table class="sudoku-table" id="sudoku">
+                    <tr>
+                        <td><input type="text" class="sudoku-input" maxlength="1" pattern="[1-4]"></td>
+                        <td><input type="text" class="sudoku-input" maxlength="1" pattern="[1-4]"></td>
+                        <td><input type="text" class="sudoku-input" maxlength="1" pattern="[1-4]"></td>
+                        <td><input type="text" class="sudoku-input" maxlength="1" pattern="[1-4]"></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" class="sudoku-input" maxlength="1" pattern="[1-4]"></td>
+                        <td><input type="text" class="sudoku-input" maxlength="1" pattern="[1-4]"></td>
+                        <td><input type="text" class="sudoku-input" maxlength="1" pattern="[1-4]"></td>
+                        <td><input type="text" class="sudoku-input" maxlength="1" pattern="[1-4]"></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" class="sudoku-input" maxlength="1" pattern="[1-4]"></td>
+                        <td><input type="text" class="sudoku-input" maxlength="1" pattern="[1-4]"></td>
+                        <td><input type="text" class="sudoku-input" maxlength="1" pattern="[1-4]"></td>
+                        <td><input type="text" class="sudoku-input" maxlength="1" pattern="[1-4]"></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" class="sudoku-input" maxlength="1" pattern="[1-4]"></td>
+                        <td><input type="text" class="sudoku-input" maxlength="1" pattern="[1-4]"></td>
+                        <td><input type="text" class="sudoku-input" maxlength="1" pattern="[1-4]"></td>
+                        <td><input type="text" class="sudoku-input" maxlength="1" pattern="[1-4]"></td>
+                    </tr>
+                </table>
+            </div>
+            
+            <div class="controls">
+                <button onclick="checkSolution()" class="game-btn">Verificar solución</button>
+                <button onclick="resetSudoku()" class="game-btn">Reiniciar juego</button>
+            </div>
+            
+            <div id="game-over-sudoku" class="game-over" style="display: none;">
+                <h3>¡Juego Terminado!</h3>
+                <p>Tiempo utilizado: <span id="final-time-sudoku">00:00</span></p>
+                <p>Puntuación final: <span id="final-score-sudoku">0</span></p>
+            </div>
+        </div>
+        
+        <!-- Adivina la Comida -->
+        <div id="juego-adivina" class="juego-container">
+            <div class="juego-header">
+                <h2 class="juego-titulo">🍎 Adivina la Comida</h2>
+                <button class="volver-btn">Volver al Menú</button>
+            </div>
+            
+            <div class="timer-container">
+                Tiempo restante: <span id="timer-adivina" class="timer">03:00</span>
+            </div>
+            
+            <div class="score-container">
+                Puntuación: <span id="score-adivina" class="score">0</span>
+            </div>
+            
+            <div class="animal-container">
+                <div id="animal" class="animal-image">🐵</div>
+                <div id="animal-name">Abu el Monito</div>
+            </div>
+            
+            <div id="feedback" class="feedback">Toca la comida que le gusta</div>
+            
+            <div class="progress-container">
+                <div id="progress" class="progress-bar"></div>
+            </div>
+            
+            <div class="puzzle-container" id="options-container">
+                <!-- Las opciones se generarán dinámicamente -->
+            </div>
+            
+            <div id="game-over-adivina" class="game-over" style="display: none;">
+                <h3>¡Juego Terminado!</h3>
+                <p>Aciertos: <span id="final-aciertos-adivina">0</span>/<span id="total-animales-adivina">0</span></p>
+                <p>Tiempo utilizado: <span id="final-time-adivina">00:00</span></p>
+                <p>Puntuación final: <span id="final-score-adivina">0</span></p>
+            </div>
+            
+            <div id="victory" class="victory-overlay">
+                <div id="victory-text" class="victory-text">¡Correcto! 🎉</div>
+                <div id="next-button" class="game-btn" style="margin-top: 20px; background-color: var(--color-blanco); color: var(--color-primario);">Siguiente Animal</div>
+            </div>
+        </div>
+        
+        <!-- Rompecabezas Niño -->
+        <div id="juego-rompecabezas-nino" class="juego-container">
+            <div class="juego-header">
+                <h2 class="juego-titulo">🎭 Rompecabezas de la Máscara</h2>
+                <button class="volver-btn">Volver al Menú</button>
+            </div>
+            
+            <div class="timer-container">
+                Tiempo restante: <span id="timer-rompecabezas-nino" class="timer">04:00</span>
+            </div>
+            
+            <div class="score-container">
+                Puntuación: <span id="score-rompecabezas-nino" class="score">0</span>
+            </div>
+            
+            <div class="puzzle-game-container">
+                <img id="original-image-nino" class="puzzle-original-img" src="https://m.media-amazon.com/images/S/pv-target-images/935cbb99c8ba0c6e9d6939a8b148fc1bbf1b9dc02a5535216c333f8b43cf680a.jpg" alt="mascara">
+                
+                <div class="puzzle-controls">
+                    <button onclick="shufflePiecesNino()" class="game-btn">Mezclar</button>
+                    <button onclick="resetPuzzleNino()" class="game-btn">Reiniciar</button>
+                </div>
+                
+                <div class="puzzle-counter">Movimientos: <span id="contador-movimientos-nino">0</span></div>
+                
+                <div id="puzzle-container-nino" class="puzzle-image-container"></div>
+                <p style="text-align: center;">Piezas: 4 (2x2)</p>
+            </div>
+            
+            <div id="game-over-rompecabezas-nino" class="game-over" style="display: none;">
+                <h3>¡Rompecabezas Completado!</h3>
+                <p>Movimientos: <span id="final-movimientos-nino">0</span></p>
+                <p>Tiempo utilizado: <span id="final-time-rompecabezas-nino">00:00</span></p>
+                <p>Puntuación final: <span id="final-score-rompecabezas-nino">0</span></p>
+            </div>
+        </div>
+        
+        <!-- Rompecabezas Niña -->
+        <div id="juego-rompecabezas-nina" class="juego-container">
+            <div class="juego-header">
+                <h2 class="juego-titulo">🎀 Rompecabezas de Barbie</h2>
+                <button class="volver-btn">Volver al Menú</button>
+            </div>
+             <!--define el contenedor para mostra la temporizador o cronometro-->
+            <div class="timer-container">
+                Tiempo restante: <span id="timer-rompecabezas-nina" class="timer">04:00</span>
+            </div>
+             <!--es contenedor para mostrar puntuacion y resultado-->
+            <div class="score-container">
+                Puntuación: <span id="score-rompecabezas-nina" class="score">0</span>
+            </div>
+             <!--es contenedor para crea rompecabeza interastivo-->
+            <div class="puzzle-game-container">
+                <img id="original-image-nina" class="puzzle-original-img" src="https://w7.pngwing.com/pngs/954/588/png-transparent-barbie-mariposa-doll-barbie-barbie-illustration-hair-accessory-child-face-thumbnail.png" alt="Barbie">
+                
+                <div class="puzzle-controls">  <!--es contenedor para controles de un juego de rompecabezas-->
+                    <button onclick="shufflePiecesNina()" class="game-btn">Mezclar</button>
+                    <button onclick="resetPuzzleNina()" class="game-btn">Reiniciar</button>
+                </div>
+                
+                <div class="puzzle-counter">Movimientos: <span id="contador-movimientos-nina">0</span></div>
+                
+                <div id="puzzle-container-nina" class="puzzle-image-container"></div>
+                <p style="text-align: center;">Piezas: 4 (2x2)</p>
+            </div>
+            
+            <div id="game-over-rompecabezas-nina" class="game-over" style="display: none;">
+                <h3>¡Rompecabezas Completado!</h3>
+                <p>Movimientos: <span id="final-movimientos-nina">0</span></p>
+                <p>Tiempo utilizado: <span id="final-time-rompecabezas-nina">00:00</span></p>
+                <p>Puntuación final: <span id="final-score-rompecabezas-nina">0</span></p>
+            </div>
+        </div>
+        
+        <!-- Resultados -->
+        <div class="results-container">
+            <h2 class="results-title">📊 Resultados de los Juegos</h2>
+            <div class="chart-container">
+                <canvas id="results-chart"></canvas>
+            </div>
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>Juego</th>
+                        <th>Puntuación</th>
+                        <th>Tiempo (seg)</th>
+                        <th>Aciertos</th>
+                        <th>Fecha</th>
+                    </tr>
+                </thead>
+                <tbody id="results-body">
+                    <!-- Los resultados se llenarán dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Chart.js para la gráfica -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // Variables globales para el sistema de puntuación
+        let gameResults = JSON.parse(localStorage.getItem('gameResults')) || [];
+        let currentGameTimer = null;
+        let currentGameStartTime = null;
+        let currentGameType = null;
+        
+        // Navegación entre juegos
+        document.addEventListener('DOMContentLoaded', function() {
+            const juegoBtns = document.querySelectorAll('.juego-btn');
+            const juegoContainers = document.querySelectorAll('.juego-container');
+            const volverBtns = document.querySelectorAll('.volver-btn');
+            
+            // Mostrar juego seleccionado
+            juegoBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const juegoId = this.dataset.juego;
+                    
+                    // Ocultar todos los juegos
+                    juegoContainers.forEach(container => {
+                        container.classList.remove('activo');
+                    });
+                    
+                    // Mostrar el juego seleccionado
+                    document.getElementById(`juego-${juegoId}`).classList.add('activo');
+                    
+                    // Inicializar el juego si es necesario
+                    if (juegoId === 'memoria') {
+                        initMemoryGame();
+                    } else if (juegoId === 'adivina') {
+                        initAdivinaGame();
+                    } else if (juegoId === 'rompecabezas-nino') {
+                        initRompecabezasNino();
+                    } else if (juegoId === 'rompecabezas-nina') {
+                        initRompecabezasNina();
+                    }
+                    
+                    // Inicializar el cronómetro para el juego seleccionado
+                    initTimer(juegoId);
+                });
+            });
+            
+            // Volver al menú principal
+            volverBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    juegoContainers.forEach(container => {
+                        container.classList.remove('activo');
+                    });
+                    
+                    // Detener el cronómetro actual
+                    if (currentGameTimer) {
+                        clearInterval(currentGameTimer);
+                        currentGameTimer = null;
+                    }
+                });
+            });
+            
+            // Inicializar juegos que necesitan inicialización al cargar
+            initSudokuGame();
+            
+            // Mostrar resultados existentes
+            displayResults();
+        });
+        
+        // Sistema de cronómetro
+        function initTimer(gameType) {
+            // Detener cualquier cronómetro existente
+            if (currentGameTimer) {
+                clearInterval(currentGameTimer);
+            }
+            
+            currentGameType = gameType;
+            currentGameStartTime = new Date();
+            
+            // Configurar tiempo según el juego
+            let timeLeft;
+            switch(gameType) {
+                case 'memoria': timeLeft = 2 * 60; break; // 2 minutos
+                case 'sudoku': timeLeft = 5 * 60; break; // 5 minutos
+                case 'adivina': timeLeft = 3 * 60; break; // 3 minutos
+                case 'rompecabezas-nino': timeLeft = 4 * 60; break; // 4 minutos
+                case 'rompecabezas-nina': timeLeft = 4 * 60; break; // 4 minutos
+                default: timeLeft = 3 * 60; // 3 minutos por defecto
+            }
+            
+            const timerElement = document.getElementById(`timer-${gameType}`);
+            
+            // Actualizar el cronómetro cada segundo
+            currentGameTimer = setInterval(function() {
+                timeLeft--;
+                
+                // Actualizar la visualización del tiempo
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                // Cambiar color cuando quede poco tiempo
+                if (timeLeft <= 30) {
+                    timerElement.style.backgroundColor = 'var(--color-error)';
+                }
+                
+                // Finalizar el juego cuando el tiempo se agote
+                if (timeLeft <= 0) {
+                    clearInterval(currentGameTimer);
+                    endGame(gameType, false);
+                }
+            }, 1000);
+        }
+        
+        // Finalizar juego
+        function endGame(gameType, completed) {
+            // Calcular tiempo utilizado
+            const endTime = new Date();
+            const timeUsed = Math.floor((endTime - currentGameStartTime) / 1000);
+            
+            // Calcular puntuación según el juego
+            let score = 0;
+            let correctAnswers = 0;
+            let totalAnswers = 0;
+            
+            switch(gameType) {
+                case 'memoria':
+                    const pairsFound = parseInt(document.getElementById('pairs').textContent);
+                    const totalPairs = parseInt(document.getElementById('level').value);
+                    correctAnswers = pairsFound;
+                    totalAnswers = totalPairs;
+                    score = Math.round((pairsFound / totalPairs) * 1000);
+                    if (completed) score += 500; // Bonus por completar
+                    score = Math.max(score - timeUsed, 0); // Penalizar por tiempo
+                    
+                    // Mostrar resultados finales
+                    document.getElementById('final-pairs').textContent = `${pairsFound}/${totalPairs}`;
+                    document.getElementById('final-time-memoria').textContent = formatTime(timeUsed);
+                    document.getElementById('final-score-memoria').textContent = score;
+                    document.getElementById('game-over-memoria').style.display = 'block';
+                    break;
+                    
+                case 'sudoku':
+                    // Verificar si el sudoku está completo
+                    const cells = document.querySelectorAll('#sudoku input');
+                    let filledCells = 0;
+                    cells.forEach(cell => {
+                        if (cell.value) filledCells++;
+                    });
+                    
+                    correctAnswers = filledCells;
+                    totalAnswers = 16; // 4x4 sudoku
+                    score = Math.round((filledCells / 16) * 1000);
+                    if (completed) score += 500; // Bonus por completar
+                    score = Math.max(score - timeUsed, 0); // Penalizar por tiempo
+                    
+                    // Mostrar resultados finales
+                    document.getElementById('final-time-sudoku').textContent = formatTime(timeUsed);
+                    document.getElementById('final-score-sudoku').textContent = score;
+                    document.getElementById('game-over-sudoku').style.display = 'block';
+                    break;
+                    
+                case 'adivina':
+                    const currentAnimal = window.currentAnimal || 0;
+                    const totalAnimals = window.totalAnimals || 6;
+                    const scoreAdivina = window.score || 0;
+                    
+                    correctAnswers = scoreAdivina;
+                    totalAnswers = totalAnimals;
+                    score = Math.round((scoreAdivina / totalAnimals) * 1000);
+                    if (completed) score += 500; // Bonus por completar
+                    score = Math.max(score - timeUsed, 0); // Penalizar por tiempo
+                    
+                    // Mostrar resultados finales
+                    document.getElementById('final-aciertos-adivina').textContent = scoreAdivina;
+                    document.getElementById('total-animales-adivina').textContent = totalAnimals;
+                    document.getElementById('final-time-adivina').textContent = formatTime(timeUsed);
+                    document.getElementById('final-score-adivina').textContent = score;
+                    document.getElementById('game-over-adivina').style.display = 'block';
+                    break;
+                    
+                case 'rompecabezas-nino':
+                    const movimientosNino = parseInt(document.getElementById('contador-movimientos-nino').textContent);
+                    correctAnswers = 4; // 4 piezas correctamente colocadas
+                    totalAnswers = 4;
+                    score = Math.round((4 / Math.max(movimientosNino, 4)) * 1000); // Menos movimientos = más puntos
+                    if (completed) score += 500; // Bonus por completar
+                    score = Math.max(score - timeUsed, 0); // Penalizar por tiempo
+                    
+                    // Mostrar resultados finales
+                    document.getElementById('final-movimientos-nino').textContent = movimientosNino;
+                    document.getElementById('final-time-rompecabezas-nino').textContent = formatTime(timeUsed);
+                    document.getElementById('final-score-rompecabezas-nino').textContent = score;
+                    document.getElementById('game-over-rompecabezas-nino').style.display = 'block';
+                    break;
+                    
+                case 'rompecabezas-nina':
+                    const movimientosNina = parseInt(document.getElementById('contador-movimientos-nina').textContent);
+                    correctAnswers = 4; // 4 piezas correctamente colocadas
+                    totalAnswers = 4;
+                    score = Math.round((4 / Math.max(movimientosNina, 4)) * 1000); // Menos movimientos = más puntos
+                    if (completed) score += 500; // Bonus por completar
+                    score = Math.max(score - timeUsed, 0); // Penalizar por tiempo
+                    
+                    // Mostrar resultados finales
+                    document.getElementById('final-movimientos-nina').textContent = movimientosNina;
+                    document.getElementById('final-time-rompecabezas-nina').textContent = formatTime(timeUsed);
+                    document.getElementById('final-score-rompecabezas-nina').textContent = score;
+                    document.getElementById('game-over-rompecabezas-nina').style.display = 'block';
+                    break;
+            }
+            
+            // Actualizar puntuación en pantalla
+            document.getElementById(`score-${gameType}`).textContent = score;
+            
+            // Guardar resultado
+            const result = {
+                game: gameType,
+                score: score,
+                time: timeUsed,
+                correct: correctAnswers,
+                total: totalAnswers,
+                date: new Date().toLocaleString()
+            };
+            
+            gameResults.push(result);
+            localStorage.setItem('gameResults', JSON.stringify(gameResults));
+            
+            // Actualizar la gráfica de resultados
+            displayResults();
+        }
+        
+        // Formatear tiempo en minutos:segundos
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+        }
+        
+        // Mostrar resultados en la tabla y gráfica
+        function displayResults() {
+            const resultsBody = document.getElementById('results-body');
+            resultsBody.innerHTML = '';
+            
+            // Ordenar resultados por fecha (más reciente primero)
+            const sortedResults = [...gameResults].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            // Mostrar solo los últimos 10 resultados
+            const recentResults = sortedResults.slice(0, 10);
+            
+            recentResults.forEach(result => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${getGameName(result.game)}</td>
+                    <td>${result.score}</td>
+                    <td>${result.time}</td>
+                    <td>${result.correct}/${result.total}</td>
+                    <td>${result.date}</td>
+                `;
+                resultsBody.appendChild(row);
+            });
+            
+            // Crear gráfica
+            createChart(sortedResults);
+        }
+        
+        // Obtener nombre del juego para mostrar
+        function getGameName(gameType) {
+            switch(gameType) {
+                case 'memoria': return 'Memoria';
+                case 'sudoku': return 'Sudoku';
+                case 'adivina': return 'Adivina la Comida';
+                case 'rompecabezas-nino': return 'Rompecabezas Niño';
+                case 'rompecabezas-nina': return 'Rompecabezas Niña';
+                default: return gameType;
+            }
+        }
+        
+        // Crear gráfica de resultados
+        function createChart(results) {
+            const ctx = document.getElementById('results-chart').getContext('2d');
+            
+            // Agrupar resultados por juego
+            const gameScores = {};
+            results.forEach(result => {
+                if (!gameScores[result.game]) {
+                    gameScores[result.game] = [];
+                }
+                gameScores[result.game].push(result.score);
+            });
+            
+            // Calcular promedio por juego
+            const gameNames = Object.keys(gameScores);
+            const averageScores = gameNames.map(game => {
+                const scores = gameScores[game];
+                return scores.reduce((sum, score) => sum + score, 0) / scores.length;
+            });
+            
+            // Destruir gráfica anterior si existe
+            if (window.resultsChart) {
+                window.resultsChart.destroy();
+            }
+            
+            // Crear nueva gráfica
+            window.resultsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: gameNames.map(getGameName),
+                    datasets: [{
+                        label: 'Puntuación Promedio',
+                        data: averageScores,
+                        backgroundColor: [
+                            'rgba(110, 107, 255, 0.7)',
+                            'rgba(177, 156, 217, 0.7)',
+                            'rgba(76, 175, 80, 0.7)',
+                            'rgba(255, 193, 7, 0.7)',
+                            'rgba(233, 30, 99, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(110, 107, 255, 1)',
+                            'rgba(177, 156, 217, 1)',
+                            'rgba(76, 175, 80, 1)',
+                            'rgba(255, 193, 7, 1)',
+                            'rgba(233, 30, 99, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Puntuación'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Juegos'
+                            }
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Puntuaciones por Juego',
+                            font: {
+                                size: 16
+                            }
+                        },
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Juego de Memoria
+        function initMemoryGame() {
+            const board = document.getElementById('board');
+            const startBtn = document.getElementById('start-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const levelSelect = document.getElementById('level');
+            const movesDisplay = document.getElementById('moves');
+            const pairsDisplay = document.getElementById('pairs');
+            
+            let cards = [];
+            let flippedCards = [];
+            let matchedPairs = 0;
+            let moves = 0;
+            let totalPairs = 6; // Default
+            let gameStarted = false;
+            
+            // Emojis y símbolos para niños
+            const symbols = ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', 
+                           '🍎', '🍌', '🍒', '🍓', '🍕', '🍦', '⚽', '🏀'];
+            
+            startBtn.addEventListener('click', startGame);
+            resetBtn.addEventListener('click', resetGame);
+            
+            function startGame() {
+                resetGame();
+                totalPairs = parseInt(levelSelect.value);
+                createBoard();
+                gameStarted = true;
+            }
+            
+            function resetGame() {
+                board.innerHTML = '';
+                cards = [];
+                flippedCards = [];
+                matchedPairs = 0;
+                moves = 0;
+                gameStarted = false;
+                updateStats();
+                document.getElementById('game-over-memoria').style.display = 'none';
+            }
+            
+            function createBoard() {
+                // Seleccionar símbolos aleatorios
+                const selectedSymbols = symbols.slice(0, totalPairs);
+                const gameSymbols = [...selectedSymbols, ...selectedSymbols];
+                
+                // Mezclar los símbolos
+                gameSymbols.sort(() => Math.random() - 0.5);
+                
+                // Configurar el tablero
+                board.style.gridTemplateColumns = `repeat(${totalPairs <= 4 ? 4 : Math.ceil(Math.sqrt(totalPairs*2))}, 1fr)`;
+                
+                // Crear las cartas
+                gameSymbols.forEach((symbol, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.dataset.symbol = symbol;
+                    card.dataset.index = index;
+                    card.addEventListener('click', flipCard);
+                    board.appendChild(card);
+                    cards.push(card);
+                });
+            }
+            
+            function flipCard() {
+                // No hacer nada si el juego no ha comenzado
+                if (!gameStarted) return;
+                
+                // No hacer nada si ya está volteada o emparejada
+                if (this.classList.contains('flipped') || 
+                    this.classList.contains('matched') ||
+                    flippedCards.length >= 2) {
+                    return;
+                }
+                
+                // Voltear la carta
+                this.classList.add('flipped');
+                this.textContent = this.dataset.symbol;
+                flippedCards.push(this);
+                
+                // Comprobar si hay un par
+                if (flippedCards.length === 2) {
+                    moves++;
+                    updateStats();
+                    
+                    if (flippedCards[0].dataset.symbol === flippedCards[1].dataset.symbol) {
+                        // Par encontrado
+                        flippedCards.forEach(card => {
+                            card.classList.add('matched');
+                        });
+                        matchedPairs++;
+                        updateStats();
+                        flippedCards = [];
+                        
+                        // Actualizar puntuación
+                        updateScore();
+                        
+                        // Comprobar si el juego ha terminado
+                        if (matchedPairs === totalPairs) {
+                            setTimeout(() => {
+                                endGame('memoria', true);
+                            }, 500);
+                        }
+                    } else {
+                        // No es un par, voltear de nuevo después de un breve retraso
+                        setTimeout(() => {
+                            flippedCards.forEach(card => {
+                                card.classList.remove('flipped');
+                                card.textContent = '';
+                            });
+                            flippedCards = [];
+                        }, 1000);
+                    }
+                }
+            }
+            
+            function updateStats() {
+                movesDisplay.textContent = moves;
+                pairsDisplay.textContent = `${matchedPairs} / ${totalPairs}`;
+            }
+            
+            function updateScore() {
+                const score = Math.round((matchedPairs / totalPairs) * 1000);
+                document.getElementById('score-memoria').textContent = score;
+            }
+        }
+        
+        // Sudoku para Niños
+        function initSudokuGame() {
+            // Prellenar algunas celdas para el juego
+            const cells = document.querySelectorAll('#sudoku input');
+            cells.forEach(cell => cell.value = '');
+            
+            // Ejemplo de sudoku 4x4 para niños
+            const presetValues = [
+                [1, '', '', ''],
+                ['', '', 2, ''],
+                ['', 3, '', ''],
+                ['', '', '', 4]
+            ];
+            
+            for (let i = 0; i < 4; i++) {
+                for (let j = 0; j < 4; j++) {
+                    if (presetValues[i][j] !== '') {
+                        const cellIndex = i * 4 + j;
+                        cells[cellIndex].value = presetValues[i][j];
+                        cells[cellIndex].readOnly = true;
+                        cells[cellIndex].style.backgroundColor = '#ffeb99';
+                    }
+                }
+            }
+            
+            // Agregar evento para actualizar puntuación
+            cells.forEach(cell => {
+                cell.addEventListener('input', updateSudokuScore);
+            });
+        }
+        
+        // Actualizar puntuación del sudoku
+        function updateSudokuScore() {
+            const cells = document.querySelectorAll('#sudoku input');
+            let filledCells = 0;
+            cells.forEach(cell => {
+                if (cell.value) filledCells++;
+            });
+            
+            const score = Math.round((filledCells / 16) * 1000);
+            document.getElementById('score-sudoku').textContent = score;
+        }
+        
+        // Verificar si la solución es correcta
+        function checkSolution() {
+            const cells = document.querySelectorAll('#sudoku input');
+            let isValid = true;
+            
+            // Verificar filas
+            for (let i = 0; i < 4; i++) {
+                const row = [];
+                for (let j = 0; j < 4; j++) {
+                    const cellIndex = i * 4 + j;
+                    if (cells[cellIndex].value) row.push(cells[cellIndex].value);
+                }
+                if (new Set(row).size !== row.length) {
+                    isValid = false;
+                    alert(`¡Hay números repetidos en la fila ${i+1}!`);
+                    return;
+                }
+            }
+            
+            // Verificar columnas
+            for (let j = 0; j < 4; j++) {
+                const col = [];
+                for (let i = 0; i < 4; i++) {
+                    const cellIndex = i * 4 + j;
+                    if (cells[cellIndex].value) col.push(cells[cellIndex].value);
+                }
+                if (new Set(col).size !== col.length) {
+                    isValid = false;
+                    alert(`¡Hay números repetidos en la columna ${j+1}!`);
+                    return;
+                }
+            }
+            
+            // Verificar cuadros 2x2
+            for (let boxRow = 0; boxRow < 2; boxRow++) {
+                for (let boxCol = 0; boxCol < 2; boxCol++) {
+                    const box = [];
+                    for (let i = 0; i < 2; i++) {
+                        for (let j = 0; j < 2; j++) {
+                            const cellIndex = (boxRow * 2 + i) * 4 + (boxCol * 2 + j);
+                            if (cells[cellIndex].value) box.push(cells[cellIndex].value);
+                        }
+                    }
+                    if (new Set(box).size !== box.length) {
+                        isValid = false;
+                        alert(`¡Hay números repetidos en el cuadro ${boxRow*2 + boxCol + 1}!`);
+                        return;
+                    }
+                }
+            }
+            
+            if (isValid) {
+                // Verificar si está completo
+                let isComplete = true;
+                cells.forEach(cell => {
+                    if (!cell.value) isComplete = false;
+                });
+                
+                if (isComplete) {
+                    alert('¡Felicidades! 🎉 Has resuelto el sudoku correctamente.');
+                    endGame('sudoku', true);
+                } else {
+                    alert('La solución es correcta hasta ahora, pero el sudoku no está completo.');
+                }
+            }
+        }
+        
+        // Reiniciar el juego de Sudoku
+        function resetSudoku() {
+            const cells = document.querySelectorAll('#sudoku input');
+            cells.forEach(cell => {
+                cell.value = '';
+                cell.readOnly = false;
+                cell.style.backgroundColor = '';
+            });
+            
+            initSudokuGame();
+            document.getElementById('game-over-sudoku').style.display = 'none';
+        }
+        
+        // Adivina la Comida
+        function initAdivinaGame() {
+            // Base de datos de animales y sus comidas favoritas
+            const animals = [
+                { emoji: "🐵", name: "Abu el Monito", food: "🍌", options: ["🍌", "🍕", "🌭", "🍎"] },
+                { emoji: "🐱", name: "El Gato", food: "🐟", options: ["🥛", "🐟", "🍖", "🥕"] },
+                { emoji: "🦁", name: "El León", food: "🍖", options: ["🍖", "🥗", "🍓", "🍞"] },
+                { emoji: "🦎", name: "La Iguana", food: "🥬", options: ["🥬", "🍔", "🍫", "🍪"] },
+                { emoji: "🐶", name: "El Perro", food: "🦴", options: ["🦴", "🍎", "🍿", "🥦"] },
+                { emoji: "🐰", name: "El Conejo", food: "🥕", options: ["🥕", "🍔", "🍩", "🍕"] }
+            ];
+
+            window.currentAnimal = 0;
+            window.score = 0;
+            window.totalAnimals = animals.length;
+            
+            // Inicializar el juego
+            initGame();
+            
+            // Evento para el botón siguiente
+            document.getElementById('next-button').addEventListener('click', nextAnimal);
+            
+            function initGame() {
+                const animal = animals[window.currentAnimal];
+                document.getElementById('animal').textContent = animal.emoji;
+                document.getElementById('animal-name').textContent = animal.name;
+                document.getElementById('feedback').textContent = "Toca la comida que le gusta";
+                
+                // Mezclar opciones
+                const shuffledOptions = [...animal.options].sort(() => Math.random() - 0.5);
+                
+                // Generar botones de opciones
+                const optionsContainer = document.getElementById('options-container');
+                optionsContainer.innerHTML = '';
+                
+                shuffledOptions.forEach((option, index) => {
+                    const piece = document.createElement('div');
+                    piece.className = 'puzzle-piece';
+                    piece.dataset.food = option;
+                    piece.textContent = option;
+                    piece.addEventListener('click', handleChoice);
+                    optionsContainer.appendChild(piece);
+                });
+                
+                // Actualizar progreso
+                document.getElementById('progress').style.width = `${(window.currentAnimal / window.totalAnimals) * 100}%`;
+                
+                // Actualizar puntuación
+                document.getElementById('score-adivina').textContent = window.score * 100;
+            }
+            
+            // Manejar selección de comida
+            function handleChoice() {
+                const selectedFood = this.dataset.food;
+                const correctFood = animals[window.currentAnimal].food;
+                
+                // Deshabilitar todos los botones
+                document.querySelectorAll('.puzzle-piece').forEach(piece => {
+                    piece.style.pointerEvents = 'none';
+                    if (piece.dataset.food === correctFood) {
+                        piece.classList.add('correct');
+                    } else if (piece === this && selectedFood !== correctFood) {
+                        piece.classList.add('incorrect');
+                    }
+                });
+                
+                // Vibrar si es posible
+                if (navigator.vibrate) navigator.vibrate(100);
+                
+                if (selectedFood === correctFood) {
+                    // Correcto
+                    window.score++;
+                    document.getElementById('feedback').textContent = "¡Correcto! " + getRandomCompliment();
+                    playSound('https://www.soundjay.com/human/sounds/applause-01.mp3');
+                    
+                    // Actualizar puntuación
+                    document.getElementById('score-adivina').textContent = window.score * 100;
+                    
+                    // Mostrar victoria
+                    setTimeout(() => {
+                        document.getElementById('victory').style.display = 'flex';
+                        createFloatingFood(correctFood);
+                    }, 1000);
+                } else {
+                    // Incorrecto
+                    document.getElementById('feedback').textContent = "¡Oops! La respuesta correcta era " + correctFood;
+                    playSound('https://www.soundjay.com/mechanical/sounds/buzzer-01.mp3');
+                    
+                    // Mostrar siguiente después de un retraso
+                    setTimeout(() => {
+                        nextAnimal();
+                    }, 2000);
+                }
+            }
+            
+            // Frases de felicitación aleatorias
+            function getRandomCompliment() {
+                const compliments = [
+                    "¡Bien hecho!",
+                    "¡Excelente!",
+                    "¡Así se hace!",
+                    "¡Perfecto!",
+                    "¡Increíble!",
+                    "¡Fantástico!"
+                ];
+                return compliments[Math.floor(Math.random() * compliments.length)];
+            }
+            
+            // Crear comida flotante
+            function createFloatingFood(food) {
+                for (let i = 0; i < 10; i++) {
+                    const foodElement = document.createElement('div');
+                    foodElement.className = 'floating-emoji';
+                    foodElement.textContent = food;
+                    foodElement.style.left = Math.random() * 100 + 'vw';
+                    foodElement.style.animationDelay = Math.random() * 3 + 's';
+                    foodElement.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                    document.body.appendChild(foodElement);
+                    
+                    // Eliminar después de la animación
+                    setTimeout(() => {
+                        foodElement.remove();
+                    }, 5000);
+                }
+            }
+            
+            // Pasar al siguiente animal
+            function nextAnimal() {
+                document.getElementById('victory').style.display = 'none';
+                window.currentAnimal++;
+                
+                if (window.currentAnimal < window.totalAnimals) {
+                    initGame();
+                } else {
+                    // Juego terminado
+                    document.getElementById('victory-text').innerHTML = 
+                        `¡Juego Completado!<br>Puntuación: ${window.score}/${window.totalAnimals}`;
+                    document.getElementById('next-button').textContent = "Jugar de Nuevo";
+                    document.getElementById('victory').style.display = 'flex';
+                    playSound('https://www.soundjay.com/human/sounds/applause-08.mp3');
+                    createFloatingFood('🎉');
+                    
+                    // Finalizar juego
+                    endGame('adivina', true);
+                    
+                    // Reiniciar juego
+                    window.currentAnimal = 0;
+                    window.score = 0;
+                }
+            }
+            
+            // Sonido simple
+            function playSound(url) {
+                new Audio(url).play().catch(e => console.log(e));
+            }
+        }
+        
+        // Rompecabezas Niño
+        function initRompecabezasNino() {
+            // Piezas del rompecabezas
+            const pieces = [
+                {id: 1, top: 0, left: 0, correctTop: 0, correctLeft: 0},
+                {id: 2, top: 0, left: 100, correctTop: 0, correctLeft: 100},
+                {id: 3, top: 100, left: 0, correctTop: 100, correctLeft: 0},
+                {id: 4, top: 100, left: 100, correctTop: 100, correctLeft: 100}
+            ];
+            
+            let movimientos = 0;
+            let draggedPiece = null;
+            
+            // Crear el rompecabezas
+            createPuzzle();
+            
+            // Eventos para los botones
+            document.querySelector('#juego-rompecabezas-nino button[onclick="shufflePiecesNino()"]')
+                .addEventListener('click', shufflePieces);
+            document.querySelector('#juego-rompecabezas-nino button[onclick="resetPuzzleNino()"]')
+                .addEventListener('click', resetPuzzle);
+            
+            function createPuzzle() {
+                const container = document.getElementById('puzzle-container-nino');
+                container.innerHTML = '';
+                
+                pieces.forEach(piece => {
+                    const div = document.createElement('div');
+                    div.className = 'puzzle-piece-img';
+                    div.id = 'piece-nino-' + piece.id;
+                    div.style.top = piece.top + 'px';
+                    div.style.left = piece.left + 'px';
+                    
+                    // Establecer la parte correcta de la imagen de fondo
+                    div.style.backgroundImage = "url('https://m.media-amazon.com/images/S/pv-target-images/935cbb99c8ba0c6e9d6939a8b148fc1bbf1b9dc02a5535216c333f8b43cf680a.jpg')";
+                    div.style.backgroundSize = "200px 200px";
+                    div.style.backgroundPosition = `-${piece.correctLeft}px -${piece.correctTop}px`;
+                    
+                    // Hacer arrastrable
+                    div.draggable = true;
+                    div.addEventListener('dragstart', dragStart);
+                    
+                    container.appendChild(div);
+                });
+                
+                // Hacer el contenedor un destino para soltar
+                container.addEventListener('dragover', dragOver);
+                container.addEventListener('drop', drop);
+                
+                // Actualizar puntuación
+                updateScore();
+            }
+            
+            // Mezclar las piezas
+            function shufflePieces() {
+                const positions = [
+                    {top: 0, left: 0},
+                    {top: 0, left: 100},
+                    {top: 100, left: 0},
+                    {top: 100, left: 100}
+                ];
+                
+                // Barajar las posiciones
+                for (let i = positions.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [positions[i], positions[j]] = [positions[j], positions[i]];
+                }
+                
+                // Asignar nuevas posiciones
+                pieces.forEach((piece, index) => {
+                    piece.top = positions[index].top;
+                    piece.left = positions[index].left;
+                });
+                
+                movimientos = 0;
+                document.getElementById('contador-movimientos-nino').textContent = movimientos;
+                createPuzzle();
+                document.getElementById('game-over-rompecabezas-nino').style.display = 'none';
+            }
+            
+            // Reiniciar el rompecabezas
+            function resetPuzzle() {
+                pieces.forEach(piece => {
+                    piece.top = piece.correctTop;
+                    piece.left = piece.correctLeft;
+                });
+                movimientos = 0;
+                document.getElementById('contador-movimientos-nino').textContent = movimientos;
+                createPuzzle();
+                document.getElementById('game-over-rompecabezas-nino').style.display = 'none';
+            }
+            
+            // Funciones para arrastrar y soltar
+            function dragStart(e) {
+                draggedPiece = this;
+                e.dataTransfer.setData('text/plain', this.id);
+            }
+            
+            function dragOver(e) {
+                e.preventDefault();
+            }
+            
+            function drop(e) {
+                e.preventDefault();
+                if (!draggedPiece) return;
+                
+                // Intercambiar posiciones con la pieza debajo
+                const pieceUnder = document.elementFromPoint(e.clientX, e.clientY);
+                
+                if (pieceUnder && pieceUnder.classList.contains('puzzle-piece-img') && pieceUnder !== draggedPiece) {
+                    // Obtener IDs de las piezas
+                    const draggedId = parseInt(draggedPiece.id.split('-')[2]);
+                    const underId = parseInt(pieceUnder.id.split('-')[2]);
+                    
+                    // Encontrar las piezas en el array
+                    const draggedIndex = pieces.findIndex(p => p.id === draggedId);
+                    const underIndex = pieces.findIndex(p => p.id === underId);
+                    
+                    // Intercambiar posiciones en el array
+                    const tempTop = pieces[draggedIndex].top;
+                    const tempLeft = pieces[draggedIndex].left;
+                    
+                    pieces[draggedIndex].top = pieces[underIndex].top;
+                    pieces[draggedIndex].left = pieces[underIndex].left;
+                    
+                    pieces[underIndex].top = tempTop;
+                    pieces[underIndex].left = tempLeft;
+                    
+                    // Incrementar contador
+                    movimientos++;
+                    document.getElementById('contador-movimientos-nino').textContent = movimientos;
+                    
+                    // Volver a crear el rompecabezas
+                    createPuzzle();
+                    
+                    // Verificar si el rompecabezas está completo
+                    checkComplete();
+                }
+            }
+            
+            // Verificar si el rompecabezas está completo
+            function checkComplete() {
+                const allCorrect = pieces.every(piece => 
+                    piece.top === piece.correctTop && piece.left === piece.correctLeft
+                );
+                
+                if (allCorrect) {
+                    setTimeout(() => {
+                        endGame('rompecabezas-nino', true);
+                    }, 300);
+                }
+            }
+            
+            // Actualizar puntuación
+            function updateScore() {
+                const correctPieces = pieces.filter(piece => 
+                    piece.top === piece.correctTop && piece.left === piece.correctLeft
+                ).length;
+                
+                const score = Math.round((correctPieces / 4) * 1000);
+                document.getElementById('score-rompecabezas-nino').textContent = score;
+            }
+            
+            // Hacer las funciones accesibles globalmente para los botones
+            window.shufflePiecesNino = shufflePieces;
+            window.resetPuzzleNino = resetPuzzle;
+        }
+        
+        // Rompecabezas Niña
+        function initRompecabezasNina() {
+            // Piezas del rompecabezas
+            const pieces = [
+                {id: 1, top: 0, left: 0, correctTop: 0, correctLeft: 0},
+                {id: 2, top: 0, left: 100, correctTop: 0, correctLeft: 100},
+                {id: 3, top: 100, left: 0, correctTop: 100, correctLeft: 0},
+                {id: 4, top: 100, left: 100, correctTop: 100, correctLeft: 100}
+            ];
+            
+            let movimientos = 0;
+            let draggedPiece = null;
+            
+            // Crear el rompecabezas
+            createPuzzle();
+            
+            // Eventos para los botones
+            document.querySelector('#juego-rompecabezas-nina button[onclick="shufflePiecesNina()"]')
+                .addEventListener('click', shufflePieces);
+            document.querySelector('#juego-rompecabezas-nina button[onclick="resetPuzzleNina()"]')
+                .addEventListener('click', resetPuzzle);
+            
+            function createPuzzle() {
+                const container = document.getElementById('puzzle-container-nina');
+                container.innerHTML = '';
+                
+                pieces.forEach(piece => {
+                    const div = document.createElement('div');
+                    div.className = 'puzzle-piece-img';
+                    div.id = 'piece-nina-' + piece.id;
+                    div.style.top = piece.top + 'px';
+                    div.style.left = piece.left + 'px';
+                    
+                    // Establecer la parte correcta de la imagen de fondo
+                    div.style.backgroundImage = "url('https://w7.pngwing.com/pngs/954/588/png-transparent-barbie-mariposa-doll-barbie-barbie-illustration-hair-accessory-child-face-thumbnail.png')";
+                    div.style.backgroundSize = "200px 200px";
+                    div.style.backgroundPosition = `-${piece.correctLeft}px -${piece.correctTop}px`;
+                    
+                    // Hacer arrastrable
+                    div.draggable = true;
+                    div.addEventListener('dragstart', dragStart);
+                    
+                    container.appendChild(div);
+                });
+                
+                // Hacer el contenedor un destino para soltar
+                container.addEventListener('dragover', dragOver);
+                container.addEventListener('drop', drop);
+                
+                // Actualizar puntuación
+                updateScore();
+            }
+            
+            // Mezclar las piezas
+            function shufflePieces() {
+                const positions = [
+                    {top: 0, left: 0},
+                    {top: 0, left: 100},
+                    {top: 100, left: 0},
+                    {top: 100, left: 100}
+                ];
+                
+                // Barajar las posiciones
+                for (let i = positions.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [positions[i], positions[j]] = [positions[j], positions[i]];
+                }
+                
+                // Asignar nuevas posiciones
+                pieces.forEach((piece, index) => {
+                    piece.top = positions[index].top;
+                    piece.left = positions[index].left;
+                });
+                
+                movimientos = 0;
+                document.getElementById('contador-movimientos-nina').textContent = movimientos;
+                createPuzzle();
+                document.getElementById('game-over-rompecabezas-nina').style.display = 'none';
+            }
+            
+            // Reiniciar el rompecabezas
+            function resetPuzzle() {
+                pieces.forEach(piece => {
+                    piece.top = piece.correctTop;
+                    piece.left = piece.correctLeft;
+                });
+                movimientos = 0;
+                document.getElementById('contador-movimientos-nina').textContent = movimientos;
+                createPuzzle();
+                document.getElementById('game-over-rompecabezas-nina').style.display = 'none';
+            }
+            
+            // Funciones para arrastrar y soltar
+            function dragStart(e) {
+                draggedPiece = this;
+                e.dataTransfer.setData('text/plain', this.id);
+            }
+            
+            function dragOver(e) {
+                e.preventDefault();
+            }
+            
+            function drop(e) {
+                e.preventDefault();
+                if (!draggedPiece) return;
+                
+                // Intercambiar posiciones con la pieza debajo
+                const pieceUnder = document.elementFromPoint(e.clientX, e.clientY);
+                
+                if (pieceUnder && pieceUnder.classList.contains('puzzle-piece-img') && pieceUnder !== draggedPiece) {
+                    // Obtener IDs de las piezas
+                    const draggedId = parseInt(draggedPiece.id.split('-')[2]);
+                    const underId = parseInt(pieceUnder.id.split('-')[2]);
+                    
+                    // Encontrar las piezas en el array
+                    const draggedIndex = pieces.findIndex(p => p.id === draggedId);
+                    const underIndex = pieces.findIndex(p => p.id === underId);
+                    
+                    // Intercambiar posiciones en el array
+                    const tempTop = pieces[draggedIndex].top;
+                    const tempLeft = pieces[draggedIndex].left;
+                    
+                    pieces[draggedIndex].top = pieces[underIndex].top;
+                    pieces[draggedIndex].left = pieces[underIndex].left;
+                    
+                    pieces[underIndex].top = tempTop;
+                    pieces[underIndex].left = tempLeft;
+                    
+                    // Incrementar contador
+                    movimientos++;
+                    document.getElementById('contador-movimientos-nina').textContent = movimientos;
+                    
+                    // Volver a crear el rompecabezas
+                    createPuzzle();
+                    
+                    // Verificar si el rompecabezas está completo
+                    checkComplete();
+                }
+            }
+            
+            // Verificar si el rompecabezas está completo
+            function checkComplete() {
+                const allCorrect = pieces.every(piece => 
+                    piece.top === piece.correctTop && piece.left === piece.correctLeft
+                );
+                
+                if (allCorrect) {
+                    setTimeout(() => {
+                        endGame('rompecabezas-nina', true);
+                    }, 300);
+                }
+            }
+            
+            // Actualizar puntuación
+            function updateScore() {
+                const correctPieces = pieces.filter(piece => 
+                    piece.top === piece.correctTop && piece.left === piece.correctLeft
+                ).length;
+                
+                const score = Math.round((correctPieces / 4) * 1000);
+                document.getElementById('score-rompecabezas-nina').textContent = score;
+            }
+            
+            // Hacer las funciones accesibles globalmente para los botones
+            window.shufflePiecesNina = shufflePieces;
+            window.resetPuzzleNina = resetPuzzle;
+        }
+    </script>
+</body>
+</html>

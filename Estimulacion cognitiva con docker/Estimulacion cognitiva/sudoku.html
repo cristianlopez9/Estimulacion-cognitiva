@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sudoku</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        /* Estilos para el Sudoku */
+        #sudoku-game {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .sudoku-board {
+            display: grid;
+            grid-template-columns: repeat(9, minmax(30px, 50px));
+            grid-template-rows: repeat(9, minmax(30px, 50px));
+            gap: 1px;
+            background-color: #333;
+            border: 3px solid #333;
+            margin: 20px auto;
+            max-width: 500px;
+        }
+
+        .cell {
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            position: relative;
+            user-select: none;
+        }
+
+        .cell.highlighted {
+            background-color: #e6f7ff;
+        }
+
+        .cell.fixed {
+            color: #000;
+            background-color: #f0f0f0;
+        }
+
+        .cell.error {
+            color: #e74c3c;
+        }
+
+        #sudoku-timer {
+            font-size: 1.2em;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        #sudoku-score {
+            font-size: 1.1em;
+            margin-top: 5px;
+            color: #3498db;
+            font-weight: bold;
+        }
+
+        #sudoku-message {
+            min-height: 24px;
+            color: #2ecc71;
+            font-weight: bold;
+            margin-top: 10px;
+            text-align: center;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .sudoku-controls {
+            margin: 20px 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .sudoku-controls button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .sudoku-controls button:hover {
+            background-color: #45a049;
+        }
+
+        .back-button {
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .back-button:hover {
+            background-color: #2980b9;
+        }
+
+        #results-container {
+            margin-top: 30px;
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        #results-chart {
+            width: 100%;
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .result-item {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+
+        .difficulty-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 10px;
+            color: white;
+            font-size: 0.8em;
+            margin-left: 10px;
+        }
+
+        .easy-badge {
+            background-color: #2ecc71;
+        }
+
+        .medium-badge {
+            background-color: #f39c12;
+        }
+
+        .hard-badge {
+            background-color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div id="sudoku-game">
+        <button onclick="window.history.back()" class="back-button">volver menu</button>
+        <h2>Sudoku</h2>
+        <div id="sudoku-board" class="sudoku-board"></div>
+        <div id="sudoku-timer">Tiempo: 00:00</div>
+        <div id="sudoku-score">Puntuación: 0</div>
+        <div id="sudoku-message">¡Selecciona una celda y escribe un número!</div>
+        <div class="sudoku-controls">
+            <button onclick="generarSudoku('easy')">Fácil</button>
+            <button onclick="generarSudoku('medium')">Medio</button>
+            <button onclick="generarSudoku('hard')">Difícil</button>
+            <button onclick="verificarSudoku()">Verificar</button>
+            <button onclick="reiniciarSudoku()">Reiniciar</button>
+        </div>
+        <button class="back-button" onclick="volverAlMenu()">Volver al Menú</button>
+    </div>
+
+    <div id="results-container">
+        <h2>Resultados del Juego</h2>
+        <div id="results-details"></div>
+        <canvas id="results-chart"></canvas>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Variables globales del Sudoku
+        let sudokuBoard = Array(9).fill().map(() => Array(9).fill(0));
+        let sudokuSolution = Array(9).fill().map(() => Array(9).fill(0));
+        let sudokuFixedCells = Array(9).fill().map(() => Array(9).fill(false));
+        let sudokuSelectedCell = null;
+        let sudokuStartTime = null;
+        let sudokuTimerInterval = null;
+        let currentDifficulty = '';
+        let correctCells = 0;
+        let totalFixedCells = 0;
+        let score = 0;
+        let gameHistory = [];
+        let chart = null;
+
+        // Constantes de puntuación
+        const SCORE_BASE = 1000;
+        const SCORE_TIME_MULTIPLIER = {
+            'easy': 1,
+            'medium': 2,
+            'hard': 3
+        };
+        const SCORE_PER_CELL = 10;
+
+        // Función para inicializar el tablero de Sudoku
+        function inicializarSudoku() {
+            const boardElement = document.getElementById('sudoku-board');
+            boardElement.innerHTML = '';
+            
+            for (let row = 0; row < 9; row++) {
+                for (let col = 0; col < 9; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = row;
+                    cell.dataset.col = col;
+                    
+                    cell.addEventListener('click', () => seleccionarCeldaSudoku(row, col));
+                    
+                    boardElement.appendChild(cell);
+                }
+            }
+            
+            // Escuchar teclas numéricas
+            document.addEventListener('keydown', (e) => {
+                if (sudokuSelectedCell && e.key >= '1' && e.key <= '9') {
+                    const num = parseInt(e.key);
+                    if (!sudokuFixedCells[sudokuSelectedCell.row][sudokuSelectedCell.col]) {
+                        const previousValue = sudokuBoard[sudokuSelectedCell.row][sudokuSelectedCell.col];
+                        sudokuBoard[sudokuSelectedCell.row][sudokuSelectedCell.col] = num;
+                        
+                        // Verificar si es correcto
+                        const isCorrect = num === sudokuSolution[sudokuSelectedCell.row][sudokuSelectedCell.col];
+                        
+                        // Actualizar contador de celdas correctas
+                        if (previousValue === 0 && isCorrect) {
+                            correctCells++;
+                        } else if (previousValue !== 0 && !isCorrect && 
+                                  previousValue === sudokuSolution[sudokuSelectedCell.row][sudokuSelectedCell.col]) {
+                            correctCells--;
+                        }
+                        
+                        actualizarTableroSudoku();
+                        actualizarPuntuacion();
+                    }
+                } else if (sudokuSelectedCell && e.key === '0' || e.key === 'Backspace' || e.key === 'Delete') {
+                    if (!sudokuFixedCells[sudokuSelectedCell.row][sudokuSelectedCell.col]) {
+                        const previousValue = sudokuBoard[sudokuSelectedCell.row][sudokuSelectedCell.col];
+                        sudokuBoard[sudokuSelectedCell.row][sudokuSelectedCell.col] = 0;
+                        
+                        // Actualizar contador de celdas correctas
+                        if (previousValue !== 0 && 
+                            previousValue === sudokuSolution[sudokuSelectedCell.row][sudokuSelectedCell.col]) {
+                            correctCells--;
+                        }
+                        
+                        actualizarTableroSudoku();
+                        actualizarPuntuacion();
+                    }
+                }
+            });
+        }
+
+        // Función para seleccionar una celda del Sudoku
+        function seleccionarCeldaSudoku(row, col) {
+            // Deseleccionar la celda anterior
+            if (sudokuSelectedCell) {
+                const prevCell = document.querySelector(`.cell[data-row="${sudokuSelectedCell.row}"][data-col="${sudokuSelectedCell.col}"]`);
+                prevCell.classList.remove('highlighted');
+            }
+            
+            // Seleccionar nueva celda
+            sudokuSelectedCell = { row, col };
+            const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
+            cell.classList.add('highlighted');
+        }
+
+        // Función para generar un nuevo tablero de Sudoku
+        function generarSudoku(dificultad) {
+            // Limpiar tablero
+            sudokuBoard = Array(9).fill().map(() => Array(9).fill(0));
+            sudokuFixedCells = Array(9).fill().map(() => Array(9).fill(false));
+            correctCells = 0;
+            score = 0;
+            currentDifficulty = dificultad;
+            
+            // Generar un tablero de Sudoku válido (simplificado)
+            // En una implementación real, aquí iría un algoritmo para generar Sudokus válidos
+            // Para este ejemplo, usaremos un tablero predefinido según la dificultad
+            
+            let ejemploTablero = [];
+            let ejemploSolucion = [];
+            
+            if (dificultad === 'easy') {
+                // Tablero fácil (más números dados)
+                ejemploTablero = [
+                    [5, 3, 0, 0, 7, 0, 0, 0, 0],
+                    [6, 0, 0, 1, 9, 5, 0, 0, 0],
+                    [0, 9, 8, 0, 0, 0, 0, 6, 0],
+                    [8, 0, 0, 0, 6, 0, 0, 0, 3],
+                    [4, 0, 0, 8, 0, 3, 0, 0, 1],
+                    [7, 0, 0, 0, 2, 0, 0, 0, 6],
+                    [0, 6, 0, 0, 0, 0, 2, 8, 0],
+                    [0, 0, 0, 4, 1, 9, 0, 0, 5],
+                    [0, 0, 0, 0, 8, 0, 0, 7, 9]
+                ];
+                
+                ejemploSolucion = [
+                    [5, 3, 4, 6, 7, 8, 9, 1, 2],
+                    [6, 7, 2, 1, 9, 5, 3, 4, 8],
+                    [1, 9, 8, 3, 4, 2, 5, 6, 7],
+                    [8, 5, 9, 7, 6, 1, 4, 2, 3],
+                    [4, 2, 6, 8, 5, 3, 7, 9, 1],
+                    [7, 1, 3, 9, 2, 4, 8, 5, 6],
+                    [9, 6, 1, 5, 3, 7, 2, 8, 4],
+                    [2, 8, 7, 4, 1, 9, 6, 3, 5],
+                    [3, 4, 5, 2, 8, 6, 1, 7, 9]
+                ];
+            } else if (dificultad === 'medium') {
+                // Tablero medio
+                ejemploTablero = [
+                    [0, 0, 0, 6, 0, 0, 4, 0, 0],
+                    [7, 0, 0, 0, 0, 3, 6, 0, 0],
+                    [0, 0, 0, 0, 9, 1, 0, 8, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 5, 0, 1, 8, 0, 0, 0, 3],
+                    [0, 0, 0, 3, 0, 6, 0, 4, 5],
+                    [0, 4, 0, 2, 0, 0, 0, 6, 0],
+                    [9, 0, 3, 0, 0, 0, 0, 0, 0],
+                    [0, 2, 0, 0, 0, 0, 1, 0, 0]
+                ];
+                
+                ejemploSolucion = [
+                    [5, 8, 1, 6, 7, 2, 4, 3, 9],
+                    [7, 9, 2, 8, 4, 3, 6, 5, 1],
+                    [3, 6, 4, 5, 9, 1, 7, 8, 2],
+                    [4, 3, 8, 9, 5, 7, 2, 1, 6],
+                    [2, 5, 6, 1, 8, 4, 9, 7, 3],
+                    [1, 7, 9, 3, 2, 6, 8, 4, 5],
+                    [8, 4, 5, 2, 1, 9, 3, 6, 7],
+                    [9, 1, 3, 7, 6, 8, 5, 2, 4],
+                    [6, 2, 7, 4, 3, 5, 1, 9, 8]
+                ];
+            } else {
+                // Tablero difícil
+                ejemploTablero = [
+                    [0, 0, 0, 0, 0, 0, 6, 8, 0],
+                    [0, 0, 0, 0, 7, 3, 0, 0, 9],
+                    [3, 0, 9, 0, 0, 0, 0, 4, 5],
+                    [4, 9, 0, 0, 0, 0, 0, 0, 0],
+                    [8, 0, 3, 0, 5, 0, 9, 0, 2],
+                    [0, 0, 0, 0, 0, 0, 0, 3, 6],
+                    [9, 6, 0, 0, 0, 0, 3, 0, 8],
+                    [7, 0, 0, 6, 8, 0, 0, 0, 0],
+                    [0, 2, 8, 0, 0, 0, 0, 0, 0]
+                ];
+                
+                ejemploSolucion = [
+                    [1, 7, 2, 5, 4, 9, 6, 8, 3],
+                    [6, 4, 5, 8, 7, 3, 2, 1, 9],
+                    [3, 8, 9, 2, 6, 1, 7, 4, 5],
+                    [4, 9, 6, 3, 2, 7, 8, 5, 1],
+                    [8, 1, 3, 4, 5, 6, 9, 7, 2],
+                    [2, 5, 7, 1, 9, 8, 4, 3, 6],
+                    [9, 6, 4, 7, 1, 5, 3, 2, 8],
+                    [7, 3, 1, 6, 8, 2, 5, 9, 4],
+                    [5, 2, 8, 9, 3, 4, 1, 6, 7]
+                ];
+            }
+            
+            // Contar celdas fijas
+            totalFixedCells = 0;
+            
+            // Copiar el tablero ejemplo
+            for (let row = 0; row < 9; row++) {
+                for (let col = 0; col < 9; col++) {
+                    sudokuBoard[row][col] = ejemploTablero[row][col];
+                    sudokuFixedCells[row][col] = ejemploTablero[row][col] !== 0;
+                    sudokuSolution[row][col] = ejemploSolucion[row][col];
+                    
+                    if (sudokuFixedCells[row][col]) {
+                        totalFixedCells++;
+                        correctCells++; // Las celdas fijas se consideran correctas
+                    }
+                }
+            }
+            
+            // Iniciar temporizador
+            if (sudokuTimerInterval) clearInterval(sudokuTimerInterval);
+            sudokuStartTime = new Date();
+            sudokuTimerInterval = setInterval(actualizarTemporizadorSudoku, 1000);
+            
+            actualizarTableroSudoku();
+            actualizarPuntuacion();
+            
+            document.getElementById('sudoku-message').textContent = dificultad === 'easy' ? 
+                '¡Juego fácil listo!' : dificultad === 'medium' ? 
+                '¡Juego medio listo!' : '¡Juego difícil listo!';
+            document.getElementById('sudoku-message').style.color = '#2ecc71';
+            
+            // Ocultar resultados si estaban visibles
+            document.getElementById('results-container').style.display = 'none';
+        }
+
+        // Función para actualizar el temporizador
+        function actualizarTemporizadorSudoku() {
+            const ahora = new Date();
+            const diff = new Date(ahora - sudokuStartTime);
+            const minutos = diff.getMinutes().toString().padStart(2, '0');
+            const segundos = diff.getSeconds().toString().padStart(2, '0');
+            document.getElementById('sudoku-timer').textContent = `Tiempo: ${minutos}:${segundos}`;
+            
+            // Actualizar puntuación (disminuye con el tiempo)
+            actualizarPuntuacion();
+        }
+
+        // Función para actualizar la puntuación
+        function actualizarPuntuacion() {
+            if (!sudokuStartTime) return;
+            
+            const ahora = new Date();
+            const tiempoTranscurrido = (ahora - sudokuStartTime) / 1000; // en segundos
+            
+            // Cálculo de puntuación:
+            // - Base según dificultad
+            // - Bonificación por celdas correctas
+            // - Penalización por tiempo transcurrido
+            
+            const baseScore = SCORE_BASE * SCORE_TIME_MULTIPLIER[currentDifficulty];
+            const cellBonus = correctCells * SCORE_PER_CELL;
+            const timePenalty = Math.floor(tiempoTranscurrido / 10); // Penaliza 1 punto cada 10 segundos
+            
+            score = Math.max(0, baseScore + cellBonus - timePenalty);
+            
+            document.getElementById('sudoku-score').textContent = `Puntuación: ${score}`;
+        }
+
+        // Función para actualizar el tablero visual
+        function actualizarTableroSudoku() {
+            for (let row = 0; row < 9; row++) {
+                for (let col = 0; col < 9; col++) {
+                    const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
+                    cell.innerHTML = '';
+                    cell.className = 'cell';
+                    
+                    if (sudokuBoard[row][col] !== 0) {
+                        cell.textContent = sudokuBoard[row][col];
+                        
+                        // Marcar celdas fijas
+                        if (sudokuFixedCells[row][col]) {
+                            cell.classList.add('fixed');
+                        }
+                        
+                        // Marcar errores (solo para celdas no fijas)
+                        if (!sudokuFixedCells[row][col] && 
+                            sudokuBoard[row][col] !== sudokuSolution[row][col]) {
+                            cell.classList.add('error');
+                        }
+                    }
+                    
+                    if (sudokuSelectedCell && sudokuSelectedCell.row === row && sudokuSelectedCell.col === col) {
+                        cell.classList.add('highlighted');
+                    }
+                }
+            }
+        }
+
+        // Función para verificar la solución
+        function verificarSudoku() {
+            let correcto = true;
+            for (let row = 0; row < 9; row++) {
+                for (let col = 0; col < 9; col++) {
+                    if (sudokuBoard[row][col] !== sudokuSolution[row][col]) {
+                        correcto = false;
+                        break;
+                    }
+                }
+                if (!correcto) break;
+            }
+            
+            if (correcto) {
+                // Calcular tiempo final
+                const endTime = new Date();
+                const tiempoTotal = Math.floor((endTime - sudokuStartTime) / 1000);
+                const minutos = Math.floor(tiempoTotal / 60).toString().padStart(2, '0');
+                const segundos = (tiempoTotal % 60).toString().padStart(2, '0');
+                const tiempoFormateado = `${minutos}:${segundos}`;
+                
+                // Guardar resultados
+                const resultado = {
+                    dificultad: currentDifficulty,
+                    tiempo: tiempoTotal,
+                    tiempoFormateado: tiempoFormateado,
+                    aciertos: correctCells,
+                    puntuacion: score,
+                    fecha: new Date().toLocaleString()
+                };
+                
+                gameHistory.push(resultado);
+                localStorage.setItem('sudokuHistory', JSON.stringify(gameHistory));
+                
+                document.getElementById('sudoku-message').textContent = '¡Correcto! Has resuelto el Sudoku.';
+                document.getElementById('sudoku-message').style.color = '#2ecc71';
+                clearInterval(sudokuTimerInterval);
+                
+                // Mostrar resultados
+                mostrarResultados(resultado);
+            } else {
+                document.getElementById('sudoku-message').textContent = 'Hay errores en el tablero. Sigue intentando.';
+                document.getElementById('sudoku-message').style.color = '#e74c3c';
+            }
+        }
+
+        // Función para mostrar resultados
+        function mostrarResultados(resultado) {
+            const resultsContainer = document.getElementById('results-container');
+            const resultsDetails = document.getElementById('results-details');
+            
+            // Mostrar detalles del resultado
+            resultsDetails.innerHTML = `
+                <div class="result-item">
+                    <strong>Dificultad:</strong> 
+                    <span class="difficulty-badge ${resultado.dificultad}-badge">
+                        ${resultado.dificultad.charAt(0).toUpperCase() + resultado.dificultad.slice(1)}
+                    </span>
+                </div>
+                <div class="result-item"><strong>Tiempo:</strong> ${resultado.tiempoFormateado}</div>
+                <div class="result-item"><strong>Aciertos:</strong> ${resultado.aciertos} de 81</div>
+                <div class="result-item"><strong>Puntuación:</strong> ${resultado.puntuacion}</div>
+                <div class="result-item"><strong>Fecha:</strong> ${resultado.fecha}</div>
+            `;
+            
+            // Mostrar contenedor de resultados
+            resultsContainer.style.display = 'block';
+            
+            // Cargar historial desde localStorage
+            const historial = JSON.parse(localStorage.getItem('sudokuHistory') || '[]');
+            
+            // Preparar datos para la gráfica
+            const etiquetas = historial.map((juego, index) => `Juego ${index + 1}`);
+            const puntuaciones = historial.map(juego => juego.puntuacion);
+            const tiempos = historial.map(juego => juego.tiempo);
+            
+            // Crear o actualizar gráfica
+            const ctx = document.getElementById('results-chart').getContext('2d');
+            
+            if (chart) {
+                chart.destroy();
+            }
+            
+            chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: etiquetas,
+                    datasets: [
+                        {
+                            label: 'Puntuación',
+                            data: puntuaciones,
+                            backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            borderWidth: 1,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Tiempo (segundos)',
+                            data: tiempos,
+                            backgroundColor: 'rgba(255, 99, 132, 0.5)',
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            borderWidth: 1,
+                            type: 'line',
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Puntuación'
+                            }
+                        },
+                        y1: {
+                            beginAtZero: true,
+                            position: 'right',
+                            grid: {
+                                drawOnChartArea: false
+                            },
+                            title: {
+                                display: true,
+                                text: 'Tiempo (segundos)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Función para reiniciar el juego
+        function reiniciarSudoku() {
+            if (sudokuTimerInterval) clearInterval(sudokuTimerInterval);
+            sudokuBoard = Array(9).fill().map(() => Array(9).fill(0));
+            sudokuFixedCells = Array(9).fill().map(() => Array(9).fill(false));
+            correctCells = 0;
+            score = 0;
+            actualizarTableroSudoku();
+            document.getElementById('sudoku-timer').textContent = 'Tiempo: 00:00';
+            document.getElementById('sudoku-score').textContent = 'Puntuación: 0';
+            document.getElementById('sudoku-message').textContent = '¡Selecciona una celda y escribe un número!';
+            document.getElementById('sudoku-message').style.color = '#2ecc71';
+            sudokuSelectedCell = null;
+            
+            // Ocultar resultados
+            document.getElementById('results-container').style.display = 'none';
+        }
+
+        // Función para volver al menú (en este caso solo reinicia)
+        function volverAlMenu() {
+            reiniciarSudoku();
+        }
+
+        // Cargar historial al iniciar
+        function cargarHistorial() {
+            const historial = localStorage.getItem('sudokuHistory');
+            if (historial) {
+                gameHistory = JSON.parse(historial);
+            }
+        }
+
+        // Inicializar el juego al cargar la página
+        document.addEventListener('DOMContentLoaded', () => {
+            inicializarSudoku();
+            cargarHistorial();
+        });
+    </script>
+</body>
+</html>

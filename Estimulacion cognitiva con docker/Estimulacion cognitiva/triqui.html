@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Triqui (Tres en Raya) con Puntuación</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        /* Estilos para el Triqui (Tres en Raya) */
+        #triqui-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        #triqui-board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-template-rows: repeat(3, 100px);
+            gap: 5px;
+            margin: 20px auto;
+            background-color: #333;
+            padding: 5px;
+            border-radius: 5px;
+        }
+
+        .triqui-cell {
+            width: 100px;
+            height: 100px;
+            background-color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 48px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 3px;
+            transition: background-color 0.3s;
+        }
+
+        .triqui-cell:hover {
+            background-color: #f0f0f0;
+        }
+
+        #triqui-message {
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #2ecc71;
+            min-height: 30px;
+        }
+
+        #triqui-restart {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #triqui-restart:hover {
+            background-color: #2980b9;
+        }
+
+        .back-button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #7f8c8d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .back-button:hover {
+            background-color: #636e70;
+        }
+
+        /* Panel de puntuación y tiempo */
+        #score-time-container {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 20px;
+        }
+
+        #score-panel, #time-panel {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 45%;
+        }
+
+        #score-value, #time-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        /* Sección de estadísticas */
+        #stats-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            margin-top: 30px;
+        }
+
+        #stats-chart {
+            width: 100%;
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 8px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+
+        .stat-label {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div id="score-time-container">
+        <div id="score-panel">
+            <h3>Puntuación</h3>
+            <div id="score-value">0</div>
+        </div>
+        <div id="time-panel">
+            <h3>Tiempo</h3>
+            <div id="time-value">02:00</div>
+        </div>
+    </div>
+
+    <div id="triqui-container">
+        <h2>Triqui (Tres en Raya)</h2>
+        <div id="triqui-board"></div>
+        <div id="triqui-message">Turno del jugador X</div>
+        <button onclick="window.history.back()" class="back-button">Volver al menú</button>
+        <button id="triqui-restart">Reiniciar Juego</button>
+    </div>
+
+    <div id="stats-container">
+        <h2>Estadísticas de Juego</h2>
+        <div id="stats-results">
+            <div class="stat-row">
+                <span class="stat-label">Partidas jugadas:</span>
+                <span id="games-played">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Victorias:</span>
+                <span id="wins">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Empates:</span>
+                <span id="draws">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Puntuación total:</span>
+                <span id="total-score">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Mejor tiempo:</span>
+                <span id="best-time">--:--</span>
+            </div>
+        </div>
+        <canvas id="stats-chart"></canvas>
+    </div>
+
+    <script>
+        // Variables del juego
+        let triquiBoard = ['', '', '', '', '', '', '', '', ''];
+        let currentPlayer = 'X';
+        let gameEnded = false;
+        let moveCount = 0;
+        let score = 0;
+        let timeLeft = 120; // 2 minutos en segundos
+        let timerInterval;
+        let gamesPlayed = 0;
+        let wins = 0;
+        let draws = 0;
+        let totalScore = 0;
+        let bestTime = null;
+        let gameStartTime;
+        let gameHistory = [];
+
+        // Inicializar el juego
+        function inicializarTriqui() {
+            const boardElement = document.getElementById('triqui-board');
+            boardElement.innerHTML = '';
+            triquiBoard = ['', '', '', '', '', '', '', '', ''];
+            currentPlayer = 'X';
+            gameEnded = false;
+            moveCount = 0;
+            
+            document.getElementById('triqui-message').textContent = 'Turno del jugador X';
+            
+            // Reiniciar el temporizador
+            clearInterval(timerInterval);
+            timeLeft = 120;
+            updateTimerDisplay();
+            
+            // Iniciar el temporizador
+            startTimer();
+            gameStartTime = new Date();
+            
+            // Crear las celdas del tablero
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'triqui-cell';
+                cell.dataset.index = i;
+                cell.addEventListener('click', () => hacerMovimientoTriqui(i));
+                boardElement.appendChild(cell);
+            }
+        }
+
+        // Iniciar el temporizador
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    gameEnded = true;
+                    document.getElementById('triqui-message').textContent = '¡Tiempo agotado!';
+                    gamesPlayed++;
+                    updateStats();
+                }
+            }, 1000);
+        }
+
+        // Actualizar la visualización del temporizador
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('time-value').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Actualizar la visualización de la puntuación
+        function updateScoreDisplay() {
+            document.getElementById('score-value').textContent = score;
+        }
+
+        // Manejar un movimiento en el juego
+        function hacerMovimientoTriqui(index) {
+            if (gameEnded || triquiBoard[index] !== '') return;
+            
+            // Realizar el movimiento
+            triquiBoard[index] = currentPlayer;
+            moveCount++;
+            const cell = document.querySelector(`.triqui-cell[data-index="${index}"]`);
+            cell.textContent = currentPlayer;
+            
+            // Verificar si hay un ganador
+            if (verificarGanadorTriqui()) {
+                clearInterval(timerInterval);
+                
+                // Calcular puntuación basada en tiempo y movimientos
+                const endTime = new Date();
+                const timeTaken = Math.floor((endTime - gameStartTime) / 1000); // Tiempo en segundos
+                const timeBonus = Math.max(0, 120 - timeTaken) * 10; // 10 puntos por segundo restante
+                const moveBonus = Math.max(0, 9 - moveCount) * 15; // 15 puntos por movimiento no utilizado
+                
+                score = 100 + timeBonus + moveBonus; // Puntuación base + bonificaciones
+                updateScoreDisplay();
+                
+                document.getElementById('triqui-message').textContent = `¡Jugador ${currentPlayer} ha ganado! Puntuación: ${score}`;
+                gameEnded = true;
+                resaltarCombinacionGanadora();
+                
+                // Actualizar estadísticas
+                gamesPlayed++;
+                wins++;
+                totalScore += score;
+                
+                // Verificar si es el mejor tiempo
+                if (bestTime === null || timeTaken < bestTime) {
+                    bestTime = timeTaken;
+                    document.getElementById('best-time').textContent = 
+                        `${Math.floor(bestTime / 60)}:${(bestTime % 60).toString().padStart(2, '0')}`;
+                }
+                
+                // Guardar historial del juego
+                gameHistory.push({
+                    resultado: 'victoria',
+                    jugador: currentPlayer,
+                    puntuacion: score,
+                    tiempo: timeTaken,
+                    movimientos: moveCount,
+                    fecha: new Date()
+                });
+                
+                updateStats();
+                return;
+            }
+            
+            // Verificar empate
+            if (verificarEmpateTriqui()) {
+                clearInterval(timerInterval);
+                score = 50; // Puntuación por empate
+                updateScoreDisplay();
+                
+                document.getElementById('triqui-message').textContent = '¡Empate! Puntuación: 50';
+                gameEnded = true;
+                
+                // Actualizar estadísticas
+                gamesPlayed++;
+                draws++;
+                totalScore += score;
+                
+                // Guardar historial del juego
+                gameHistory.push({
+                    resultado: 'empate',
+                    jugador: null,
+                    puntuacion: score,
+                    tiempo: Math.floor((new Date() - gameStartTime) / 1000),
+                    movimientos: moveCount,
+                    fecha: new Date()
+                });
+                
+                updateStats();
+                return;
+            }
+            
+            // Cambiar de jugador
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            document.getElementById('triqui-message').textContent = `Turno del jugador ${currentPlayer}`;
+        }
+
+        // Verificar si hay un ganador
+        function verificarGanadorTriqui() {
+            const winningCombinations = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8], // Filas
+                [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columnas
+                [0, 4, 8], [2, 4, 6]             // Diagonales
+            ];
+            
+            return winningCombinations.some(combination => {
+                return combination.every(index => {
+                    return triquiBoard[index] === currentPlayer;
+                });
+            });
+        }
+
+        // Resaltar la combinación ganadora
+        function resaltarCombinacionGanadora() {
+            const winningCombinations = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8], // Filas
+                [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columnas
+                [0, 4, 8], [2, 4, 6]             // Diagonales
+            ];
+            
+            // Encontrar la combinación ganadora
+            const winningCombo = winningCombinations.find(combination => {
+                return combination.every(index => {
+                    return triquiBoard[index] === currentPlayer;
+                });
+            });
+            
+            if (winningCombo) {
+                // Resaltar las celdas ganadoras
+                winningCombo.forEach(index => {
+                    const cell = document.querySelector(`.triqui-cell[data-index="${index}"]`);
+                    cell.style.backgroundColor = '#d4edda';
+                    cell.style.color = '#155724';
+                });
+            }
+        }
+
+        // Verificar si hay empate
+        function verificarEmpateTriqui() {
+            return triquiBoard.every(cell => cell !== '');
+        }
+
+        // Actualizar estadísticas
+        function updateStats() {
+            document.getElementById('games-played').textContent = gamesPlayed;
+            document.getElementById('wins').textContent = wins;
+            document.getElementById('draws').textContent = draws;
+            document.getElementById('total-score').textContent = totalScore;
+            
+            // Actualizar gráfica si hay datos
+            if (gameHistory.length > 0) {
+                renderChart();
+            }
+        }
+
+        // Renderizar gráfica de resultados
+        function renderChart() {
+            const canvas = document.getElementById('stats-chart');
+            const ctx = canvas.getContext('2d');
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Datos para la gráfica (últimos 5 juegos)
+            const recentGames = gameHistory.slice(-5);
+            const labels = recentGames.map((game, index) => `Juego ${gameHistory.length - 4 + index}`);
+            const scores = recentGames.map(game => game.puntuacion);
+            const maxScore = Math.max(...scores, 100); // Asegurar que la gráfica tenga buena escala
+            
+            // Configuración de la gráfica
+            const padding = 40;
+            const chartWidth = canvas.width - padding * 2;
+            const chartHeight = canvas.height - padding * 2;
+            const barWidth = chartWidth / recentGames.length;
+            
+            // Dibujar ejes
+            ctx.beginPath();
+            ctx.moveTo(padding, padding);
+            ctx.lineTo(padding, canvas.height - padding);
+            ctx.lineTo(canvas.width - padding, canvas.height - padding);
+            ctx.strokeStyle = '#333';
+            ctx.stroke();
+            
+            // Dibujar barras
+            for (let i = 0; i < recentGames.length; i++) {
+                const barHeight = (scores[i] / maxScore) * chartHeight;
+                const x = padding + i * barWidth;
+                const y = canvas.height - padding - barHeight;
+                
+                ctx.fillStyle = recentGames[i].resultado === 'victoria' ? '#2ecc71' : '#f39c12';
+                ctx.fillRect(x + 5, y, barWidth - 10, barHeight);
+                
+                // Etiquetas de puntuación
+                ctx.fillStyle = '#333';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(scores[i].toString(), x + barWidth / 2, y - 5);
+                
+                // Etiquetas de juego
+                ctx.fillText(labels[i], x + barWidth / 2, canvas.height - padding + 20);
+            }
+            
+            // Título del eje Y
+            ctx.save();
+            ctx.translate(15, canvas.height / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillStyle = '#333';
+            ctx.font = '14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Puntuación', 0, 0);
+            ctx.restore();
+        }
+
+        // Evento para reiniciar el juego
+        document.getElementById('triqui-restart').addEventListener('click', inicializarTriqui);
+
+        // Inicializar el juego al cargar la página
+        document.addEventListener('DOMContentLoaded', inicializarTriqui);
+    </script>
+</body>
+</html>

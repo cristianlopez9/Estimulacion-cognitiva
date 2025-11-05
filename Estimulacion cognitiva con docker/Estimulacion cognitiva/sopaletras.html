@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sopa de Letras con Imágenes para Niños</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+            background-color: #f0f8ff;
+        }
+       
+        h1 {
+            color: #FF6B6B;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            font-size: 2.5em;
+        }
+       
+        .sopa-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+        }
+       
+        .pistas {
+            text-align: left;
+            background-color: #FFFACD;
+            padding: 15px;
+            border-radius: 15px;
+            min-width: 200px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border: 3px solid #FFD700;
+        }
+       
+        .pistas h3 {
+            color: #4B9CD3;
+            border-bottom: 2px dashed #4B9CD3;
+            padding-bottom: 5px;
+        }
+       
+        .pista-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 10px;
+            transition: all 0.3s;
+            background-color: #E6F7FF;
+        }
+       
+        .pista-item:hover {
+            transform: scale(1.05);
+            background-color: #B0E0E6;
+        }
+       
+        .pista-item img {
+            width: 50px;
+            height: 50px;
+            margin-right: 15px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #FFA500;
+        }
+       
+        .pista-item span {
+            font-weight: bold;
+            color: #2E8B57;
+            font-size: 1.1em;
+        }
+       
+        .sopa-letras {
+            border: 4px solid #4B9CD3;
+            border-radius: 15px;
+            padding: 15px;
+            background-color: #FFFFFF;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+       
+        table {
+            border-collapse: collapse;
+            margin: 0 auto;
+        }
+       
+        td {
+            width: 35px;
+            height: 35px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            border: 2px solid #D3D3D3;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #333;
+            background-color: #F5F5F5;
+            border-radius: 5px;
+        }
+       
+        td:hover {
+            background-color: #ADD8E6;
+            transform: scale(1.1);
+        }
+       
+        .selected {
+            background-color: #FFD700 !important;
+            color: #000;
+            transform: scale(1.1);
+        }
+       
+        .found {
+            background-color: #90EE90 !important;
+            color: #006400;
+            animation: celebrate 0.5s ease;
+        }
+       
+        @keyframes celebrate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+       
+        .mensaje {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+            font-size: 1.2em;
+            font-weight: bold;
+            animation: fadeIn 0.5s;
+        }
+       
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+       
+        .success {
+            background-color: #98FB98;
+            color: #006400;
+            border: 2px solid #2E8B57;
+        }
+       
+        button {
+            margin-top: 25px;
+            padding: 12px 25px;
+            background-color: #FF6B6B;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+       
+        button:hover {
+            background-color: #FF4500;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+       
+        .animal-counter {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #4B9CD3;
+            color: white;
+            border-radius: 10px;
+            font-size: 1.1em;
+            display: inline-block;
+        }
+       
+        .tiempo-puntaje {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+       
+        .tiempo, .puntaje {
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+       
+        .tiempo {
+            background-color: #FFD700;
+            color: #8B4513;
+        }
+       
+        .puntaje {
+            background-color: #4B9CD3;
+            color: white;
+        }
+       
+        .resultados {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #FFF;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            display: none;
+        }
+       
+        .grafica-container {
+            width: 100%;
+            height: 300px;
+            margin-top: 20px;
+            position: relative;
+        }
+       
+        .barra {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            height: 40px;
+            background-color: #f0f0f0;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+       
+        .barra-fondo {
+            height: 100%;
+            background-color: #4B9CD3;
+            transition: width 1s ease;
+            border-radius: 20px;
+        }
+       
+        .barra-texto {
+            position: absolute;
+            left: 15px;
+            font-weight: bold;
+            color: #333;
+            z-index: 1;
+        }
+       
+        .barra-valor {
+            position: absolute;
+            right: 15px;
+            font-weight: bold;
+            color: #333;
+            z-index: 1;
+        }
+       
+        .final-mensaje {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #FF6B6B;
+        }
+       
+        .botones-juego {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🌟 Sopa de Letras de Animales 🌟</h1>
+    <p>¡Haz clic en las imágenes para ver qué animales debes buscar!</p>
+   
+    <div class="tiempo-puntaje">
+        <div class="tiempo" id="tiempo">
+            ⏱️ Tiempo: <span id="tiempo-restante">13:20</span>
+        </div>
+        <div class="puntaje" id="puntaje">
+            🏆 Puntos: <span id="puntos-totales">0</span>
+        </div>
+    </div>
+   
+    <div class="animal-counter" id="contador">
+        Animales encontrados: 0 de 5
+    </div>
+   
+    <div class="sopa-container">
+        <div class="pistas">
+            <h3>🐾 Pistas de Animales:</h3>
+            <div class="pista-item" onclick="resaltarPalabra('gato')">
+                <img src="https://cdn.pixabay.com/photo/2017/02/20/18/03/cat-2083492_640.jpg" alt="Gato">
+                <span>GATO</span>
+            </div>
+            <div class="pista-item" onclick="resaltarPalabra('perro')">
+                <img src="https://cdn.pixabay.com/photo/2016/12/13/05/15/puppy-1903313_640.jpg" alt="Perro">
+                <span>PERRO</span>
+            </div>
+            <div class="pista-item" onclick="resaltarPalabra('pajaro')">
+                <img src="https://cdn.pixabay.com/photo/2017/02/07/16/47/kingfisher-2046453_640.jpg" alt="Pájaro">
+                <span>PÁJARO</span>
+            </div>
+            <div class="pista-item" onclick="resaltarPalabra('pez')">
+                <img src="https://cdn.pixabay.com/photo/2016/12/31/21/22/discus-fish-1943755_640.jpg" alt="Pez">
+                <span>PEZ</span>
+            </div>
+            <div class="pista-item" onclick="resaltarPalabra('leon')">
+                <img src="https://cdn.pixabay.com/photo/2017/10/25/16/54/african-lion-2888519_640.jpg" alt="León">
+                <span>LEÓN</span>
+            </div>
+        </div>
+       
+        <div class="sopa-letras">
+            <table id="sopa">
+                <!-- La sopa de letras se generará con JavaScript -->
+            </table>
+        </div>
+    </div>
+   
+    <div id="mensaje" class="mensaje"></div>
+   
+    <div class="botones-juego">
+        <button onclick="finalizarJuego()" id="finalizarBtn">🏁 Finalizar Juego</button>
+        <button onclick="reiniciarJuego()">🔄 Reiniciar Juego</button>
+        <button onclick="window.history.back()">← Volver al Menú</button>
+    </div>
+   
+    <div class="resultados" id="resultados">
+        <div class="final-mensaje" id="final-mensaje"></div>
+        <h2>📊 Resultados Finales</h2>
+        <div class="grafica-container" id="grafica"></div>
+        <button onclick="reiniciarJuego()">🔄 Jugar Otra Vez</button>
+    </div>
+   
+    <script>
+        // Palabras a buscar
+        const palabras = [
+            { palabra: "gato", encontrada: false, puntos: 0 },
+            { palabra: "perro", encontrada: false, puntos: 0 },
+            { palabra: "pajaro", encontrada: false, puntos: 0 },
+            { palabra: "pez", encontrada: false, puntos: 0 },
+            { palabra: "leon", encontrada: false, puntos: 0 }
+        ];
+       
+        // Tamaño de la sopa de letras
+        const filas = 12;
+        const columnas = 12;
+       
+        // Variables para selección de celdas
+        let seleccionInicio = null;
+        let seleccionFin = null;
+        let celdasSeleccionadas = [];
+       
+        // Variables para el sistema de puntuación y tiempo
+        let tiempoRestante = 800; // 800 segundos = 13:20 minutos
+        let tiempoInicio = null;
+        let tiempoFinal = null;
+        let cronometro = null;
+        let puntajeTotal = 0;
+        let juegoTerminado = false;
+        let erroresTotales = 0;
+
+        // Generar la sopa de letras al cargar la página
+        window.onload = function() {
+            generarSopaLetras();
+            actualizarContador();
+            iniciarCronometro();
+        };
+       
+        // Función para iniciar el cronómetro
+        function iniciarCronometro() {
+            tiempoInicio = new Date();
+            cronometro = setInterval(function() {
+                tiempoRestante--;
+                actualizarTiempo();
+               
+                if (tiempoRestante <= 0) {
+                    terminarJuego();
+                }
+            }, 1000);
+        }
+       
+        // Función para actualizar el tiempo en pantalla
+        function actualizarTiempo() {
+            const minutos = Math.floor(tiempoRestante / 60);
+            const segundos = tiempoRestante % 60;
+            const tiempoFormateado = `${minutos.toString().padStart(2, '0')}:${segundos.toString().padStart(2, '0')}`;
+            document.getElementById("tiempo-restante").textContent = tiempoFormateado;
+           
+            // Cambiar color según el tiempo restante
+            const tiempoElemento = document.getElementById("tiempo");
+            if (tiempoRestante <= 120) {
+                tiempoElemento.style.backgroundColor = "#FF6B6B";
+                tiempoElemento.style.color = "white";
+            } else if (tiempoRestante <= 300) {
+                tiempoElemento.style.backgroundColor = "#FFA500";
+            } else {
+                tiempoElemento.style.backgroundColor = "#FFD700";
+            }
+        }
+       
+        // Función para actualizar el puntaje
+        function actualizarPuntaje(puntosGanados) {
+            puntajeTotal += puntosGanados;
+            document.getElementById("puntos-totales").textContent = puntajeTotal;
+           
+            // Animación de aumento de puntaje
+            const puntajeElemento = document.getElementById("puntaje");
+            puntajeElemento.style.transform = "scale(1.1)";
+            setTimeout(() => {
+                puntajeElemento.style.transform = "scale(1)";
+            }, 200);
+        }
+       
+        // Función para calcular puntos por palabra encontrada
+        function calcularPuntos(palabra) {
+            // Base de puntos por longitud de palabra
+            let puntos = palabra.length * 10;
+           
+            // Bonus por tiempo restante
+            const bonusTiempo = Math.floor(tiempoRestante / 10) * 5;
+            puntos += bonusTiempo;
+           
+            // Bonus por ser la primera palabra encontrada
+            const palabrasEncontradas = palabras.filter(p => p.encontrada).length;
+            if (palabrasEncontradas === 1) {
+                puntos += 50; // Bonus por primera palabra
+            }
+           
+            return puntos;
+        }
+       
+        // Función para terminar el juego
+        function terminarJuego() {
+            juegoTerminado = true;
+            clearInterval(cronometro);
+            tiempoFinal = new Date();
+           
+            // Calcular tiempo utilizado
+            const tiempoUtilizado = Math.floor((tiempoFinal - tiempoInicio) / 1000);
+           
+            // Mostrar resultados
+            mostrarResultados(tiempoUtilizado);
+           
+            // Guardar estadísticas
+            guardarEstadisticas(tiempoUtilizado);
+        }
+       
+        // Función para finalizar el juego manualmente
+        function finalizarJuego() {
+            if (juegoTerminado) return;
+           
+            if (confirm("¿Estás seguro de que quieres finalizar el juego?")) {
+                terminarJuego();
+            }
+        }
+       
+        // Función para guardar estadísticas en localStorage
+        function guardarEstadisticas(tiempoUtilizado) {
+            // Obtener estadísticas actuales de localStorage O sessionStorage O crear nuevas
+            let stats = JSON.parse(localStorage.getItem("estadisticas")) ||
+                        JSON.parse(sessionStorage.getItem("estadisticas")) || {
+                globales: { tiempoTotal: 0, aciertosTotales: 0, erroresTotales: 0, puntosTotales: 0 },
+                porJuego: {
+                    sopaLetras: { tiempo: 0, aciertos: 0, errores: 0, puntos: 0 },
+                    laberinto: { tiempo: 0, aciertos: 0, errores: 0, puntos: 0 },
+                    parejas: { tiempo: 0, aciertos: 0, errores: 0, puntos: 0 },
+                    analisis: { tiempo: 0, aciertos: 0, errores: 0, puntos: 0 },
+                    diferencias: { tiempo: 0, aciertos: 0, errores: 0, puntos: 0 }
+                }
+            };
+           
+            // Calcular aciertos
+            const aciertos = palabras.filter(p => p.encontrada).length;
+           
+            // Actualizar estadísticas del juego específico
+            stats.porJuego.sopaLetras.tiempo += tiempoUtilizado;
+            stats.porJuego.sopaLetras.aciertos += aciertos;
+            stats.porJuego.sopaLetras.errores += erroresTotales;
+            stats.porJuego.sopaLetras.puntos += puntajeTotal;
+           
+            // Actualizar estadísticas globales
+            stats.globales.tiempoTotal += tiempoUtilizado;
+            stats.globales.aciertosTotales += aciertos;
+            stats.globales.erroresTotales += erroresTotales;
+            stats.globales.puntosTotales += puntajeTotal;
+           
+            // Guardar en AMBOS para mayor compatibilidad con Docker
+            try {
+                localStorage.setItem("estadisticas", JSON.stringify(stats));
+                console.log("✅ Guardado en localStorage");
+            } catch (e) {
+                console.warn("❌ Error con localStorage:", e);
+            }
+           
+            try {
+                sessionStorage.setItem("estadisticas", JSON.stringify(stats));
+                console.log("✅ Guardado en sessionStorage");
+            } catch (e) {
+                console.warn("❌ Error con sessionStorage:", e);
+            }
+           
+            // Debug: mostrar qué se guardó
+            console.log("📊 Estadísticas guardadas:", stats);
+            console.log("🔍 Sopa de Letras específico:", stats.porJuego.sopaLetras);
+           
+            // Verificar que se guardó correctamente
+            verificarGuardado();
+        }
+       
+        // Función para verificar que se guardó correctamente
+        function verificarGuardado() {
+            console.log("=== VERIFICACIÓN DE GUARDADO ===");
+           
+            let fromLocal = localStorage.getItem("estadisticas");
+            let fromSession = sessionStorage.getItem("estadisticas");
+           
+            console.log("Desde localStorage:", fromLocal);
+            console.log("Desde sessionStorage:", fromSession);
+           
+            if (fromLocal) {
+                let parsed = JSON.parse(fromLocal);
+                console.log("✅ localStorage - Sopa de Letras:", parsed.porJuego.sopaLetras);
+            }
+           
+            if (fromSession) {
+                let parsed = JSON.parse(fromSession);
+                console.log("✅ sessionStorage - Sopa de Letras:", parsed.porJuego.sopaLetras);
+            }
+        }
+       
+        // Función para mostrar los resultados finales
+        function mostrarResultados(tiempoUtilizado) {
+            const resultados = document.getElementById("resultados");
+            const finalMensaje = document.getElementById("final-mensaje");
+            const grafica = document.getElementById("grafica");
+           
+            // Determinar mensaje según puntaje
+            let mensaje = "";
+            if (puntajeTotal >= 400) {
+                mensaje = "¡Excelente! 🏆 Eres un experto en animales";
+            } else if (puntajeTotal >= 250) {
+                mensaje = "¡Muy bien! 👍 Encontraste la mayoría de los animales";
+            } else if (puntajeTotal >= 100) {
+                mensaje = "¡Buen trabajo! 😊 Sigue practicando";
+            } else {
+                mensaje = "¡Sigue intentándolo! 💪 La práctica hace al maestro";
+            }
+           
+            finalMensaje.textContent = mensaje;
+           
+            // Crear gráfica de resultados
+            grafica.innerHTML = `
+                <div class="barra">
+                    <div class="barra-texto">Aciertos</div>
+                    <div class="barra-valor">${palabras.filter(p => p.encontrada).length} / ${palabras.length}</div>
+                    <div class="barra-fondo" style="width: ${(palabras.filter(p => p.encontrada).length / palabras.length) * 100}%"></div>
+                </div>
+                <div class="barra">
+                    <div class="barra-texto">Tiempo utilizado</div>
+                    <div class="barra-valor">${Math.floor(tiempoUtilizado / 60)}:${(tiempoUtilizado % 60).toString().padStart(2, '0')}</div>
+                    <div class="barra-fondo" style="width: ${Math.min((tiempoUtilizado / 800) * 100, 100)}%"></div>
+                </div>
+                <div class="barra">
+                    <div class="barra-texto">Puntaje total</div>
+                    <div class="barra-valor">${puntajeTotal} puntos</div>
+                    <div class="barra-fondo" style="width: ${Math.min((puntajeTotal / 500) * 100, 100)}%"></div>
+                </div>
+                <div class="barra">
+                    <div class="barra-texto">Errores</div>
+                    <div class="barra-valor">${erroresTotales}</div>
+                    <div class="barra-fondo" style="width: ${Math.min((erroresTotales / 10) * 100, 100)}%; background-color: #ff6b6b"></div>
+                </div>
+            `;
+           
+            resultados.style.display = "block";
+           
+            // Desplazarse suavemente a los resultados
+            resultados.scrollIntoView({ behavior: 'smooth' });
+        }
+       
+        // Función para actualizar el contador
+        function actualizarContador() {
+            const encontradas = palabras.filter(p => p.encontrada).length;
+            document.getElementById("contador").textContent =
+                `Animales encontrados: ${encontradas} de ${palabras.length}`;
+           
+            // Cambiar color según progreso
+            const contador = document.getElementById("contador");
+            if (encontradas === palabras.length) {
+                contador.style.backgroundColor = "#4CAF50";
+                // Terminar el juego si se encontraron todas las palabras
+                if (!juegoTerminado) {
+                    setTimeout(terminarJuego, 1000);
+                }
+            } else if (encontradas >= palabras.length / 2) {
+                contador.style.backgroundColor = "#FFA500";
+            } else {
+                contador.style.backgroundColor = "#4B9CD3";
+            }
+        }
+       
+        // Función para generar la sopa de letras
+        function generarSopaLetras() {
+            const tabla = document.getElementById("sopa");
+            tabla.innerHTML = "";
+           
+            // Crear matriz vacía
+            let matriz = new Array(filas);
+            for (let i = 0; i < filas; i++) {
+                matriz[i] = new Array(columnas).fill("");
+            }
+           
+            // Colocar palabras en la matriz
+            palabras.forEach(pal => {
+                colocarPalabra(matriz, pal.palabra.toUpperCase());
+            });
+           
+            // Rellenar espacios vacíos con letras aleatorias
+            const vocales = "AEIOU";
+            const consonantes = "BCDFGHJKLMNPQRSTVWXYZ";
+           
+            for (let i = 0; i < filas; i++) {
+                for (let j = 0; j < columnas; j++) {
+                    if (matriz[i][j] === "") {
+                        // Usar más vocales para hacer más fácil la sopa para niños
+                        const usarVocal = Math.random() < 0.4;
+                        matriz[i][j] = usarVocal
+                            ? vocales.charAt(Math.floor(Math.random() * vocales.length))
+                            : consonantes.charAt(Math.floor(Math.random() * consonantes.length));
+                    }
+                }
+            }
+           
+            // Dibujar la tabla
+            for (let i = 0; i < filas; i++) {
+                const tr = document.createElement("tr");
+                for (let j = 0; j < columnas; j++) {
+                    const td = document.createElement("td");
+                    td.textContent = matriz[i][j];
+                    td.dataset.fila = i;
+                    td.dataset.columna = j;
+                   
+                    // Colores alternados para las celdas
+                    if ((i + j) % 2 === 0) {
+                        td.style.backgroundColor = "#E6F7FF";
+                    } else {
+                        td.style.backgroundColor = "#F0FFFF";
+                    }
+                   
+                    // Eventos para selección
+                    td.addEventListener("mousedown", iniciarSeleccion);
+                    td.addEventListener("mouseenter", continuarSeleccion);
+                    td.addEventListener("mouseup", finalizarSeleccion);
+                   
+                    tr.appendChild(td);
+                }
+                tabla.appendChild(tr);
+            }
+        }
+       
+        // Función para colocar una palabra en la matriz
+        function colocarPalabra(matriz, palabra) {
+            const direcciones = [
+                { dr: 0, dc: 1 },   // Horizontal
+                { dr: 1, dc: 0 },   // Vertical
+                { dr: 1, dc: 1 },   // Diagonal derecha
+                { dr: 1, dc: -1 }   // Diagonal izquierda
+            ];
+           
+            let colocada = false;
+            let intentos = 0;
+            const maxIntentos = 50;
+           
+            while (!colocada && intentos < maxIntentos) {
+                intentos++;
+               
+                // Elegir dirección aleatoria
+                const dir = direcciones[Math.floor(Math.random() * direcciones.length)];
+               
+                // Elegir posición inicial aleatoria
+                let filaIni = Math.floor(Math.random() * filas);
+                let colIni = Math.floor(Math.random() * columnas);
+               
+                // Calcular posición final
+                const filaFin = filaIni + (palabra.length - 1) * dir.dr;
+                const colFin = colIni + (palabra.length - 1) * dir.dc;
+               
+                // Verificar que esté dentro de los límites
+                if (filaFin < 0 || filaFin >= filas || colFin < 0 || colFin >= columnas) {
+                    continue;
+                }
+               
+                // Verificar que no haya conflicto con otras letras
+                let conflicto = false;
+                for (let i = 0; i < palabra.length; i++) {
+                    const fila = filaIni + i * dir.dr;
+                    const col = colIni + i * dir.dc;
+                   
+                    if (matriz[fila][col] !== "" && matriz[fila][col] !== palabra[i]) {
+                        conflicto = true;
+                        break;
+                    }
+                }
+               
+                if (conflicto) continue;
+               
+                // Colocar la palabra
+                for (let i = 0; i < palabra.length; i++) {
+                    const fila = filaIni + i * dir.dr;
+                    const col = colIni + i * dir.dc;
+                    matriz[fila][col] = palabra[i];
+                }
+               
+                colocada = true;
+            }
+           
+            if (!colocada) {
+                console.warn(`No se pudo colocar la palabra: ${palabra}`);
+            }
+        }
+       
+        // Funciones para selección de celdas
+        function iniciarSeleccion(e) {
+            if (juegoTerminado) return;
+           
+            limpiarSeleccion();
+            seleccionInicio = { fila: parseInt(e.target.dataset.fila), columna: parseInt(e.target.dataset.columna) };
+            e.target.classList.add("selected");
+            celdasSeleccionadas.push(e.target);
+        }
+       
+        function continuarSeleccion(e) {
+            if (seleccionInicio === null || juegoTerminado) return;
+           
+            const filaActual = parseInt(e.target.dataset.fila);
+            const colActual = parseInt(e.target.dataset.columna);
+           
+            // Determinar dirección de selección
+            const df = filaActual - seleccionInicio.fila;
+            const dc = colActual - seleccionInicio.columna;
+           
+            // Solo permitir selección en línea recta
+            if (Math.abs(df) > 0 && Math.abs(dc) > 0 && Math.abs(df) !== Math.abs(dc)) return;
+           
+            // Limpiar selección anterior
+            limpiarSeleccion();
+           
+            // Determinar paso para cada dirección
+            const pasoF = df === 0 ? 0 : (df > 0 ? 1 : -1);
+            const pasoC = dc === 0 ? 0 : (dc > 0 ? 1 : -1);
+           
+            // Seleccionar celdas en la línea
+            let fila = seleccionInicio.fila;
+            let col = seleccionInicio.columna;
+            celdasSeleccionadas = [];
+           
+            while (true) {
+                const celda = document.querySelector(`td[data-fila="${fila}"][data-columna="${col}"]`);
+                if (!celda) break;
+               
+                celda.classList.add("selected");
+                celdasSeleccionadas.push(celda);
+               
+                if (fila === filaActual && col === colActual) break;
+               
+                fila += pasoF;
+                col += pasoC;
+            }
+        }
+       
+        function finalizarSeleccion() {
+            if (celdasSeleccionadas.length === 0 || juegoTerminado) return;
+           
+            // Obtener la palabra seleccionada
+            const palabraSeleccionada = celdasSeleccionadas.map(c => c.textContent).join("");
+           
+            // Verificar si coincide con alguna palabra buscada
+            let encontrada = false;
+            for (let i = 0; i < palabras.length; i++) {
+                const pal = palabras[i];
+                if (!pal.encontrada && palabraSeleccionada === pal.palabra.toUpperCase()) {
+                    // Marcar como encontrada
+                    pal.encontrada = true;
+                    encontrada = true;
+                   
+                    // Calcular puntos
+                    const puntos = calcularPuntos(pal.palabra);
+                    pal.puntos = puntos;
+                   
+                    // Actualizar puntaje total
+                    actualizarPuntaje(puntos);
+                   
+                    celdasSeleccionadas.forEach(c => {
+                        c.classList.add("found");
+                        c.classList.remove("selected");
+                    });
+                   
+                    // Mostrar mensaje con emoji
+                    mostrarMensaje(`¡Hurra! Encontraste un ${pal.palabra} 🎉 +${puntos} puntos`, "success");
+                   
+                    // Actualizar contador
+                    actualizarContador();
+                   
+                    // Verificar si se encontraron todas
+                    if (palabras.every(p => p.encontrada)) {
+                        setTimeout(() => {
+                            mostrarMensaje("¡Felicidades! 🏆 Has encontrado todos los animales. ¡Eres un genio!", "success");
+                        }, 1000);
+                    }
+                   
+                    break;
+                }
+            }
+           
+            // Si no se encontró la palabra, contar como error
+            if (!encontrada) {
+                erroresTotales++;
+                mostrarMensaje("❌ Esa no es una palabra correcta. ¡Sigue intentando!", "success");
+               
+                setTimeout(() => {
+                    celdasSeleccionadas.forEach(c => {
+                        c.classList.remove("selected");
+                    });
+                }, 1000);
+            }
+           
+            seleccionInicio = null;
+            celdasSeleccionadas = [];
+        }
+       
+        function limpiarSeleccion() {
+            document.querySelectorAll(".selected").forEach(celda => {
+                if (!celda.classList.contains("found")) {
+                    celda.classList.remove("selected");
+                }
+            });
+        }
+       
+        // Función para resaltar una palabra (al hacer clic en la imagen)
+        function resaltarPalabra(palabra) {
+            if (juegoTerminado) return;
+           
+            const pal = palabras.find(p => p.palabra === palabra);
+            if (!pal) return;
+           
+            mostrarMensaje(`Busca al: ${palabra.toUpperCase()} 🕵️‍♂️`, "success");
+        }
+       
+        // Función para mostrar mensajes
+        function mostrarMensaje(texto, tipo) {
+            const mensaje = document.getElementById("mensaje");
+            mensaje.textContent = texto;
+            mensaje.className = "mensaje " + tipo;
+            mensaje.style.display = "block";
+           
+            setTimeout(() => {
+                mensaje.style.display = "none";
+            }, 3000);
+        }
+       
+        // Función para reiniciar el juego
+        function reiniciarJuego() {
+            // Reiniciar variables
+            tiempoRestante = 800;
+            puntajeTotal = 0;
+            juegoTerminado = false;
+            erroresTotales = 0;
+           
+            palabras.forEach(pal => {
+                pal.encontrada = false;
+                pal.puntos = 0;
+            });
+           
+            // Limpiar selecciones
+            document.querySelectorAll(".found").forEach(celda => {
+                celda.classList.remove("found");
+            });
+           
+            // Reiniciar cronómetro
+            clearInterval(cronometro);
+            iniciarCronometro();
+           
+            // Actualizar UI
+            actualizarTiempo();
+            actualizarPuntaje(0);
+            actualizarContador();
+           
+            // Ocultar resultados
+            document.getElementById("resultados").style.display = "none";
+           
+            // Regenerar sopa de letras
+            generarSopaLetras();
+           
+            mostrarMensaje("¡Nuevo juego! Encuentra todos los animales 🐾", "success");
+        }
+       
+        // Función de debug para verificar localStorage
+        function debugLocalStorage() {
+            console.log("=== DEBUG LOCALSTORAGE ===");
+            console.log("localStorage disponible:", typeof(Storage) !== "undefined");
+           
+            let stats = localStorage.getItem("estadisticas");
+            console.log("Estadísticas en localStorage:", stats);
+           
+            if (stats) {
+                let parsed = JSON.parse(stats);
+                console.log("Sopa de Letras específico:", parsed.porJuego.sopaLetras);
+            }
+        }
+    </script>
+</body>
+</html>

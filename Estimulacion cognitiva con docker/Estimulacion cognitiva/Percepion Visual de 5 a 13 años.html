@@ -1,0 +1,118 @@
+<!DOCTYPE html>  <!--declaración del documento html5-->
+<html lang="es"> <!--inicia el documento HTML y especifica que el idioma principal del contenido es español-->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atención para pacientes de 5 a 13 años</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif; /* se refiera aun elemento de la etiqueta html*/
+            margin: 0; /* elimina los márgenes por defecto del navegador.*/
+            padding: 20px; /* deja un espacio interior alrededor del contenido.*/
+            background-color: #f0f8ff; /* color blanco  fondo*/
+            display: flex; /* centra todo el contenido horizontal y verticalmente..*/
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; /* hace que el cuerpo ocupe toda la altura de la ventana del navegador.*/
+        }
+        
+        .menu-container {
+            background: white; /* fondo blanco.*/
+            border-radius: 10px; /* bordes redondeados..*/
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1); /* agrega sombra suave alrededor..*/
+            padding: 30px; /* deja espacio interior..*/
+            width: 90%; /* ancho flexible (90% de la pantalla, pero máximo 500px)..*/
+            max-width: 500px; /* ancho flexible (90% de la pantalla, pero máximo 500px)..*/
+            text-align: center; /* centra el texto..*/
+            position: relative; /* permite posicionar elementos dentro si fuera necesario..*/
+        }
+        
+        h1 {
+            color: #2c3e50; /* usa un diseño de cuadrícula.*/
+            margin-bottom: 30px;/*Espacio debajo.*/
+            font-size: 24px; /* amaño de letra grande.*/
+        }
+        
+        .menu-grid {
+            display: grid;  /* usa un diseño de cuadrícula..*/
+            grid-template-columns: 1fr 1fr;  /* crea dos columnas iguales.*/
+            gap: 15px;  /* deja espacio entre los botones.*/
+            margin-bottom: 20px;  /* espacio inferior.*/
+        }
+        
+        .menu-item { /* Cada botón o enlace de juego.*/
+            background: #4682b4;
+            color: white;
+            padding: 20px 10px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .menu-item:hover { /* Efecto al pasar el mouse.*/
+            background: #5f9ea0;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .age-range { /* Sirve para el rango de edad.*/
+            margin: 15px 0;
+            font-style: italic;
+            color: #696969;
+            font-size: 18px;
+        }
+        
+        .back-button {
+            background: #783ce7;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background 0.3s;
+            display: inline-block;
+            margin-top: 15px;
+        }
+        
+        .back-button:hover {
+            background: #c0392b;
+        }
+        
+        @media (max-width: 400px) {
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="menu-container">
+        <h1>visual 5 13 años</h1>
+        
+        <div class="menu-grid">
+            <button onclick="window.history.back()" class="back-button">Estimulacion cognitiva</button>
+            <a href="parejas.html" class="menu-item">buscar pareja</a>
+            <a href="laberintoaladin.html" class="menu-item">laberinto aladin</a>
+            <a href=" analizaimagenes.html" class="menu-item">analisis de imagen</a>
+            <a href="Diferencias.html" class="menu-item">encontra la diferencia de la imagen</a>
+           <a href="sopaletras.html" class="menu-item">sopa letras</a>
+            <a href="visual 5 13 años estadistica.html" class="menu-item">etadistica visual 5 13 años</a>
+           
+           
+         
+            
+        </div>
+        
+        
+  
+    </div>
+</body>
+</html>

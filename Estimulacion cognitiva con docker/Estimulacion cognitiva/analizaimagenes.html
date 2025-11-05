@@ -1,0 +1,940 @@
+<!DOCTYPE html> <!--declaración del documento html5-->
+<html lang="es"> <!--inicia el documento HTML y especifica que el idioma principal del contenido es español-->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>analisis de imagen</title>
+    <style>
+        :root {
+            --color-primario: #6e44ff; /* tono morado (principal del diseño).*/
+            --color-secundario: #ff4d88; /* tono rosado fuerte.*/
+            --color-fondo: #0f0a1e; /* color de fondo oscuro*/
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif; /* fuente arial.*/
+            text-align: center; /* centro centrado.*/
+            background: var(--color-fondo); /*con degradados radiales en tonos morado y rosado que dan efecto de luces suaves en esquinas.*/
+            color: white;
+            padding: 20px;
+            overflow-x: hidden; /*evita barras horizontales.*/
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(110, 68, 255, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255, 77, 136, 0.1) 0%, transparent 20%);
+        }
+        
+        h1 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, var(--color-primario), var(--color-secundario));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+            animation: tituloFlotante 3s ease-in-out infinite alternate;
+        }
+        
+        @keyframes tituloFlotante {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-5px); }
+        }
+        
+        #juego-container {
+            position: relative;
+            margin: 30px auto;
+            max-width: 800px;
+            perspective: 1000px;
+        }
+        
+        #fase-memoria, #fase-seleccion {
+            transition: all 0.8s ease;
+        }
+        
+        #imagenes-memoria {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+            transform-style: preserve-3d;
+        }
+        
+        .imagen-memoria {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            transform: rotateY(0deg);
+            transition: transform 0.5s, box-shadow 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .imagen-memoria::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(110, 68, 255, 0.3), rgba(255, 77, 136, 0.3));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .imagen-memoria:hover {
+            transform: rotateY(15deg) scale(1.05);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.4);
+        }
+        
+        .imagen-memoria:hover::after {
+            opacity: 1;
+        }
+        
+        #imagenes-opciones {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 30px 0;
+        }
+        
+        .imagen-opcion {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.4s;
+            transform-style: preserve-3d;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .imagen-opcion:hover {
+            transform: scale(1.05) rotateZ(3deg);
+            box-shadow: 0 10px 20px rgba(255, 255, 255, 0.2);
+        }
+        
+        .imagen-opcion.seleccionada {
+            transform: scale(0.95);
+            filter: brightness(0.7);
+            box-shadow: 0 0 0 3px var(--color-secundario);
+        }
+        
+        .imagen-opcion.correcta {
+            animation: acierto 0.8s ease;
+            box-shadow: 0 0 20px 5px rgba(76, 255, 130, 0.7);
+        }
+        
+        .imagen-opcion.incorrecta {
+            animation: error 0.8s ease;
+            box-shadow: 0 0 20px 5px rgba(255, 50, 50, 0.7);
+        }
+        
+        @keyframes acierto {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes error {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-10px); }
+            100% { transform: translateX(0); }
+        }
+        
+        #mensaje {
+            font-size: 1.5em;
+            margin: 20px 0;
+            min-height: 40px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+        
+        #puntuacion {
+            font-size: 1.8em;
+            margin: 20px 0;
+            background: linear-gradient(45deg, var(--color-primario), var(--color-secundario));
+            padding: 10px 20px;
+            border-radius: 50px;
+            display: inline-block;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        button {
+            background: linear-gradient(45deg, var(--color-primario), var(--color-secundario));
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            font-weight: bold;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        button::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to bottom right,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0) 45%,
+                rgba(255, 255, 255, 0.3) 50%,
+                rgba(255, 255, 255, 0) 55%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: rotate(30deg);
+            animation: brillo 3s infinite;
+        }
+        
+        @keyframes brillo {
+            0% { transform: translateX(-100%) rotate(30deg); }
+            100% { transform: translateX(100%) rotate(30deg); }
+        }
+        
+        #contador-tiempo {
+            font-size: 1.5em;
+            margin: 15px 0;
+            color: var(--color-secundario);
+            text-shadow: 0 0 10px rgba(255, 77, 136, 0.5);
+        }
+        
+        #efecto-confeti {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            display: none;
+        }
+        
+        .confeti {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            opacity: 0;
+            animation: caidaConfeti 3s ease-in-out forwards;
+        }
+        
+        @keyframes caidaConfeti {
+            0% { 
+                transform: translateY(-100px) rotate(0deg); 
+                opacity: 1;
+            }
+            100% { 
+                transform: translateY(100vh) rotate(360deg); 
+                opacity: 0;
+            }
+        }
+        
+        #nivel-actual {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            color: var(--color-primario);
+        }
+        
+        #barra-progreso {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        #progreso {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--color-primario), var(--color-secundario));
+            transition: width 0.5s;
+            border-radius: 5px;
+        }
+        
+        #resultados-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            display: none;
+        }
+        
+        #resultados-detalle {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .resultado-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px;
+            min-width: 150px;
+        }
+        
+        #grafica-resultados {
+            width: 100%;
+            max-width: 600px;
+            height: 300px;
+            margin: 20px auto;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 10px;
+        }
+        
+        .final-screen {
+            background: rgba(15, 10, 30, 0.9);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .final-screen h2 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, var(--color-primario), var(--color-secundario));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        @media (max-width: 768px) {
+            #imagenes-opciones {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .imagen-memoria, .imagen-opcion {
+                width: 100px;
+                height: 100px;
+            }
+            
+            #resultados-detalle {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>analisis de imagen</h1>
+    <p>Memoriza las constelaciones de imágenes y encuentra las correctas</p>
+    
+    <div id="nivel-actual">Nivel: <span id="nivel">1</span></div>
+    <div id="barra-progreso"><div id="progreso"></div></div>
+    <div id="contador-tiempo">Tiempo: <span id="tiempo">10</span>s</div>
+    
+    <div id="juego-container">
+        <div id="fase-memoria">
+            <div id="imagenes-memoria"></div>
+        </div>
+        
+        <div id="fase-seleccion" style="display: none;">
+            <div id="imagenes-opciones"></div>
+        </div>
+        
+        <div id="mensaje">¡Prepárate para memorizar las imágenes!</div>
+        <div id="puntuacion"></div>
+        <button id="iniciar-btn" onclick="iniciarJuego()">Iniciar Viaje</button>
+        <button onclick="window.history.back()" class="back-button">Volver al menú</button>
+    </div>
+    
+    <div id="resultados-container">
+        <h2>Resultados del Nivel</h2>
+        <div id="resultados-detalle">
+            <div class="resultado-item">
+                <h3>Aciertos</h3>
+                <p id="aciertos-total">0</p>
+            </div>
+            <div class="resultado-item">
+                <h3>Tiempo Utilizado</h3>
+                <p id="tiempo-utilizado">0s</p>
+            </div>
+            <div class="resultado-item">
+                <h3>Puntuación</h3>
+                <p id="puntuacion-nivel">0</p>
+            </div>
+        </div>
+        <canvas id="grafica-resultados"></canvas>
+    </div>
+    
+    <div id="efecto-confeti"></div>
+    
+    <div id="final-screen" class="final-screen">
+        <h2>¡Juego Completado!</h2>
+        <p id="puntuacion-final">Puntuación final: 0</p>
+        <button onclick="reiniciarJuego()">Jugar de nuevo</button>
+        <button onclick="window.history.back()">Volver al menú</button>
+    </div>
+
+    <script>
+        // Configuración del juego
+        const config = {
+            imagenes: [
+                "https://cdn-icons-png.flaticon.com/512/1998/1998610.png", // manzana
+                "https://cdn-icons-png.flaticon.com/512/2972/2972185.png", // libro
+                "https://cdn-icons-png.flaticon.com/512/3209/3209138.png", // lápiz
+                "https://cdn-icons-png.flaticon.com/512/2936/2936886.png", // agua
+                "https://cdn-icons-png.flaticon.com/512/869/869869.png",    // sol
+                "https://cdn-icons-png.flaticon.com/512/616/616408.png",    // perro
+                "https://cdn-icons-png.flaticon.com/512/3069/3069172.png",  // gato
+                "https://cdn-icons-png.flaticon.com/512/4472/4472584.png",  // árbol
+                "https://cdn-icons-png.flaticon.com/512/414/414927.png",    // nube
+                "https://cdn-icons-png.flaticon.com/512/2843/2843361.png",  // montaña
+                "https://cdn-icons-png.flaticon.com/512/2936/2936885.png",  // fuego
+                "https://cdn-icons-png.flaticon.com/512/3132/3132693.png", // estrella
+                "https://cdn-icons-png.flaticon.com/512/3522/3522633.png", // cohete
+                "https://cdn-icons-png.flaticon.com/512/3514/3514491.png", // planeta
+                "https://cdn-icons-png.flaticon.com/512/3515/3515271.png"  // astronauta
+            ],
+            tiempoMemoria: 10,
+            nivelActual: 1,
+            nivelMaximo: 5,
+            aciertosNecesarios: 3,
+            imagenesPorNivel: 4,
+            puntuacion: 0,
+            puntuacionNivel: 0,
+            imagenesParaMemorizar: [],
+            imagenesSeleccionadas: [],
+            tiempoRestante: 0,
+            tiempoInicioSeleccion: 0,
+            intervalo: null,
+            juegoActivo: false,
+            resultados: []
+        };
+
+        // Iniciar juego
+        function iniciarJuego() {
+            config.juegoActivo = true;
+            config.puntuacion = 0;
+            config.nivelActual = 1;
+            config.resultados = [];
+            document.getElementById("iniciar-btn").style.display = "none";
+            document.getElementById("mensaje").textContent = "Memoriza estas constelaciones de imágenes...";
+            document.getElementById("puntuacion").textContent = "";
+            document.getElementById("nivel").textContent = config.nivelActual;
+            document.getElementById("resultados-container").style.display = "none";
+            document.getElementById("final-screen").style.display = "none";
+            document.getElementById("juego-container").style.display = "block";
+            
+            prepararNivel();
+        }
+
+        // Reiniciar juego
+        function reiniciarJuego() {
+            document.getElementById("final-screen").style.display = "none";
+            iniciarJuego();
+        }
+
+        // Preparar un nuevo nivel
+        function prepararNivel() {
+            // Limpiar estado del nivel anterior
+            config.imagenesParaMemorizar = [];
+            config.imagenesSeleccionadas = [];
+            config.juegoActivo = true;
+            
+            // Aumentar dificultad según nivel
+            config.imagenesPorNivel = Math.min(4 + Math.floor(config.nivelActual / 2), 8);
+            config.tiempoMemoria = Math.max(3, 10 - Math.floor(config.nivelActual / 3));
+            config.aciertosNecesarios = Math.min(config.imagenesPorNivel, 6);
+            
+            // Seleccionar imágenes aleatorias
+            while (config.imagenesParaMemorizar.length < config.imagenesPorNivel) {
+                const img = config.imagenes[Math.floor(Math.random() * config.imagenes.length)];
+                if (!config.imagenesParaMemorizar.includes(img)) {
+                    config.imagenesParaMemorizar.push(img);
+                }
+            }
+            
+            // Mostrar fase de memoria
+            document.getElementById("fase-memoria").style.display = "block";
+            document.getElementById("fase-seleccion").style.display = "none";
+            
+            // Mostrar imágenes para memorizar
+            const contenedorMemoria = document.getElementById("imagenes-memoria");
+            contenedorMemoria.innerHTML = config.imagenesParaMemorizar.map(img => 
+                `<img src="${img}" class="imagen-memoria" alt="Imagen">`
+            ).join("");
+            
+            // Iniciar temporizador
+            config.tiempoRestante = config.tiempoMemoria;
+            document.getElementById("tiempo").textContent = config.tiempoRestante;
+            
+            // Reiniciar barra de progreso
+            document.getElementById("progreso").style.width = "100%";
+            
+            if (config.intervalo) clearInterval(config.intervalo);
+            config.intervalo = setInterval(() => {
+                config.tiempoRestante--;
+                document.getElementById("tiempo").textContent = config.tiempoRestante;
+                
+                // Actualizar barra de progreso
+                const porcentaje = (config.tiempoRestante / config.tiempoMemoria) * 100;
+                document.getElementById("progreso").style.width = `${porcentaje}%`;
+                
+                if (config.tiempoRestante <= 0) {
+                    clearInterval(config.intervalo);
+                    iniciarFaseSeleccion();
+                }
+            }, 1000);
+        }
+
+        // Iniciar fase de selección
+        function iniciarFaseSeleccion() {
+            document.getElementById("fase-memoria").style.display = "none";
+            document.getElementById("fase-seleccion").style.display = "block";
+            document.getElementById("mensaje").textContent = `Selecciona ${config.aciertosNecesarios} imágenes que viste`;
+            
+            // Crear opciones (imágenes correctas + incorrectas)
+            const opciones = [...config.imagenesParaMemorizar];
+            while (opciones.length < config.imagenesPorNivel * 2) {
+                const img = config.imagenes[Math.floor(Math.random() * config.imagenes.length)];
+                if (!opciones.includes(img)) {
+                    opciones.push(img);
+                }
+            }
+            
+            // Mezclar opciones
+            opciones.sort(() => Math.random() - 0.5);
+            
+            // Mostrar opciones
+            const contenedorOpciones = document.getElementById("imagenes-opciones");
+            contenedorOpciones.innerHTML = opciones.map(img => 
+                `<img src="${img}" class="imagen-opcion" onclick="seleccionarImagen(this, '${img}')" alt="Opción">`
+            ).join("");
+            
+            // Guardar tiempo de inicio para calcular tiempo utilizado
+            config.tiempoInicioSeleccion = Date.now();
+            
+            // Reiniciar temporizador para fase de selección
+            config.tiempoRestante = 15;
+            document.getElementById("tiempo").textContent = config.tiempoRestante;
+            
+            // Reiniciar barra de progreso
+            document.getElementById("progreso").style.width = "100%";
+            
+            if (config.intervalo) clearInterval(config.intervalo);
+            config.intervalo = setInterval(() => {
+                config.tiempoRestante--;
+                document.getElementById("tiempo").textContent = config.tiempoRestante;
+                
+                // Actualizar barra de progreso
+                const porcentaje = (config.tiempoRestante / 15) * 100;
+                document.getElementById("progreso").style.width = `${porcentaje}%`;
+                
+                if (config.tiempoRestante <= 0) {
+                    clearInterval(config.intervalo);
+                    finNivel(false);
+                }
+            }, 1000);
+        }
+
+        // Seleccionar una imagen (CORREGIDO - pasamos el elemento directamente)
+        function seleccionarImagen(elemento, imgSrc) {
+            if (!config.juegoActivo || config.imagenesSeleccionadas.includes(imgSrc)) return;
+            
+            elemento.classList.add("seleccionada");
+            config.imagenesSeleccionadas.push(imgSrc);
+            
+            // Verificar si es correcta
+            const esCorrecta = config.imagenesParaMemorizar.includes(imgSrc);
+            if (esCorrecta) {
+                elemento.classList.add("correcta");
+                
+                // Verificar si completó el nivel
+                const aciertos = config.imagenesSeleccionadas.filter(img => 
+                    config.imagenesParaMemorizar.includes(img)
+                ).length;
+                
+                if (aciertos >= config.aciertosNecesarios) {
+                    clearInterval(config.intervalo);
+                    finNivel(true);
+                }
+            } else {
+                elemento.classList.add("incorrecta");
+                // Penalización por error
+                config.tiempoRestante = Math.max(0, config.tiempoRestante - 2);
+                document.getElementById("tiempo").textContent = config.tiempoRestante;
+            }
+        }
+
+        // Finalizar nivel
+        function finNivel(exito) {
+            config.juegoActivo = false;
+            
+            // Calcular tiempo utilizado
+            const tiempoUtilizado = Math.round((Date.now() - config.tiempoInicioSeleccion) / 1000);
+            
+            if (exito) {
+                // Calcular puntuación del nivel
+                const aciertos = config.imagenesSeleccionadas.filter(img => 
+                    config.imagenesParaMemorizar.includes(img)
+                ).length;
+                
+                // Sistema de puntuación:
+                // - 10 puntos por cada acierto
+                // - Bono por tiempo: 1 punto por cada segundo restante (máximo 15)
+                // - Multiplicador de nivel: puntos multiplicados por nivel
+                const tiempoRestante = 15 - tiempoUtilizado;
+                const bonoTiempo = Math.max(0, tiempoRestante);
+                const puntosBase = aciertos * 10;
+                const puntosNivel = (puntosBase + bonoTiempo) * config.nivelActual;
+                
+                config.puntuacion += puntosNivel;
+                config.puntuacionNivel = puntosNivel;
+                
+                // Guardar resultados del nivel
+                config.resultados.push({
+                    nivel: config.nivelActual,
+                    aciertos: aciertos,
+                    tiempoUtilizado: tiempoUtilizado,
+                    puntuacion: puntosNivel
+                });
+                
+                document.getElementById("puntuacion").textContent = `Puntuación Total: ${config.puntuacion}`;
+                document.getElementById("mensaje").textContent = "¡Nivel completado! 🎉";
+                lanzarConfeti();
+                
+                // Mostrar resultados del nivel
+                mostrarResultadosNivel(aciertos, tiempoUtilizado, puntosNivel);
+                
+                // Verificar si es el último nivel
+                if (config.nivelActual >= config.nivelMaximo) {
+                    setTimeout(() => {
+                        finalizarJuego();
+                    }, 3000);
+                } else {
+                    // Avanzar al siguiente nivel después de un breve tiempo
+                    setTimeout(() => {
+                        config.nivelActual++;
+                        document.getElementById("nivel").textContent = config.nivelActual;
+                        prepararNivel();
+                    }, 3000);
+                }
+            } else {
+                document.getElementById("mensaje").textContent = "¡Tiempo agotado! Inténtalo de nuevo.";
+                document.getElementById("iniciar-btn").style.display = "block";
+                document.getElementById("iniciar-btn").textContent = "Reintentar Nivel";
+            }
+        }
+
+        // Finalizar juego completo
+        function finalizarJuego() {
+            document.getElementById("final-screen").style.display = "flex";
+            document.getElementById("puntuacion-final").textContent = `Puntuación final: ${config.puntuacion}`;
+            document.getElementById("juego-container").style.display = "none";
+            document.getElementById("resultados-container").style.display = "none";
+            
+            // Lanzar confeti extra
+            lanzarConfeti();
+            setTimeout(() => {
+                lanzarConfeti();
+            }, 1000);
+        }
+
+        // Mostrar resultados del nivel
+        function mostrarResultadosNivel(aciertos, tiempoUtilizado, puntuacion) {
+            document.getElementById("aciertos-total").textContent = aciertos;
+            document.getElementById("tiempo-utilizado").textContent = tiempoUtilizado + "s";
+            document.getElementById("puntuacion-nivel").textContent = puntuacion;
+            document.getElementById("resultados-container").style.display = "block";
+            
+            // Generar gráfica de resultados
+            generarGraficaResultados();
+        }
+
+        // Generar gráfica de resultados
+        function generarGraficaResultados() {
+            const canvas = document.getElementById("grafica-resultados");
+            const ctx = canvas.getContext("2d");
+            
+            // Ajustar tamaño del canvas
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Si no hay resultados, mostrar mensaje
+            if (config.resultados.length === 0) {
+                ctx.fillStyle = "white";
+                ctx.font = "20px Arial";
+                ctx.textAlign = "center";
+                ctx.fillText("No hay datos para mostrar", canvas.width/2, canvas.height/2);
+                return;
+            }
+            
+            // Configuración de la gráfica
+            const padding = 40;
+            const maxAciertos = Math.max(...config.resultados.map(r => r.aciertos));
+            const maxTiempo = Math.max(...config.resultados.map(r => r.tiempoUtilizado));
+            const maxPuntuacion = Math.max(...config.resultados.map(r => r.puntuacion));
+            
+            const escalaX = (canvas.width - padding * 2) / Math.max(config.resultados.length - 1, 1);
+            const escalaAciertos = (canvas.height - padding * 2) / (maxAciertos || 1);
+            const escalaTiempo = (canvas.height - padding * 2) / (maxTiempo || 1);
+            const escalaPuntuacion = (canvas.height - padding * 2) / (maxPuntuacion || 1);
+            
+            // Dibujar ejes
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.5)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padding, padding);
+            ctx.lineTo(padding, canvas.height - padding);
+            ctx.lineTo(canvas.width - padding, canvas.height - padding);
+            ctx.stroke();
+            
+            // Dibujar líneas de la gráfica
+            // Aciertos (línea verde)
+            if (config.resultados.length > 1) {
+                ctx.strokeStyle = "#2effd2";
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                config.resultados.forEach((resultado, i) => {
+                    const x = padding + i * escalaX;
+                    const y = canvas.height - padding - (resultado.aciertos * escalaAciertos);
+                    
+                    if (i === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                });
+                ctx.stroke();
+            }
+            
+            // Tiempo utilizado (línea amarilla)
+            if (config.resultados.length > 1) {
+                ctx.strokeStyle = "#ffbe0b";
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                config.resultados.forEach((resultado, i) => {
+                    const x = padding + i * escalaX;
+                    const y = canvas.height - padding - (resultado.tiempoUtilizado * escalaTiempo);
+                    
+                    if (i === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                });
+                ctx.stroke();
+            }
+            
+            // Puntuación (línea rosa)
+            if (config.resultados.length > 1) {
+                ctx.strokeStyle = "#ff4d88";
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                config.resultados.forEach((resultado, i) => {
+                    const x = padding + i * escalaX;
+                    const y = canvas.height - padding - (resultado.puntuacion * escalaPuntuacion);
+                    
+                    if (i === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                });
+                ctx.stroke();
+            }
+            
+            // Dibujar puntos en la gráfica
+            config.resultados.forEach((resultado, i) => {
+                const x = padding + i * escalaX;
+                
+                // Punto para aciertos
+                ctx.fillStyle = "#2effd2";
+                ctx.beginPath();
+                ctx.arc(x, canvas.height - padding - (resultado.aciertos * escalaAciertos), 5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Punto para tiempo
+                ctx.fillStyle = "#ffbe0b";
+                ctx.beginPath();
+                ctx.arc(x, canvas.height - padding - (resultado.tiempoUtilizado * escalaTiempo), 5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Punto para puntuación
+                ctx.fillStyle = "#ff4d88";
+                ctx.beginPath();
+                ctx.arc(x, canvas.height - padding - (resultado.puntuacion * escalaPuntuacion), 5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Etiqueta del nivel
+                ctx.fillStyle = "white";
+                ctx.font = "12px Arial";
+                ctx.textAlign = "center";
+                ctx.fillText(`N${resultado.nivel}`, x, canvas.height - padding + 20);
+            });
+            
+            // Leyenda
+            ctx.font = "14px Arial";
+            ctx.textAlign = "left";
+            
+            ctx.fillStyle = "#2effd2";
+            ctx.fillText("Aciertos", canvas.width - 120, padding + 20);
+            
+            ctx.fillStyle = "#ffbe0b";
+            ctx.fillText("Tiempo (s)", canvas.width - 120, padding + 40);
+            
+            ctx.fillStyle = "#ff4d88";
+            ctx.fillText("Puntuación", canvas.width - 120, padding + 60);
+        }
+
+        // Efecto de confeti
+        function lanzarConfeti() {
+            const confetiContainer = document.getElementById("efecto-confeti");
+            confetiContainer.style.display = "block";
+            confetiContainer.innerHTML = "";
+            
+            const colores = [
+                "#6e44ff", "#ff4d88", "#2effd2", "#ffbe0b", "#fb5607", "#8338ec"
+            ];
+            
+            for (let i = 0; i < 100; i++) {
+                const confeti = document.createElement("div");
+                confeti.className = "confeti";
+                confeti.style.background = colores[Math.floor(Math.random() * colores.length)];
+                confeti.style.left = `${Math.random() * 100}%`;
+                confeti.style.animationDelay = `${Math.random() * 2}s`;
+                confeti.style.width = `${Math.random() * 10 + 5}px`;
+                confeti.style.height = `${Math.random() * 10 + 5}px`;
+                confetiContainer.appendChild(confeti);
+            }
+            
+            setTimeout(() => {
+                confetiContainer.style.display = "none";
+            }, 3000);
+        }
+    </script>
+    <script>
+    // (Tu configuración y funciones anteriores intactas, como iniciarJuego, prepararNivel, etc.)
+
+    // --- Aquí se agrega el guardado de estadísticas ---
+    function actualizarEstadisticasGlobales(aciertosNivel, erroresNivel, tiempoNivel, puntosNivel) {
+        let stats = JSON.parse(localStorage.getItem("estadisticas")) || {
+            globales: { tiempoTotal: 0, aciertosTotales: 0, erroresTotales: 0, puntosTotales: 0 },
+            porJuego: {
+                sopaLetras: { tiempo: 0, aciertos: 0, errores: 0, puntos: 0 },
+                laberinto: { tiempo: 0, aciertos: 0, errores: 0, puntos: 0 },
+                parejas:   { tiempo: 0, aciertos: 0, errores: 0, puntos: 0 },
+                analisis:  { tiempo: 0, aciertos: 0, errores: 0, puntos: 0 },
+                diferencias:{ tiempo: 0, aciertos: 0, errores: 0, puntos: 0 }
+            }
+        };
+
+        // Actualizar totales globales
+        stats.globales.tiempoTotal += tiempoNivel;
+        stats.globales.aciertosTotales += aciertosNivel;
+        stats.globales.erroresTotales += erroresNivel;
+        stats.globales.puntosTotales += puntosNivel;
+
+        // Actualizar estadísticas del juego “analisis” (Galaxia de Recuerdos)
+        let errores = config.imagenesSeleccionadas.length - aciertosNivel;
+        stats.porJuego.analisis.tiempo += tiempoNivel;
+        stats.porJuego.analisis.aciertos += aciertosNivel;
+        stats.porJuego.analisis.errores += errores;
+        stats.porJuego.analisis.puntos += puntosNivel;
+
+        localStorage.setItem("estadisticas", JSON.stringify(stats));
+    }
+
+    // --- Modificar finNivel para guardar estadísticas ---
+    function finNivel(exito) {
+        config.juegoActivo = false;
+        const tiempoUtilizado = Math.round((Date.now() - config.tiempoInicioSeleccion) / 1000);
+
+        if (exito) {
+            const aciertos = config.imagenesSeleccionadas.filter(img =>
+                config.imagenesParaMemorizar.includes(img)
+            ).length;
+
+            const tiempoRestante = 15 - tiempoUtilizado;
+            const bonoTiempo = Math.max(0, tiempoRestante);
+            const puntosBase = aciertos * 10;
+            const puntosNivel = (puntosBase + bonoTiempo) * config.nivelActual;
+            config.puntuacion += puntosNivel;
+            config.puntuacionNivel = puntosNivel;
+
+            // Guardar estadísticas en localStorage
+            const errores = config.imagenesSeleccionadas.length - aciertos;
+            actualizarEstadisticasGlobales(aciertos, errores, tiempoUtilizado, puntosNivel);
+
+            // Guardar resultados del nivel
+            config.resultados.push({
+                nivel: config.nivelActual,
+                aciertos: aciertos,
+                tiempoUtilizado: tiempoUtilizado,
+                puntuacion: puntosNivel
+            });
+
+            document.getElementById("puntuacion").textContent = `Puntuación Total: ${config.puntuacion}`;
+            document.getElementById("mensaje").textContent = "¡Nivel completado! 🎉";
+            lanzarConfeti();
+            mostrarResultadosNivel(aciertos, tiempoUtilizado, puntosNivel);
+
+            if (config.nivelActual >= config.nivelMaximo) {
+                setTimeout(() => finalizarJuego(), 3000);
+            } else {
+                setTimeout(() => {
+                    config.nivelActual++;
+                    document.getElementById("nivel").textContent = config.nivelActual;
+                    prepararNivel();
+                }, 3000);
+            }
+        } else {
+            document.getElementById("mensaje").textContent = "¡Tiempo agotado! Inténtalo de nuevo.";
+            document.getElementById("iniciar-btn").style.display = "block";
+            document.getElementById("iniciar-btn").textContent = "Reintentar Nivel";
+
+            // Guardar estadísticas de fallo
+            const errores = config.imagenesSeleccionadas.length;
+            actualizarEstadisticasGlobales(0, errores, tiempoUtilizado, 0);
+        }
+    }
+
+    // --- Modificar finalizarJuego para guardar estadísticas finales si queda algo ---
+    function finalizarJuego() {
+        document.getElementById("final-screen").style.display = "flex";
+        document.getElementById("puntuacion-final").textContent = `Puntuación final: ${config.puntuacion}`;
+        document.getElementById("juego-container").style.display = "none";
+        document.getElementById("resultados-container").style.display = "none";
+
+        // Lanzar confeti extra
+        lanzarConfeti();
+        setTimeout(() => { lanzarConfeti(); }, 1000);
+    }
+
+    // (El resto de tus funciones como generarGraficaResultados, lanzarConfeti, etc., permanecen igual)
+</script>
+</body>
+</html>

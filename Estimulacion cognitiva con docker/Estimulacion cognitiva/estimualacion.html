@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <!-- Definición del tipo de documento y configuración básica -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atención para pacientes de 5 a 13 años</title>
+    <style>
+           /* Estilos generales del cuerpo de la página */
+        body {
+            font-family: 'Arial', sans-serif; /* Fuente legible y moderna */
+            margin: 0; /* Elimina márgenes por defecto */
+            padding: 20px; /* Espaciado interno */
+            background-color: #f6f0ff; /* Color de fondo lila suave */
+
+            display: flex; /* Usa flexbox para centrar contenido */
+            justify-content: center;  /* Centra horizontalmente */
+            align-items: center; /* Centra verticalmente */
+
+            min-height: 100vh;  /* Altura mínima de toda la ventana */
+        }
+         /* Contenedor principal del menú */
+        .menu-container {
+            background: white; /* Fondo blanco para contraste */
+            border-radius: 10px; /* Bordes redondeados */
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);  /* Sombra sutil */
+            padding: 30px; /* Espaciado interno */
+            width: 90%; /* Ancho relativo a la pantalla */
+            max-width: 700px; /* Ancho máximo para pantallas grandes */
+            text-align: center;  /* Centra el texto */
+            position: relative; /* Posicionamiento relativo */
+        }
+          /* Estilo del título principal */
+        h1 {
+            color: #2c3e50; /* Color azul oscuro */
+            margin-bottom: 30px;  /* Espacio inferior */
+            font-size: 24px; /* Tamaño de fuente */
+        }
+        /* Grid para organizar los elementos del menú */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr; /* Tres columnas de igual tamaño */
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+         /* Estilo de cada elemento del menú */
+        .menu-item {
+            background: #4682b4;
+            color: rgb(15, 15, 15);
+            padding: 20px 10px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+         /* Efecto hover para elementos del menú */
+        .menu-item:hover {
+            background: #5f9ea0;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+          /* Estilo para el texto de rango de edad */
+        .age-range {
+            margin: 15px 0;
+            font-style: italic;
+            color: #696969;
+            font-size: 18px;
+        }
+        
+        .back-button {
+            background: #783ce7;
+            color: rgb(7, 7, 7);
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background 0.3s;
+            display: inline-block;
+            margin-top: 15px;
+        }
+         /* Estilo del botón de regreso */
+        .back-button:hover {
+            background: #c0392b;
+        }
+         /* Media query para dispositivos móviles */
+        @media (max-width: 600px) {
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Contenedor principal -->
+    <div class="menu-container">
+        <h1>Estimulacion Cognitiva</h1>
+         <!-- Grid con opciones de menú -->
+        <div class="menu-grid">
+            <a href="paciente 5 13.html" class="menu-item"> 🧒🏽paciente 5 a 13</a>
+            <a href="pacientes 14 17.html" class="menu-item"> 👦 pacientes 14 17</a>
+            <a href="evaluacion_cognitiva.html" class="menu-item"> 🧠 Evaluación Cognitiva</a>
+        </div>
+        
+        <div class="age-range">Estimulacion cognitiva</div>
+        
+  <!-- NOTA: El botón de regreso está comentado en el código original -->
+        <!-- <a href="#" class="back-button">Regresar</a> -->
+    </div>
+</body>
+</html>

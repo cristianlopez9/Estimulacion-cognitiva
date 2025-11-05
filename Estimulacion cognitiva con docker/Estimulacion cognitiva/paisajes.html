@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sonidos de los paisajes</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 3em;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            background: linear-gradient(to right, #1a936f, #88d498);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            padding: 10px;
+            position: relative;
+        }
+        
+        h1::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 4px;
+            background: linear-gradient(to right, #1a936f, #88d498);
+            border-radius: 2px;
+        }
+        
+        .paisajes-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .paisajes-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.12);
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .paisajes-card:hover {
+            transform: translateY(-15px) scale(1.03);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+        }
+        
+        .paisajes-img-container {
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .paisajes-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .paisajes-card:hover .paisajes-img {
+            transform: scale(1.1);
+        }
+        
+        .paisajes-name {
+            padding: 20px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #2c3e50;
+            background: white;
+            position: relative;
+            z-index: 2;
+        }
+        
+        audio {
+            width: 100%;
+            margin: 0;
+            border-radius: 0;
+            background: #f8f9fa;
+        }
+        
+        .paisajes-info {
+            padding: 15px;
+            background: white;
+            text-align: center;
+            font-size: 0.9em;
+            color: #7f8c8d;
+            border-top: 1px solid #eee;
+        }
+        
+        .paisajes-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(to right, #1a936f, #88d498);
+        }
+        
+        /* Efecto de brillo al pasar el mouse */
+        .paisajes-card:hover::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 70%);
+            pointer-events: none;
+        }
+        
+        /* Colores temáticos para cada tarjeta */
+        .bosque-card::before { background: linear-gradient(to right, #1a936f, #88d498); }
+        .playa-card::before { background: linear-gradient(to right, #00B4DB, #0083B0); }
+        .montana-card::before { background: linear-gradient(to right, #614385, #516395); }
+        .lluvia-card::before { background: linear-gradient(to right, #1a2980, #26d0ce); }
+        .rio-card::before { background: linear-gradient(to right, #4CA1AF, #C4E0E5); }
+        .selva-card::before { background: linear-gradient(to right, #56ab2f, #a8e063); }
+        .viento-card::before { background: linear-gradient(to right, #C9D6FF, #E2E2E2); }
+        .noche-card::before { background: linear-gradient(to right, #6a3093, #a044ff); }
+        .pajaros-card::before { background: linear-gradient(to right, #FFD700, #FFA500); }
+        .campo-card::before { background: linear-gradient(to right, #FF5F6D, #FFC371); }
+        .cascada-card::before { background: linear-gradient(to right, #4568DC, #B06AB3); }
+        .amanecer-card::before { background: linear-gradient(to right, #FF416C, #FF4B2B); }
+        
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            color: #7f8c8d;
+            font-style: italic;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        /* Animación de flotar */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .paisajes-card {
+            animation: float 4s ease-in-out infinite;
+        }
+        
+        .paisajes-card:hover {
+            animation: none;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .paisajes-container {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>🌳 Sonidos de los paisajes 🌬️</h1>
+    
+    <div class="paisajes-container">
+         <button onclick="window.history.back()" class="back-button">Estimulacion cognitiva</button>
+        <!-- canto pajaros -->
+        <div class="paisajes-card bosque-card">
+            <div class="paisajes-img-container">
+            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgWYcoBijtQjGdtYncZIawKsEkMA0o1MKqwhIQmX6NQlWf3WRNgQ_JQzXyDlOvXNHaJG5N-TSES4k4sflMwWecraGFkURndpJQRWqORgJ_f1v386ZYrcukCmITie3zmnb6TrikR-LPo4-UULPysGDO6yo6Oh_BnqGbPxSgRYrhqWgvkQcLmPnoAK3O228M/w228-h112/canto%20pajaro.jpeg" class="paisajes-img">
+            </div>
+            <div class="casa-name">🐦 canto de pajaros</div>
+            <audio src="cantonaturalpajaros.mp3" preload="none" controls></audio>
+            <div class="casa-info">El sonido  de canto de los pajaros</div>
+        </div>
+        <!-- mar -->
+        <div class="paisajes-card playa-card">
+            <div class="paisajes-img-container">
+              <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEijw7IA9hRHB7Xw7U82MbPbqqsrqQMCygtiyKynw6VHZuVDZ-vBeut8Imy78j5i2n9_lFxC-kYxVXydsUMxp_dLiPjI1dFMagDVPoi90BxeYZs6P_ISR5owMX8re5QSGLUHoNKOLz3xhwjSvL9gjxyOgaaFOGVQdF9poy9jSWijHbF5qqVTv_2YkHg7gFs/w281-h185/mar.webp" class="paisajes-img">
+            </div>
+            <div class="paisajes-name">🏖️  mar</div>
+            <audio src="mar.mp3" preload="none" controls></audio>
+            <div class="paisajes-info">sonido del mar</div>
+        </div>
+        
+        <!-- arroyo de la montaña -->
+        <div class="paisajes-card montana-card">
+            <div class="paisajes-img-container">
+              <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgQm-1209F-bnR1QpjBSb_1V7ZHMjG58ZQvvMxeEp3rNP793SaPT64zfCy2ZVJX6NbY0aznZnAPeHuHmebqr9de0TM14LN7hLpPfAbeNT9M3tH2b5jakzrY0hU9QJ1wrxGt5FKBEnrJjbOeAFoe5hfhHSTrWe2z9HQ90mA7OZ3rUNydcVopNKEruDmYrTQ/s686/arroyo%20monta%C3%B1a.jpg" class="paisajes-img">
+            </div>
+            <div class="paisajes-name">⛰️ arroyo de la montaña</div>
+            <audio src="arroyodelasmontañas.mp3" preload="none" controls></audio>
+            <div class="paisajes-info">El sonido del arroyo de la montaña</div>
+        </div>
+        
+        <!-- ramas del arbol -->
+        <div class="paisajes-card lluvia-card">
+            <div class="paisajes-img-container">
+              <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjD1VbL6kK_6IXePvwsQlR_co5gl_F2tIPnt0-uHGKCU64YnwMuA8Xj0SwWw1iX6XjE05X5FRBHEhU4QJir2IOP5l_ktxL0-AczZROou1JJH4TyWJhK31ejDctwl6Es0piZmqE_OMZQWPAaB1cAw6MRPiDOI7cC5CTOuVC7qxIrP_4ARxMjgYajEHgreVY/s1600/ramasarbol.jfif" class="paisajes-img">
+            </div>
+            <div class="paisajes-name">🌿 ramas de arbol</div>
+            <audio src="ramasdearbol.mp3" preload="none" controls></audio>
+            <div class="paisajes-info">El sonido relajante de la lluvia cayendo</div>
+        </div>
+        
+        <!-- Río -->
+        <div class="paisajes-card rio-card">
+            <div class="paisajes-img-container">
+              <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjwuyVDq7t_sUwqY389qscuvFNVRlSA9k4pzfkQf_3cVnSk5ZSCMreivICv0ilrYXTBQ6lBeABUBAvZGtdL1Nd6npybUqmtxwl-Fui1Urs7wDPuZfOjxgOSJq_Mi6IW4xuHXuOYNz1Jz48yScUeeDhLTUg_HMJGjRNoOo5LQicdKBxRqmPZ6r7nPHx-vXc/s660/rio.webp" class="paisajes-img">
+            </div>
+            <div class="paisajes-name">🌊 Río </div>
+            <audio src="rio.mp3" preload="none" controls></audio>
+            <div class="paisajes-info">El sonido del agua de un río corriendo sobre las piedras</div>
+        </div>
+        
+      <script>
+        // Efecto de sonido al hacer clic en las tarjetas
+        document.querySelectorAll('.paisajes-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const audio = this.querySelector('audio');
+                if (audio) {
+                    audio.play();
+                    
+                    // Efecto visual de "pulse"
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 300);
+                }
+            });
+        });
+        
+        // Pausar otros audios cuando se reproduce uno nuevo
+        document.querySelectorAll('audio').forEach(audio => {
+            audio.addEventListener('play', function() {
+                document.querySelectorAll('audio').forEach(otherAudio => {
+                    if (otherAudio !== audio && !otherAudio.paused) {
+                        otherAudio.pause();
+                        otherAudio.currentTime = 0;
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

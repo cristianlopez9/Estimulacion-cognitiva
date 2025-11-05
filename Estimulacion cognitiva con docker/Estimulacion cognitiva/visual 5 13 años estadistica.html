@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Estadísticas Generales</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f8fb;
+      padding: 20px;
+      margin: 0;
+    }
+    .container {
+      max-width: 900px;
+      margin: auto;
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    h1, h2 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 15px 0;
+    }
+    table, th, td {
+      border: 1px solid #ddd;
+    }
+    th, td {
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background-color: #4682b4;
+      color: white;
+    }
+    .back-button {
+      display: block;
+      margin: 20px auto;
+      padding: 10px 20px;
+      background-color: #4a6fa5;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .back-button:hover {
+      background-color: #3a5a80;
+    }
+    .error-highlight {
+      background-color: #ffebee;
+      font-weight: bold;
+    }
+    .debug-info {
+      background-color: #fff3cd;
+      padding: 10px;
+      border-radius: 5px;
+      margin: 10px 0;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📊 Estadísticas visual 5 a 13 años</h1>
+
+    <div class="debug-info" id="debugInfo">
+      <!-- Aquí se mostrará información de debug -->
+    </div>
+
+    <h2>Totales Globales</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Tiempo Total (seg)</th>
+          <th>Aciertos Totales</th>
+          <th>Errores Totales</th>
+          <th>Puntos Totales</th>
+        </tr>
+      </thead>
+      <tbody id="tablaGlobal">
+      </tbody>
+    </table>
+
+    <h2>Resultados por Juego</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Juego</th>
+          <th>Tiempo (seg)</th>
+          <th>Aciertos</th>
+          <th>Errores</th>
+          <th>Puntos</th>
+        </tr>
+      </thead>
+      <tbody id="tablaJuegos">
+      </tbody>
+    </table>
+
+    <button class="back-button" onclick="mostrarMenu()">⬅ Volver al menú</button>
+    <button class="back-button" onclick="limpiarEstadisticas()" style="background-color: #dc3545;">🗑️ Limpiar Estadísticas</button>
+  </div>
+
+  <script>
+    // Recuperar estadísticas desde localStorage O sessionStorage
+    function cargarEstadisticas() {
+      // Intentar cargar de localStorage primero, luego de sessionStorage
+      let stats = JSON.parse(localStorage.getItem("estadisticas")) ||
+                  JSON.parse(sessionStorage.getItem("estadisticas")) || {
+        globales: { tiempoTotal: 0, aciertosTotales: 0, erroresTotales: 0, puntosTotales: 0 },
+        porJuego: {
+          sopaLetras: { tiempo: 0, aciertos: 0, errores: 0, puntos: 0 },
+          laberinto: { tiempo: 0, aciertos: 0, errores: 0, puntos: 0 },
+          parejas:   { tiempo: 0, aciertos: 0, errores: 0, puntos: 0 },
+          analisis:  { tiempo: 0, aciertos: 0, errores: 0, puntos: 0 },
+          diferencias:{ tiempo: 0, aciertos: 0, errores: 0, puntos: 0 }
+        }
+      };
+
+      // Mostrar información de debug
+      mostrarDebugInfo(stats);
+
+      // Rellenar tabla global
+      let globalRow = `
+        <tr>
+          <td>${stats.globales.tiempoTotal}</td>
+          <td>${stats.globales.aciertosTotales}</td>
+          <td class="error-highlight">${stats.globales.erroresTotales}</td>
+          <td>${stats.globales.puntosTotales}</td>
+        </tr>`;
+      document.getElementById("tablaGlobal").innerHTML = globalRow;
+
+      // Rellenar tabla por juego
+      let juegosNombres = {
+        sopaLetras: "Sopa de Letras",
+        laberinto: "Laberinto Aladin",
+        parejas: "Parejas",
+        analisis: "Análisis de Imagen",
+        diferencias: "Encuentra Diferencias"
+      };
+
+      let rows = "";
+      for (let juego in stats.porJuego) {
+        let j = stats.porJuego[juego];
+        rows += `
+          <tr>
+            <td>${juegosNombres[juego]}</td>
+            <td>${j.tiempo}</td>
+            <td>${j.aciertos}</td>
+            <td class="error-highlight">${j.errores}</td>
+            <td>${j.puntos}</td>
+          </tr>`;
+      }
+      document.getElementById("tablaJuegos").innerHTML = rows;
+    }
+
+    // Función para mostrar información de debug
+    function mostrarDebugInfo(stats) {
+      const debugInfo = document.getElementById("debugInfo");
+      const fromLocal = localStorage.getItem("estadisticas");
+      const fromSession = sessionStorage.getItem("estadisticas");
+     
+      let debugHTML = `
+        <strong>Información de Debug:</strong><br>
+        - localStorage disponible: ${typeof(Storage) !== "undefined"}<br>
+        - Datos en localStorage: ${fromLocal ? "SÍ" : "NO"}<br>
+        - Datos en sessionStorage: ${fromSession ? "SÍ" : "NO"}<br>
+        - Fuente de datos: ${fromLocal ? "localStorage" : fromSession ? "sessionStorage" : "Valores por defecto"}
+      `;
+     
+      debugInfo.innerHTML = debugHTML;
+     
+      // También mostrar en consola para más detalles
+      console.log("🔍 DEBUG - Estadísticas cargadas:", stats);
+      console.log("🔍 DEBUG - Desde localStorage:", fromLocal);
+      console.log("🔍 DEBUG - Desde sessionStorage:", fromSession);
+    }
+
+    // Función para limpiar todas las estadísticas
+    function limpiarEstadisticas() {
+      if (confirm("¿Estás seguro de que quieres limpiar todas las estadísticas?")) {
+        localStorage.removeItem("estadisticas");
+        sessionStorage.removeItem("estadisticas");
+        alert("Estadísticas limpiadas. Recargando página...");
+        location.reload();
+      }
+    }
+
+    function mostrarMenu() {
+      window.history.back();
+    }
+
+    // Cargar estadísticas al iniciar la página
+    cargarEstadisticas();
+  </script>
+</body>
+</html>

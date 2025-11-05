@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>cuentos infantiles</title>
+    <style>
+        body { 
+            font-family: 'Georgia', serif; 
+            text-align: center; 
+            padding: 20px; 
+            background-color: #f5f0e4; 
+            color: #3a3226;
+            background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Laguna_de_Guatavita.jpg/800px-Laguna_de_Guatavita.jpg');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            background-blend-mode: overlay;
+        }
+        #contenido {
+            display: none;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        #cuento { 
+            font-size: 18px; 
+            margin: 30px auto; 
+            padding: 30px; 
+            border: 1px solid #8c7b6b; 
+            width: 80%; 
+            background: rgba(255, 250, 240, 0.9); 
+            line-height: 1.6;
+            text-align: justify;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            border-radius: 10px;
+        }
+        h1 {
+            color: #5d4a3a;
+            border-bottom: 2px solid #8c7b6b;
+            padding-bottom: 10px;
+            background: rgba(255, 250, 240, 0.7);
+            border-radius: 5px;
+            max-width: 600px;
+            margin: 20px auto;
+        }
+        button { 
+            font-size: 16px; 
+            margin: 15px; 
+            padding: 12px 25px; 
+            background-color: #8c7b6b;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background-color: #5d4a3a;
+            transform: scale(1.05);
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .leyenda {
+            font-style: italic;
+            color: #fff;
+            margin-top: 20px;
+            background: rgba(93, 74, 58, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+        .info-adicional {
+            font-size: 14px;
+            color: #5d4a3a;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        .botones-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        #btn-lectura {
+            font-size: 20px;
+            padding: 15px 30px;
+            margin-bottom: 30px;
+            background-color: #5d4a3a;
+        }
+        .imagen-cuento {
+            max-width: 300px;
+            max-height: 200px;
+            margin: 20px auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            display: block;
+        }
+        h2 {
+            color: #5d4a3a;
+            margin-top: 0;
+        }
+        #cargando {
+            display: none;
+            color: white;
+            background: rgba(0,0,0,0.7);
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px auto;
+            max-width: 200px;
+        }
+    </style>
+</head>
+<body>
+    <button onclick="window.history.back()" class="back-button">estimulacion cognitiva</button>
+    <button id="btn-lectura">Mostrar Cuento</button>
+    <div id="cargando">Cargando voces...</div>
+    
+    <div id="contenido">
+        <h1>Pinocho</h1>
+        <div id="cuento">Selecciona "Siguiente capítulo" para comenzar.</div>
+        
+        <div class="botones-container">
+            <button id="btn-anterior" disabled>⬅️ Anterior capítulo</button>
+            <button id="btn-escuchar">📢 Escuchar Relato</button>
+            <button id="btn-detener">⏹️ Detener Lectura</button>
+            <button id="btn-siguiente">➡️ Siguiente capítulo</button>
+        </div>
+    </div>
+    
+    <script>
+        const cuentos = [
+            {
+                titulo: "Pinocho",
+                texto: "Érase una vez un anciano carpintero llamado Gepeto que era muy feliz haciendo juguetes de madera para los niños de su pueblo. Un día, hizo una marioneta de una madera de pino muy especial y decidió llamarla Pinocho. En la noche, un hada azul llegó al taller del anciano carpintero.",
+                imagen: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ6d_Rdb6YVpthRRTVjZ12ICELuSDdFeZXt3g&s",
+                info: "Capítulo 1."
+            },
+            {
+                titulo: "Pinocho",
+                texto: "—Buen Gepeto —dijo mientras el anciano dormía—, has hecho a los demás tan felices, que mereces que tu deseo de ser padre se haga realidad. Sonriendo, el hada azul tocó la marioneta con su varita mágica.",
+                imagen: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSvs_3byc1mPhfaQhrLIqHdb413xJjSOFoNZw&s",
+                info: "Capítulo 2."
+            },
+            {
+                titulo: "Pinocho",
+                texto: "—¡Despierta, pequeña marioneta hecha de pino… despierta! ¡El regalo de la vida es tuyo! Y en un abrir y cerrar de ojos, el hada azul dio vida a Pinocho.",
+                imagen: "",
+                info: "Capítulo 3."
+            },
+            {
+                titulo: "Pinocho",
+                texto: "—Pinocho, si eres valiente, sincero y desinteresado, algún día serás un niño de verdad —dijo el hada azul—. Luego se volvió hacia un grillo llamado Pepe Grillo, que vivía en la alacena de Gepeto.",
+                imagen: "https://cdn.culturagenial.com/es/imagenes/pinocho-pelicula-cke.jpg?class=article",
+                info: "Capítulo 4."
+            },
+            {
+                titulo: "Pinocho",
+                texto: "—Pepe Grillo — dijo el hada azul—, debes ayudar a Pinocho. Serás su conciencia y guardián del conocimiento del bien y del mal. Al día siguiente, Gepeto envió con orgullo a su pequeño niño de madera a la escuela, pero como era tan pobre, tuvo que vender su abrigo para comprar los libros escolares: —Pinocho, Pepe Grillo te mostrará el camino —dijo Gepeto—. Por favor, no te distraigas y llega a la escuela a tiempo.",
+                imagen: "https://cloud10.todocoleccion.online/musica-fotos-postales/fot/2007/08/29/5761769.jpg",
+                info: "Capítulo 5."
+            },
+            {
+                titulo: "Pinocho",
+                texto: "Pinocho salió de casa, pero nunca llegó a la escuela. En cambio, decidió ignorar los consejos de Pepe Grillo y vender los libros para comprar un tiquete para el teatro de marionetas. Cuando Pinocho comenzó a bailar con las marionetas, el titiritero sorprendido con las habilidades del niño de madera, le preguntó si quería unirse a su espectáculo de marionetas. Pinocho aceptó alegremente. Sin embargo, las intenciones del malvado titiritero eran muy diferentes; su plan era hacerse rico con la única marioneta con vida en el mundo. De inmediato, encerró a Pinocho y a Pepe Grillo en una jaula. Fue entonces que Pinocho reconoció su error y comenzó a llorar. El hada azul apareció de la nada..",
+                imagen: "https://www.chiquipedia.com/images/cuento-popular-infantil-pinocho.jpg",
+                info: "Capítulo 6."
+            },
+            {
+                titulo: "Pinocho",
+                texto: "Aunque el hada azul conocía las razones por las cuales Pinocho se encontraba atrapado, aun así, le preguntó: 'Pinocho, ¿por qué estás en esta jaula?' Pero Pinocho no quiso contarle la verdad, entonces algo extraño sucedió. Su nariz comenzó a crecer más y más. Cuanto más hablaba, más crecía. 'Cada vez que digas una mentira, tu nariz crecerá' — dijo el hada azul. 'Por favor, haz que se detenga' —dijo Pinocho— 'prometo no mentir de nuevo'. Al día siguiente, camino a la escuela, Pinocho conoció a un niño:",
+                imagen: "https://i.pinimg.com/736x/4f/0f/fa/4f0ffab5c22ce1cd577744ada4f544eb.jpg",
+                info: "Capítulo 7."
+            },
+            {
+                titulo: "Pinocho",
+                texto: "'Ven conmigo al País de los Juguetes. ¡En este lugar todos los días son vacaciones!' —dijo el niño con emoción—. 'Hay juguetes y golosinas y lo mejor de todo, ¡no tienes que ir a la escuela!' Olvidando nuevamente los consejos del hada azul y Pepe Grillo, Pinocho salió corriendo con el niño al País de los Juguetes. Al llegar, se divirtió muchísimo jugando y comiendo golosinas. De pronto, las orejas de Pinocho y los otros niños del País de los Juguetes comenzaron a hacerse muy largas. Por no querer ir a la escuela, ¡se estaban convirtiendo en burros! Convertidos en burros, Pinocho y los niños llegaron a un circo. El maestro de ceremonias hizo que Pinocho trabajara para el circo sin descanso. Allí, Pinocho se lastimó la pierna mientras hacía trucos. Enojado, el maestro de ceremonias lo tiró al mar junto con Pepe Grillo.",
+                imagen: "https://cuentos.gratis/wp-content/uploads/pinocchio-burro.jpg",
+                info: "Capítulo 8."
+            },
+            {
+                titulo: "Pinocho",
+                texto: "'En el agua, el hechizo se rompió y Pinocho volvió a su forma de marioneta, pero una ballena que nadaba cerca abrió su enorme boca y se lo tragó entero. En la oscuridad del estómago de la ballena, Pinocho lloró mientras que Pepe Grillo intentaba consolarlo. Fue en ese momento que vio a Gepeto en su bote: —Hijo mío, te estaba buscando por tierra y mar cuando la ballena me tragó. ¡Estoy tan contento de haberte encontrado! —dijo Gepeto. Los dos se abrazaron encantados. —De ahora en adelante seré bueno y responsable—, prometió Pinocho entre lágrimas..",
+                imagen: "https://nihilnovum.wordpress.com/wp-content/uploads/2010/12/pescecane2.jpg",
+                info: "Capítulo 9."
+            },
+            {
+                titulo: "Pinocho",
+                texto: "'Aprovechando que la ballena dormía, Gepeto, Pinocho y Pepe Grillo prendieron una fogata dentro de ella y saltaron de su enorme boca cuando el fuego la hizo estornudar. Luego, navegaron hasta llegar a casa. Pero Gepeto cayó enfermo, Pinocho lo alimentó y cuidó con mucho esmero y dedicación.",
+                imagen: "https://i.pinimg.com/236x/b7/2b/4b/b72b4bd2beb8445b58ecd54cad03f705.jpg",
+                info: "Capítulo 10."
+            },
+            {
+                titulo: "Pinocho",
+                texto: "'—Papá, iré a la escuela y trabajaré mucho para llenarte de orgullo— dijo Pinocho. Cumpliendo su promesa, Pinocho estudió mucho en la escuela. Entonces un día sucedió algo maravilloso. El hada azul apareció y le dijo: —Pinocho, eres valiente, sincero y tienes un corazón bondadoso y desinteresado, mereces convertirte en un niño de verdad. Y fue así como el niño de madera se convirtió en un niño de verdad. Gepeto y Pinocho vivieron felices para siempre..",
+                imagen: "https://tse4.mm.bing.net/th/id/OIP.HbGx6KPeWVVxrknVIAIuXAHaEK?rs=1&pid=ImgDetMain&o=7&rm=3",
+                info: "Capítulo 11."
+            }
+        ];
+        
+        let indice = 0;
+        let speech = null;
+        let voicesLoaded = false;
+        
+        // Cargar voces cuando estén disponibles
+        function cargarVoces() {
+            const voces = window.speechSynthesis.getVoices();
+            if (voces.length > 0) {
+                voicesLoaded = true;
+                document.getElementById('cargando').style.display = 'none';
+            } else {
+                setTimeout(cargarVoces, 100);
+            }
+        }
+        
+        // Inicializar la carga de voces
+        window.speechSynthesis.onvoiceschanged = cargarVoces;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Intentar cargar voces inmediatamente
+            cargarVoces();
+            
+            // Configurar event listeners
+            document.getElementById('btn-lectura').addEventListener('click', function() {
+                const contenido = document.getElementById('contenido');
+                const btn = document.getElementById('btn-lectura');
+                
+                if (contenido.style.display === 'none' || contenido.style.display === '') {
+                    contenido.style.display = 'block';
+                    btn.textContent = 'Ocultar Cuento';
+                    mostrarCuentoActual();
+                } else {
+                    contenido.style.display = 'none';
+                    btn.textContent = 'Mostrar Cuento';
+                    detenerLectura();
+                }
+            });
+            
+            document.getElementById('btn-escuchar').addEventListener('click', function() {
+                if (!voicesLoaded) {
+                    document.getElementById('cargando').style.display = 'block';
+                    setTimeout(() => {
+                        if (voicesLoaded) {
+                            leerCuento();
+                            document.getElementById('cargando').style.display = 'none';
+                        } else {
+                            alert("Las voces aún no están disponibles. Por favor, intente nuevamente.");
+                            document.getElementById('cargando').style.display = 'none';
+                        }
+                    }, 1000);
+                } else {
+                    leerCuento();
+                }
+            });
+            
+            document.getElementById('btn-detener').addEventListener('click', detenerLectura);
+            document.getElementById('btn-siguiente').addEventListener('click', siguienteCuento);
+            document.getElementById('btn-anterior').addEventListener('click', anteriorCuento);
+            
+            // Mostrar el primer cuento (aunque esté oculto)
+            mostrarCuentoActual();
+        });
+        
+        function mostrarCuentoActual() {
+            let historia = cuentos[indice];
+            let contenidoHTML = `
+                <h2>${historia.titulo}</h2>
+                ${historia.imagen ? `<img src="${historia.imagen}" alt="${historia.titulo}" class="imagen-cuento">` : ''}
+                <p>${historia.texto}</p>
+                ${historia.info ? `<p class="info-adicional">${historia.info}</p>` : ''}
+            `;
+            
+            document.getElementById("cuento").innerHTML = contenidoHTML;
+            
+            // Actualizar estado de los botones
+            document.getElementById("btn-anterior").disabled = indice === 0;
+            document.getElementById("btn-siguiente").disabled = indice === cuentos.length - 1;
+        }
+        
+        function leerCuento() {
+            detenerLectura(); // Detener cualquier lectura previa
+            
+            let texto = cuentos[indice].titulo + ". " + cuentos[indice].texto;
+            if (cuentos[indice].info) {
+                texto += ". " + cuentos[indice].info;
+            }
+            
+            speech = new SpeechSynthesisUtterance(texto);
+            speech.lang = "es-ES";
+            speech.rate = 0.9;
+            speech.pitch = 0.95;
+            
+            const voices = window.speechSynthesis.getVoices();
+            const vozPreferida = voices.find(voice => 
+                voice.lang === "es-ES" || voice.lang.startsWith("es-"));
+            
+            if (vozPreferida) {
+                speech.voice = vozPreferida;
+            } else if (voices.length > 0) {
+                // Usar la primera voz disponible si no hay una en español
+                speech.voice = voices[0];
+            }
+            
+            window.speechSynthesis.speak(speech);
+        }
+        
+        function detenerLectura() {
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+        }
+        
+        function siguienteCuento() {
+            if (indice < cuentos.length - 1) {
+                indice++;
+                mostrarCuentoActual();
+                detenerLectura();
+            }
+        }
+        
+        function anteriorCuento() {
+            if (indice > 0) {
+                indice--;
+                mostrarCuentoActual();
+                detenerLectura();
+            }
+        }
+    </script>
+</body>
+</html>

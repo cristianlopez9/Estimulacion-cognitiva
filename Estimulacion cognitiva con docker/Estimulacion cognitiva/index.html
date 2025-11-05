@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Registro</title>
+    <meta charset="UTF-8">
+    <style>
+         /* Estilos generales del cuerpo */
+        body {
+            font-family: Arial, sans-serif;  /* Fuente básica y legible */
+            max-width: 600px; /* Ancho máximo para mejor legibilidad */
+            margin: 0 auto; /* Centra el contenido horizontalmente */
+            padding: 20px; /* Espaciado interno */
+            background-color: #03d9ff; /* Color de fondo azul claro */
+        }
+         /* Estilo del título principal */
+        h1 {
+            color: #000000;  /* Color negro */
+            text-align: center; /* Centrado */
+            margin-bottom: 30px; /* Espacio inferior */
+        }
+         /* Contenedor para cada campo del formulario */
+        .form-group {
+            margin-bottom: 20px; /* Espacio entre campos */
+        }
+        /* Estilo de las etiquetas */
+        label {
+            display: block; /* Ocupa toda la línea */
+            margin-bottom: 8px; /* Espacio debajo de la etiqueta */
+            font-weight: bold; /* Texto en negrita */
+            color: #000000;
+        }
+          /* Estilos comunes para inputs y slcon de datos */
+        input[type="text"], 
+        input[type="email"], 
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #1092e9;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+         /* Estilo del botón de envío */
+        button {
+            background-color: #dcecea;
+            color: rgb(0, 0, 0);
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            transition: background-color 0.3s;
+            margin-top: 10px; /* Añadido para un mejor espaciado */
+        }
+        /* Efecto hover del botón */
+        button:hover {
+            background-color: #0d68cf;
+        }
+         /* Contenedor de mensajes (éxito/error) */
+        .message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            display: none;
+            font-size: 16px;
+        }
+        /* Estilo para mensajes de éxito */
+        .success {
+            background-color: #0505053a;
+            color: #000000;
+            border: 1px solid #7832b9;
+            display: block;
+        }
+         /* Estilo para mensajes de error */
+        .error {
+            background-color: #150980e7;
+            color: #11b1b1;
+            border: 1px solid #91176c;
+            display: block;
+        }
+        /* Diseño de dos columnas para campos relacionados */
+        .two-columns {
+            display: flex;
+            gap: 20px;
+        }
+         /* Cada columna dentro del diseño de dos columnas */
+        .two-columns > div {
+            flex: 1;
+        }
+        /* Enlace para ver datos existentes */
+        .view-data {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #35910ba4;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        /* Efecto hover para el enlace */
+        .view-data:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <h1>Registro</h1>
+    <!-- Formulario principal -->
+    <form id="registroForm">
+        <div class="form-group">
+             <!-- Campo para nombres -->
+            <label for="nombre">Nombres:</label>
+            <input type="text" id="nombre" name="nombre" required>
+        </div>
+
+        <div class="form-group">
+            <label for="usuario">Usuario:</label>
+            <input type="text" id="usuario" name="usuario" required>
+        </div>
+   <!-- Contenedor de dos columnas para contraseñas -->
+        <div class="two-columns">
+ <!-- Campo para contraseña -->
+        <div class="form-group">
+            <label for="Contraseña">Contraseña:</label>
+            <input type="password" id="clave" name="clave" required>
+        </div>
+ <!-- Campo para repetir contraseña -->
+        <div class="form-group">
+            <label for="Contraseña">Repetir Contraseña:</label>
+            <input type="password" id="repetir_clave" name="repetir_clave" required>
+        </div>
+
+        </div>    
+  <!-- Campo para tarjeta de identidad -->
+        <div class="form-group">
+            <label for="tarjeta_identidad">Tarjeta de identidad:</label>
+            <input type="text" id="tarjeta_identidad" name="tarjeta_identidad" required>
+        </div>
+<!-- Campo para fecha de nacimiento -->
+       <div class="form-group">
+            <label for="fecha_nacimiento">Fecha de Nacimiento:</label>
+            <input type="date" id="fecha_nacimiento" name="fecha_nacimiento" required>
+        </div>
+<!-- Campo para celular del acudiente -->
+        <div class="form-group">
+            <label for="celular">Celular acudiente:</label>
+            <input type="text" id="celular" name="celular" required>
+        </div>
+ <!-- Campo para nombre del acudiente -->
+        <div class="form-group">
+            <label for="acudiente">Nombre acudiente:</label>
+            <input type="text" id="acudiente" name="acudiente" required>
+        </div>      
+<!-- Botón de envío del formulario -->
+        <button type="submit">Guardar Registro</button>
+          <!-- Enlace para usuarios que ya tienen cuenta -->
+        <a href="login.html"><i class="fas fa-create"></i> ya tienes cuenta</a>
+    </form>
+
+    <div id="message" class="message"></div>
+    
+    <!--a href="listar_pacientes.php" class="view-data">Ver todos los registros</a-->
+
+    <script>
+        document.getElementById('registroForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const messageDiv = document.getElementById('message');
+            
+            fetch('procesoformulario.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                // Verificar si la respuesta es JSON válida
+                if (!response.ok) {
+                    throw new Error('Network response was not ok ' + response.statusText);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if(data.success) {
+                    messageDiv.className = 'message success';
+                    messageDiv.textContent = data.message;
+                    document.getElementById('registroForm').reset();
+                    
+                    // *** ESTA ES LA LÓGICA CLAVE PARA LA REDIRECCIÓN ***
+                    if (data.redirect) {
+                        // Opcional: Dar un pequeño retraso para que el usuario vea el mensaje de éxito
+                        setTimeout(() => {
+                            window.location.href = data.redirect;
+                        }, 1500); // Redirige después de 1.5 segundos
+                    }
+                } else {
+                    messageDiv.className = 'message error';
+                    messageDiv.textContent = data.message;
+                }
+            })
+            .catch(error => {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Error al conectar con el servidor o procesar la respuesta: ' + error.message;
+                console.error('Fetch error:', error); // Esto es crucial para la depuración
+            });
+        });
+    </script>
+</body>
+</html>

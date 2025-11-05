@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Busca la pareja correcta</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: #f5f5f5;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+      /* Estilos del juego */
+    .item {
+      width: 100px;
+      height: 100px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border: 2px solid #000;
+      cursor: pointer;
+      background-color: white;
+      font-size: 40px;
+      transition: all 0.3s;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+      /* Estado cuando se encuentra una pareja correcta */
+    .matched {
+      background-color: lightgreen;
+      transform: scale(0.95);
+    }
+     /* Este muestra cuando la  pareja incorrecta */
+    .incorrect {
+      background-color: #ff6b6b !important;
+    }
+    /* aca muestra el elemneto esta selecionado */
+    .selected {
+      background-color: #4dabf7;
+    }
+    /* este botnlo hace es devolver el menu */
+    .back-button {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      padding: 10px 15px;
+      background-color: #4a6fa5;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    /* Es el contenedor del control del juego */
+    .controls {
+      margin: 20px 0;
+    }
+    /* son los estilos generales para los botones */
+    button {
+      padding: 10px 20px;
+      background-color: #4a6fa5;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 0 10px;
+      transition: background-color 0.3s;
+    }
+    button:hover {
+      background-color: #3a5a80;
+    }
+    /* son los estilos del temporizador */
+    .timer {
+      font-size: 24px;
+      font-weight: bold;
+      margin: 20px 0;
+      color: #333;
+    }
+    /* son los estilos para mostra el puntaje */
+    .score-display {
+      font-size: 20px;
+      margin: 15px 0;
+      color: #333;
+    }
+    /* son contenedores para los resulatados finales */
+    .results {
+      margin-top: 30px;
+      padding: 20px;
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+      display: none;
+    }
+    /* son los contedores de los graficos de resultados */
+    .chart-container {
+      width: 100%;
+      height: 300px;
+      margin-top: 20px;
+    }
+    /* Es la inforamacion del juego durante la partida */
+    .game-info {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin: 20px 0;
+    }
+    /* son los elementos individuales de la informacion */
+    .info-item {
+      background-color: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    /* son los estilos del parrafo */
+    h1 {
+      color: #333;
+    }
+    p {
+      color: #666;
+    }
+    /* Grid lo que hace es mostrar la estadisticas */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin: 20px 0;
+    }
+    /* son las tarajetas individuales de las estadisticas */
+    .stat-card {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    /* son las Variante para estadísticas positivas */
+    .stat-card.good {
+      border-left: 4px solid #4CAF50;
+    }
+      /* son las  Variante para estadísticas negativas */
+    .stat-card.bad {
+      border-left: 4px solid #ff6b6b;
+    }
+    /* es un Valor numérico en las estadísticas */
+    .stat-value {
+      font-size: 24px;
+      font-weight: bold;
+      margin: 5px 0;
+    }
+     /* es una Etiqueta descriptiva en las estadísticas */
+    .stat-label {
+      font-size: 14px;
+      color: #666;
+    }
+     /* es un Mensaje final del juego */
+    .final-message {
+      font-size: 24px;
+      font-weight: bold;
+      margin: 20px 0;
+      padding: 15px;
+      border-radius: 10px;
+      background-color: #e3f2fd;
+    }
+     /*  son las Variante para mensaje de éxito */
+    .success {
+      background-color: #e8f5e8 !important;
+      color: #2e7d32;
+    }
+    /* son las Variante para mensaje de advertencia */
+    .warning {
+      background-color: #fff3e0 !important;
+      color: #ef6c00;
+    }
+  </style>
+</head>
+<body>
+   <!-- Botón para volver al menú principal -->
+  <button onclick="window.history.back()" class="back-button">volver menu</button>
+ <!-- Controles principales del juego -->
+  <div class="controls">
+    <button onclick="startGame()">Iniciar Juego</button>
+    <button onclick="finalizarJuego()" id="finalizarBtn">🏁 Finalizar Juego</button>
+    <button onclick="resetGame()" id="resetBtn" disabled>Reiniciar</button>
+  </div>
+  <!-- Temporizador del juego -->
+  <div class="timer" id="timer">Tiempo: 00:00</div>
+  <!-- Información en tiempo real del juego -->
+  <div class="game-info">
+    <div class="info-item">
+      <h3>Puntaje</h3>
+      <div id="score">0</div>
+    </div>
+    <div class="info-item">
+      <h3>Aciertos</h3>
+      <div id="correctMatches">0/8</div>
+    </div>
+    <div class="info-item">
+      <h3>Errores</h3>
+      <div id="incorrectMatches">0</div>
+    </div>
+  </div>
+<!-- Contenedor principal del juego (se muestra al iniciar) -->
+  <div id="gameContainer" style="display:none;">
+    <h1>Busca la pareja correcta</h1>
+    <p>Haz clic en un animal y luego en su sombra correspondiente.</p>
+    <div class="container" id="game"></div>
+  </div>
+  <!-- Sección los resultados que se  muestra al finalizar -->
+  <div class="results" id="results">
+    <h2>📊 Resultados del Juego</h2>
+     <!--  muestra el desempeño final personalizado segun el desempeño -->
+    <div class="final-message" id="finalMessage">
+      ¡Juego Terminado!
+    </div>
+    <!-- el  Grid  muestra las  estadísticas finales -->
+    <div class="stats-grid">
+      <div class="stat-card good">
+        <div class="stat-label">Aciertos</div>
+        <div class="stat-value" id="finalCorrect">0</div>
+        <div>de 8 parejas</div>
+      </div>
+      <div class="stat-card bad">
+        <div class="stat-label">Errores</div>
+        <div class="stat-value" id="finalIncorrect">0</div>
+        <div>intentos fallidos</div>
+      </div>
+      <div class="stat-card good">
+        <div class="stat-label">Puntaje Final</div>
+        <div class="stat-value" id="finalScore">0</div>
+        <div>puntos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tiempo Utilizado</div>
+        <div class="stat-value" id="finalTime">00:00</div>
+        <div>minutos:segundos</div>
+      </div>
+    </div>
+<!-- Gráfico de resultados -->
+    <div class="chart-container">
+      <canvas id="resultsChart"></canvas>
+    </div>
+     <!-- Botón para jugar nuevamente -->
+    <button onclick="playAgain()">🔄 Jugar de Nuevo</button>
+  </div>
+<!-- Biblioteca para gráficos -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    // Array de animales con sus emojis y "sombras" (en este caso son iguales)
+    const animals = [
+      { name: "Gato", img: "🐱", shadow: "🐱" },
+      { name: "Perro", img: "🐶", shadow: "🐶" },
+      { name: "Conejo", img: "🐰", shadow: "🐰" },
+      { name: "León", img: "🦁", shadow: "🦁" },
+      { name: "Tigre", img: "🐯", shadow: "🐯" },
+      { name: "Elefante", img: "🐘", shadow: "🐘" },
+      { name: "Mono", img: "🐵", shadow: "🐵" },
+      { name: "Panda", img: "🐼", shadow: "🐼" }
+    ];
+// Variables de estado del juego
+    let selections = [];
+    let gameStarted = false;
+    let timerInterval;
+    let seconds = 0;
+    let score = 0;
+    let correctMatches = 0;
+    let incorrectMatches = 0;
+    let gameHistory = [];
+    let juegoTerminado = false;
+/**
+     * Inicia una nueva partida del juego
+     * Reinicia todas las variables de estado y muestra el tablero
+     */
+    function startGame() {
+      document.getElementById("gameContainer").style.display = "block";
+      document.getElementById("results").style.display = "none";
+      document.getElementById("resetBtn").disabled = false;
+      document.getElementById("finalizarBtn").disabled = false;
+ // Reiniciar variables de estado
+      selections = [];
+      seconds = 0;
+      score = 0;
+      correctMatches = 0;
+      incorrectMatches = 0;
+      juegoTerminado = false;
+// Actualizar displays
+      updateScoreDisplay();
+      updateTimerDisplay();
+// Iniciar temporizador
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(updateTimer, 1000);
+// Crear el tablero de juego
+createGame();
+      gameStarted = true;
+    }
+/**
+     * Reinicia el juego actual
+     * Solo funciona si el juego ya ha comenzado
+     */
+    function resetGame() {
+      if (gameStarted) {
+        clearInterval(timerInterval);
+        startGame();
+      }
+    }
+
+    // NUEVA FUNCIÓN: Finalizar juego manualmente
+    function finalizarJuego() {
+      if (!gameStarted || juegoTerminado) return;
+     
+      if (confirm("¿Estás seguro de que quieres finalizar el juego?")) {
+        endGame();
+      }
+    }
+/**
+     * Actualiza el temporizador cada segundo
+     * Incrementa los segundos y actualiza el display
+     */
+    function updateTimer() {
+      if (!juegoTerminado) {
+        seconds++;
+        updateTimerDisplay();
+      }
+    }
+ /**
+     * Actualiza el display del temporizador
+     * Formatea el tiempo en minutos:segundos
+     */
+    function updateTimerDisplay() {
+      let minutes = Math.floor(seconds / 60);
+      let remainingSeconds = seconds % 60;
+      document.getElementById("timer").textContent =
+        `Tiempo: ${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+    }
+/**
+     * Actualiza los displays de puntaje, aciertos y errores
+     */
+    function updateScoreDisplay() {
+      document.getElementById("score").textContent = score;
+      document.getElementById("correctMatches").textContent = `${correctMatches}/8`;
+      document.getElementById("incorrectMatches").textContent = incorrectMatches;
+    }
+ /**
+     * Crea el tablero de juego mezclando las tarjetas
+     */
+    function createGame() {
+      let gameContainer = document.getElementById("game");
+      gameContainer.innerHTML = "";
+      let shuffledItems = [...animals, ...animals.map(a => ({ name: a.name, img: a.shadow }))];
+      shuffledItems.sort(() => Math.random() - 0.5);
+// Crear elementos HTML para cada tarjeta
+      shuffledItems.forEach(item => {
+         // Crear array con animales y sus sombras, luego mezclar
+        let div = document.createElement("div");
+        div.classList.add("item");
+        div.textContent = item.img;
+        div.dataset.name = item.name;
+        div.addEventListener("click", selectItem);
+        gameContainer.appendChild(div);
+      });
+    }
+ /**
+     * Maneja la selección de una tarjeta
+     * Comprueba si se forma una pareja válida
+     */
+    function selectItem() {
+      if (!gameStarted || juegoTerminado || this.classList.contains("matched") || this.classList.contains("selected")) return;
+
+      this.classList.add("selected");
+      selections.push(this);
+ // Cuando se seleccionan 2 tarjetas, verificar si son pareja
+      if (selections.length === 2) {
+        if (selections[0].dataset.name === selections[1].dataset.name) {
+          selections.forEach(el => {
+            el.classList.add("matched");
+            el.classList.remove("selected");
+          });
+ // Actualizar contadores y puntaje
+          correctMatches++;
+          let basePoints = 100;
+          let timeBonus = Math.max(0, 500 - (seconds * 10));
+          let matchPoints = basePoints + timeBonus;
+          score += matchPoints;
+
+          updateScoreDisplay();
+
+          // Verificar si se completó el juego
+          if (correctMatches === animals.length) {
+            setTimeout(() => {
+              endGame();
+            }, 500);
+          }
+        } else {
+          // Pareja incorrecta
+          selections.forEach(el => el.classList.add("incorrect"));
+          incorrectMatches++;
+          score = Math.max(0, score - 50);
+          updateScoreDisplay();
+// Pareja incorrecta
+          setTimeout(() => {
+            selections.forEach(el => {
+              el.classList.remove("selected", "incorrect");
+            });
+          }, 1000);
+        }
+        selections = [];
+      }
+    }
+ /**
+     * Finaliza el juego y muestra los resultados
+     */
+    function endGame() {
+      if (juegoTerminado) return;
+     
+      juegoTerminado = true;
+      gameStarted = false;
+      clearInterval(timerInterval);
+
+      // Determinar mensaje final según el desempeño
+      let mensajeFinal = "";
+      let claseMensaje = "";
+     
+      if (correctMatches === animals.length) {
+        mensajeFinal = "🎉 ¡Excelente! Encontraste todas las parejas";
+        claseMensaje = "success";
+      } else if (correctMatches >= animals.length / 2) {
+        mensajeFinal = "👍 ¡Buen trabajo! Encontraste la mayoría de las parejas";
+        claseMensaje = "success";
+      } else if (correctMatches > 0) {
+        mensajeFinal = "😊 ¡Sigue practicando! Encontraste algunas parejas";
+        claseMensaje = "warning";
+      } else {
+        mensajeFinal = "💪 ¡No te rindas! Sigue intentándolo";
+        claseMensaje = "warning";
+      }
+
+      document.getElementById("finalMessage").textContent = mensajeFinal;
+      document.getElementById("finalMessage").className = "final-message " + claseMensaje;
+
+      gameHistory.push({
+        score,
+        correctMatches,
+        incorrectMatches,
+        time: seconds,
+        date: new Date().toLocaleString()
+      });
+
+      // Actualizar resultados en pantalla
+      document.getElementById("finalScore").textContent = score;
+      document.getElementById("finalCorrect").textContent = correctMatches;
+      document.getElementById("finalIncorrect").textContent = incorrectMatches;
+
+      let minutes = Math.floor(seconds / 60);
+      let remainingSeconds = seconds % 60;
+      document.getElementById("finalTime").textContent =
+        `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+
+      document.getElementById("gameContainer").style.display = "none";
+      document.getElementById("results").style.display = "block";
+      document.getElementById("finalizarBtn").disabled = true;
+
+      showChart();
+      guardarEstadisticasParejas();
+    }
+
+    // FUNCIÓN CORREGIDA PARA GUARDAR ESTADÍSTICAS
+    function guardarEstadisticasParejas() {
+      console.log("🔧 Iniciando guardado de estadísticas...");
+     
+      // Obtener estadísticas actuales
+      let stats = JSON.parse(localStorage.getItem("estadisticas")) ||
+                  JSON.parse(sessionStorage.getItem("estadisticas")) || {
+        globales: { tiempoTotal: 0, aciertosTotales: 0, erroresTotales: 0, puntosTotales: 0 },
+        porJuego: {
+          sopaLetras: { tiempo: 0, aciertos: 0, errores: 0, puntos: 0 },
+          laberinto: { tiempo: 0, aciertos: 0, errores: 0, puntos: 0 },
+          parejas: { tiempo: 0, aciertos: 0, errores: 0, puntos: 0 },
+          analisis: { tiempo: 0, aciertos: 0, errores: 0, puntos: 0 },
+          diferencias: { tiempo: 0, aciertos: 0, errores: 0, puntos: 0 }
+        }
+      };
+
+      console.log("📊 ANTES de guardar:");
+      console.log("- Errores totales:", stats.globales.erroresTotales);
+      console.log("- Errores en Parejas:", stats.porJuego.parejas.errores);
+      console.log("- Errores actuales del juego:", incorrectMatches);
+
+      // ACTUALIZAR ESTADÍSTICAS - ESTAS LÍNEAS SON CLAVE
+      stats.globales.tiempoTotal = Number(stats.globales.tiempoTotal) + Number(seconds);
+      stats.globales.aciertosTotales = Number(stats.globales.aciertosTotales) + Number(correctMatches);
+      stats.globales.erroresTotales = Number(stats.globales.erroresTotales) + Number(incorrectMatches);
+      stats.globales.puntosTotales = Number(stats.globales.puntosTotales) + Number(score);
+
+      stats.porJuego.parejas.tiempo = Number(stats.porJuego.parejas.tiempo) + Number(seconds);
+      stats.porJuego.parejas.aciertos = Number(stats.porJuego.parejas.aciertos) + Number(correctMatches);
+      stats.porJuego.parejas.errores = Number(stats.porJuego.parejas.errores) + Number(incorrectMatches);
+      stats.porJuego.parejas.puntos = Number(stats.porJuego.parejas.puntos) + Number(score);
+
+      console.log("📊 DESPUÉS de guardar:");
+      console.log("- Errores totales:", stats.globales.erroresTotales);
+      console.log("- Errores en Parejas:", stats.porJuego.parejas.errores);
+
+      // Guardar en AMBOS almacenamientos
+      try {
+        localStorage.setItem("estadisticas", JSON.stringify(stats));
+        console.log("✅ Guardado en localStorage");
+      } catch (e) {
+        console.warn("❌ Error con localStorage:", e);
+      }
+     
+      try {
+        sessionStorage.setItem("estadisticas", JSON.stringify(stats));
+        console.log("✅ Guardado en sessionStorage");
+      } catch (e) {
+        console.warn("❌ Error con sessionStorage:", e);
+      }
+
+      // Verificación final
+      console.log("🎯 VERIFICACIÓN FINAL - Estadísticas guardadas:", stats);
+    }
+
+    function showChart() {
+      const ctx = document.getElementById('resultsChart').getContext('2d');
+     
+      // Si no hay errores, mostrar solo aciertos
+      let labels = ['Aciertos'];
+      let data = [correctMatches];
+      let colors = ['#4CAF50'];
+     
+      // Si hay errores, agregarlos al gráfico
+      if (incorrectMatches > 0) {
+        labels.push('Errores');
+        data.push(incorrectMatches);
+        colors.push('#ff6b6b');
+      }
+     
+      new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: labels,
+          datasets: [{
+            data: data,
+            backgroundColor: colors,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom'
+            },
+            title: {
+              display: true,
+              text: 'Resultados del Juego'
+            }
+          }
+        }
+      });
+    }
+
+    function playAgain() {
+      document.getElementById("results").style.display = "none";
+      startGame();
+    }
+
+    // Función para debug
+    function debugStats() {
+      let stats = JSON.parse(localStorage.getItem("estadisticas")) ||
+                  JSON.parse(sessionStorage.getItem("estadisticas"));
+      if (stats) {
+        console.log("🔍 DEBUG - Estadísticas completas:", stats);
+        console.log("🔍 DEBUG - Globales - Errores:", stats.globales.erroresTotales);
+        console.log("🔍 DEBUG - Parejas - Errores:", stats.porJuego.parejas.errores);
+      } else {
+        console.log("🔍 DEBUG - No hay estadísticas guardadas");
+      }
+    }
+  </script>
+</body>
+</html>

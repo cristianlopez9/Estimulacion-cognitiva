@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laberinto de Homero</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            color: #F39C12;
+        }
+        #game-container {
+            margin-top: 20px;
+            position: relative;
+        }
+        #maze {
+            border: 3px solid #F39C12;
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+        #player {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            transition: all 0.2s ease;
+            pointer-events: none;
+            image-rendering: pixelated;
+        }
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #F39C12;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #E67E22;
+        }
+        .info {
+            margin-top: 10px;
+            font-size: 18px;
+            color: #7F8C8D;
+        }
+        #message {
+            margin-top: 15px;
+            font-size: 20px;
+            color: #D35400;
+            height: 30px;
+            font-weight: bold;
+        }
+        .score-container {
+            display: flex;
+            justify-content: space-between;
+            width: 400px;
+            margin-top: 15px;
+        }
+        .score-item {
+            background-color: #FFF;
+            padding: 10px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+            min-width: 100px;
+        }
+        .score-value {
+            font-weight: bold;
+            font-size: 18px;
+            color: #F39C12;
+        }
+        #results-chart {
+            margin-top: 30px;
+            width: 400px;
+            height: 200px;
+            display: none;
+        }
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <button onclick="window.history.back()" class="back-button">volver menu</button>
+    <h1>Laberinto de Homero</h1>
+    
+    <div class="score-container">
+        <div class="score-item">
+            Tiempo: <span id="timer" class="score-value">02:00</span>
+        </div>
+        <div class="score-item">
+            Puntuación: <span id="score" class="score-value">0</span>
+        </div>
+        <div class="score-item">
+            Nivel: <span id="level" class="score-value">1</span>
+        </div>
+    </div>
+    
+    <div id="game-container">
+        <canvas id="maze" width="400" height="400"></canvas>
+        <img id="player" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgPJjr4-l42IPlGylqB_2uP6kqIufdVi1Gintn3j48-clNKiBoVq2w_XCGPLQEQRk0TxPS3um-xZkSuhvp-1kVfOCZcme8BXL4FNyvKkI2qXuZpqNbM2XAulrZGmOxkT9yyNG9ajatP_u7A3KSh_YTdhDhvBJ6Xb29IkSIHJpsAeWvM3SRqXZNKXgK3bro/w66-h109/simsoms.png" alt="Homero Simpson">
+    </div>
+    
+    <div class="controls">
+        <button id="generate-btn">Generar Nuevo Laberinto</button>
+        <div id="message"></div>
+    </div>
+    
+    <canvas id="results-chart"></canvas>
+
+    <script>
+        const canvas = document.getElementById('maze');
+        const ctx = canvas.getContext('2d');
+        const player = document.getElementById('player');
+        const generateBtn = document.getElementById('generate-btn');
+        const messageDiv = document.getElementById('message');
+        const timerDisplay = document.getElementById('timer');
+        const scoreDisplay = document.getElementById('score');
+        const levelDisplay = document.getElementById('level');
+        const resultsChart = document.getElementById('results-chart');
+        const chartCtx = resultsChart.getContext('2d');
+        
+        const cellSize = 20;
+        const rows = 20;
+        const cols = 20;
+        let maze = [];
+        let playerPos = { x: 0, y: 0 };
+        let exitPos = { x: cols-1, y: rows-1 };
+        
+        // Variables del sistema de puntuación
+        let score = 0;
+        let level = 1;
+        let moves = 0;
+        let timeLeft = 120; // 2 minutos en segundos
+        let timerInterval;
+        let gameActive = false;
+        let gameHistory = [];
+        
+        // Precargar imágenes
+        const homeroImg = new Image();
+        homeroImg.src = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgPJjr4-l42IPlGylqB_2uP6kqIufdVi1Gintn3j48-clNKiBoVq2w_XCGPLQEQRk0TxPS3um-xZkSuhvp-1kVfOCZcme8BXL4FNyvKkI2qXuZpqNbM2XAulrZGmOxkT9yyNG9ajatP_u7A3KSh_YTdhDhvBJ6Xb29IkSIHJpsAeWvM3SRqXZNKXgK3bro/w66-h109/simsoms.png";
+        
+        const beerImg = new Image();
+        beerImg.src = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhD5Lqxr3bi3d2pEF-RC98d5UYu8-jO2Yw6ZF2YjNTYV6boTF89jC-MHpVGSppRBveDatB5uXeYWv7Yrtf49tmlUMnVFf2S6CF-NlL-mTZK9JmO8uhWblDZBpFpJG3yYCHeWVScBE_hnIHzzI2SL9H7TE3KMbybT4cG0T7SvIsymOOgt2ISpSuPRlaD0mk/w74-h77/OIP.jfif";
+        
+        // Inicializar el juego cuando las imágenes estén cargadas
+        Promise.all([
+            new Promise(resolve => { homeroImg.onload = resolve; }),
+            new Promise(resolve => { beerImg.onload = resolve; })
+        ]).then(init);
+        
+        function init() {
+            generateMaze();
+            drawMaze();
+            placePlayer();
+            addEventListeners();
+            startGame();
+        }
+        
+        function startGame() {
+            score = 0;
+            moves = 0;
+            level = 1;
+            timeLeft = 120;
+            gameActive = true;
+            updateScore();
+            updateLevel();
+            updateTimer();
+            
+            // Iniciar el temporizador
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    updateTimer();
+                    
+                    // Bonus cada 30 segundos si el jugador está activo
+                    if (timeLeft % 30 === 0 && moves > 0) {
+                        score += 50;
+                        updateScore();
+                        messageDiv.textContent = "¡Bonus de tiempo! +50 puntos";
+                        setTimeout(() => { messageDiv.textContent = ''; }, 2000);
+                    }
+                } else {
+                    endGame();
+                }
+            }, 1000);
+        }
+        
+        function updateTimer() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Cambiar color cuando el tiempo se acaba
+            if (timeLeft < 30) {
+                timerDisplay.style.color = '#E74C3C';
+            } else {
+                timerDisplay.style.color = '#F39C12';
+            }
+        }
+        
+        function updateScore() {
+            scoreDisplay.textContent = score;
+        }
+        
+        function updateLevel() {
+            levelDisplay.textContent = level;
+        }
+        
+        function generateMaze() {
+            // Crear una matriz llena de paredes
+            maze = Array(rows).fill().map(() => Array(cols).fill(1));
+            
+            // Algoritmo simple para generar laberinto (DFS simplificado)
+            let stack = [];
+            let current = { x: 0, y: 0 };
+            maze[current.y][current.x] = 0; // Hacer el inicio transitable
+            
+            stack.push(current);
+            
+            while (stack.length > 0) {
+                let neighbors = getUnvisitedNeighbors(current);
+                
+                if (neighbors.length > 0) {
+                    let next = neighbors[Math.floor(Math.random() * neighbors.length)];
+                    // Remover pared entre la celda actual y la siguiente
+                    maze[next.y][next.x] = 0;
+                    maze[(current.y + next.y) / 2][(current.x + next.x) / 2] = 0;
+                    
+                    stack.push(next);
+                    current = next;
+                } else {
+                    current = stack.pop();
+                }
+            }
+            
+            // Asegurar que la salida sea accesible
+            maze[rows-1][cols-1] = 0;
+        }
+        
+        function getUnvisitedNeighbors(cell) {
+            let neighbors = [];
+            const directions = [
+                { x: 0, y: -2 }, // arriba
+                { x: 2, y: 0 },  // derecha
+                { x: 0, y: 2 },  // abajo
+                { x: -2, y: 0 }  // izquierda
+            ];
+            
+            for (let dir of directions) {
+                let nx = cell.x + dir.x;
+                let ny = cell.y + dir.y;
+                
+                if (nx >= 0 && nx < cols && ny >= 0 && ny < rows && maze[ny][nx] === 1) {
+                    neighbors.push({ x: nx, y: ny });
+                }
+            }
+            
+            return neighbors;
+        }
+        
+        function drawMaze() {
+            // Fondo blanco
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Dibujar paredes
+            ctx.fillStyle = '#333';
+            for (let y = 0; y < rows; y++) {
+                for (let x = 0; x < cols; x++) {
+                    if (maze[y][x] === 1) {
+                        ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                    }
+                }
+            }
+            
+            // Dibujar salida (cerveza)
+            ctx.drawImage(beerImg, exitPos.x * cellSize, exitPos.y * cellSize, cellSize, cellSize);
+        }
+        
+        function placePlayer() {
+            playerPos = { x: 0, y: 0 };
+            updatePlayerPosition();
+            messageDiv.textContent = '';
+        }
+        
+        function updatePlayerPosition() {
+            player.style.left = (playerPos.x * cellSize) + 'px';
+            player.style.top = (playerPos.y * cellSize) + 'px';
+            
+            // Verificar si llegó a la salida
+            if (playerPos.x === exitPos.x && playerPos.y === exitPos.y) {
+                // Calcular puntos por completar el nivel
+                const timeBonus = Math.floor(timeLeft / 2); // 0.5 puntos por segundo restante
+                const efficiencyBonus = moves > 0 ? Math.floor(500 / moves) : 0; // Menos movimientos = más puntos
+                const levelBonus = level * 100;
+                
+                const levelScore = 200 + timeBonus + efficiencyBonus + levelBonus;
+                score += levelScore;
+                
+                messageDiv.textContent = `¡Mmm... cerveza! +${levelScore} puntos`;
+                updateScore();
+                
+                // Aumentar nivel
+                level++;
+                updateLevel();
+                
+                setTimeout(() => {
+                    generateMaze();
+                    drawMaze();
+                    placePlayer();
+                    moves = 0; // Reiniciar contador de movimientos para el nuevo nivel
+                }, 2000);
+            }
+        }
+        
+        function addEventListeners() {
+            // Teclado
+            document.addEventListener('keydown', (e) => {
+                if (!gameActive) return;
+                
+                let newPos = { ...playerPos };
+                
+                switch(e.key) {
+                    case 'ArrowUp': newPos.y--; break;
+                    case 'ArrowRight': newPos.x++; break;
+                    case 'ArrowDown': newPos.y++; break;
+                    case 'ArrowLeft': newPos.x--; break;
+                    default: return;
+                }
+                
+                // Verificar si el movimiento es válido
+                if (newPos.x >= 0 && newPos.x < cols && newPos.y >= 0 && newPos.y < rows && maze[newPos.y][newPos.x] === 0) {
+                    playerPos = newPos;
+                    moves++;
+                    updatePlayerPosition();
+                }
+            });
+            
+            // Botón generar nuevo laberinto
+            generateBtn.addEventListener('click', () => {
+                generateMaze();
+                drawMaze();
+                placePlayer();
+                moves = 0;
+            });
+        }
+        
+        function endGame() {
+            gameActive = false;
+            clearInterval(timerInterval);
+            
+            // Guardar resultados
+            gameHistory.push({
+                score: score,
+                time: 120 - timeLeft,
+                level: level - 1,
+                date: new Date().toLocaleString()
+            });
+            
+            // Mostrar mensaje final
+            messageDiv.textContent = `¡Juego terminado! Puntuación final: ${score}`;
+            
+            // Mostrar gráfica de resultados
+            showResultsChart();
+        }
+        
+        function showResultsChart() {
+            resultsChart.style.display = 'block';
+            resultsChart.width = 400;
+            resultsChart.height = 200;
+            
+            // Limpiar el canvas
+            chartCtx.clearRect(0, 0, resultsChart.width, resultsChart.height);
+            
+            if (gameHistory.length === 0) return;
+            
+            // Dibujar gráfica de barras
+            const barWidth = 30;
+            const spacing = 10;
+            const startX = 50;
+            const chartHeight = 150;
+            const maxScore = Math.max(...gameHistory.map(game => game.score));
+            
+            // Eje Y
+            chartCtx.beginPath();
+            chartCtx.moveTo(40, 10);
+            chartCtx.lineTo(40, 10 + chartHeight);
+            chartCtx.stroke();
+            
+            // Eje X
+            chartCtx.beginPath();
+            chartCtx.moveTo(40, 10 + chartHeight);
+            chartCtx.lineTo(40 + (barWidth + spacing) * gameHistory.length, 10 + chartHeight);
+            chartCtx.stroke();
+            
+            // Dibujar barras
+            gameHistory.forEach((game, index) => {
+                const barHeight = (game.score / maxScore) * chartHeight;
+                const x = startX + index * (barWidth + spacing);
+                const y = 10 + chartHeight - barHeight;
+                
+                // Barra
+                chartCtx.fillStyle = '#F39C12';
+                chartCtx.fillRect(x, y, barWidth, barHeight);
+                
+                // Texto de puntuación
+                chartCtx.fillStyle = '#000';
+                chartCtx.font = '10px Arial';
+                chartCtx.fillText(game.score, x, y - 5);
+                
+                // Texto de nivel
+                chartCtx.fillText(`Nv. ${game.level}`, x, 10 + chartHeight + 15);
+            });
+            
+            // Título
+            chartCtx.font = '14px Arial';
+            chartCtx.fillStyle = '#333';
+            chartCtx.fillText('Historial de Puntuaciones', 120, 20);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  db:
+    # Usamos la imagen de MariaDB, ya que es la que se usó originalmente.
+    image: mariadb:10.4
+    container_name: estimulacion-db
+    restart: always
+    environment:
+      # Estas variables son usadas por la imagen de MariaDB para inicializar la base de datos.
+      MYSQL_ROOT_PASSWORD: rootpassword  # Puedes cambiar esta contraseña si lo deseas.
+      MYSQL_DATABASE: registro
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+    volumes:
+      # Este volumen persistirá los datos de la base de datos entre reinicios.
+      - db_data:/var/lib/mysql
+      # Este montaje cargará y ejecutará cualquier archivo .sql que se encuentre en la carpeta './init-db'
+      # la primera vez que se cree el contenedor. Aquí es donde irá tu archivo de base de datos.
+      - ./init-db:/docker-entrypoint-initdb.d
+    ports:
+      # Exponemos el puerto de la base de datos solo para depuración si es necesario (ej. con DBeaver, HeidiSQL)
+      - "3307:3306"
+
+  web:
+    container_name: estimulacion-web
+    # Construye la imagen a partir del Dockerfile en el directorio actual.
+    build: .
+    depends_on:
+      - db
+    ports:
+      # Expone el puerto 80 del contenedor (Apache) al puerto 8080 de tu máquina.
+      - "8080:80"
+    volumes:
+      # Monta el código fuente del proyecto en el directorio web del contenedor.
+      # Esto permite que los cambios en el código se reflejen sin tener que reconstruir la imagen.
+      - .:/var/www/html
+    environment:
+      # Estas son las variables que nuestro 'conexion.php' modificado leerá.
+      DB_HOST: db
+      DB_NAME: registro
+      DB_USER: user
+      DB_PASSWORD: password
+
+volumes:
+  # Definimos el volumen nombrado para la persistencia de la base de datos.
+  db_data:

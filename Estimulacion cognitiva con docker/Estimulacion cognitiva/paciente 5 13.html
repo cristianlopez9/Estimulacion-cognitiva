@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atención para pacientes de 5 a 13 años</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f8ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .menu-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            position: relative;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .menu-item { /* texto blanco para mejor contraste */
+            background: #4682b4;
+            color: rgb(13, 12, 12);
+            padding: 20px 10px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .menu-item:hover {
+            background: #5f9ea0;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        /* aca nos muestra el rango de la edad */
+        .age-range {
+            margin: 15px 0;
+            font-style: italic;
+            color: #696969;
+            font-size: 18px;
+        }
+        
+        .back-button {
+            background: #e74c3c;
+            color: rgb(10, 10, 10);
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background 0.3s;
+            display: inline-block;
+            margin-top: 15px;
+        }
+        
+        .back-button:hover {
+            background: #c0392b;
+        }
+        
+        @media (max-width: 400px) {
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="menu-container">
+        <h1>5 13 años</h1>
+        
+        <div class="menu-grid">
+             <!-- Botón de estimulación cognitiva lo de volvere al meu principal-->
+                 <button onclick="window.history.back()" class="back-button">Estimulacion cognitiva</button>
+            <a href="atencionde5a13.html" class="menu-item">Atención</a>
+            <a href="Memoria de 5 a 13 años.html" class="menu-item">Memoria</a>
+            <a href="Percepcion auditivade 5 a 13 años.html" class="menu-item">Auditiva</a>
+            <a href="Percepion Visual de 5 a 13 años.html" class="menu-item">Visual</a>
+        </div>
+        
+        <div class="age-range">PACIENTE 5 - 13 AÑOS</div>
+        
+  
+    </div>
+</body>
+</html>

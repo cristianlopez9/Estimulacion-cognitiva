@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sonidos de la casa</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 3em;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            background: linear-gradient(to right, #FF416C, #FF4B2B);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            padding: 10px;
+            position: relative;
+        }
+        
+        h1::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 4px;
+            background: linear-gradient(to right, #FF416C, #FF4B2B);
+            border-radius: 2px;
+        }
+        
+        .casa-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .casa-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.12);
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .casa-card:hover {
+            transform: translateY(-15px) scale(1.03);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+        }
+        
+        .casa-img-container {
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .casa-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .casa-card:hover .casa-img {
+            transform: scale(1.1);
+        }
+        
+        .casa-name {
+            padding: 20px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #2c3e50;
+            background: white;
+            position: relative;
+            z-index: 2;
+        }
+        
+        audio {
+            width: 100%;
+            margin: 0;
+            border-radius: 0;
+            background: #f8f9fa;
+        }
+        
+        .casa-info {
+            padding: 15px;
+            background: white;
+            text-align: center;
+            font-size: 0.9em;
+            color: #7f8c8d;
+            border-top: 1px solid #eee;
+        }
+        
+        .casa-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(to right, #FF416C, #FF4B2B);
+        }
+        
+        /* Efecto de brillo al pasar el mouse */
+        .casa-card:hover::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 70%);
+            pointer-events: none;
+        }
+        
+        /* Colores temáticos para cada tarjeta */
+        .puerta-card::before { background: linear-gradient(to right, #00B4DB, #0083B0); }
+        .golpe-card::before { background: linear-gradient(to right, #56ab2f, #a8e063); }
+        .tv-card::before { background: linear-gradient(to right, #4b6cb7, #182848); }
+        .ventilador-card::before { background: linear-gradient(to right, #FFD700, #FFA500); }
+        .fuego-card::before { background: linear-gradient(to right, #FF416C, #FF4B2B); }
+        .noche-card::before { background: linear-gradient(to right, #6a3093, #a044ff); }
+        .lluvia-card::before { background: linear-gradient(to right, #1a2980, #26d0ce); }
+        .cocina-card::before { background: linear-gradient(to right, #FF5F6D, #FFC371); }
+        .reloj-card::before { background: linear-gradient(to right, #614385, #516395); }
+        .ascensor-card::before { background: linear-gradient(to right, #4568DC, #B06AB3); }
+        .ducha-card::before { background: linear-gradient(to right, #4CA1AF, #C4E0E5); }
+        
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            color: #7f8c8d;
+            font-style: italic;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        /* Animación de flotar */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .casa-card {
+            animation: float 4s ease-in-out infinite;
+        }
+        
+        .casa-card:hover {
+            animation: none;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .casa-container {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>🏠 Sonidos del Hogar 🛏️</h1>
+    
+    <div class="casa-container">
+        <!-- chirrido de puerta -->
+        <div class="casa-card puerta-card">
+            <div class="casa-img-container">
+              <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgMhuqzHdj1WuXusH50css-TEPIyzYf2rRkyM2YgtjcqkzKf_JxPBQCjGj0MqgI-LljmJqwRyAwLD_RUGVsa7QwMyn4xtoNJGIqc6KZ9vee81c_2X6_c3HjGe_tpumTldPr4MSvTh-1ksx8NsAv2b-ptADNDexE8JC7DIJxmTvgA0jbHIv4Lx-VrTNht-Y/w394-h262/puertasi.PNG" class="casa-img">
+            </div>
+            <div class="casa-name">🚪 Chirrido de puerta</div>
+            <audio src="chirridopuerta.mp3" preload="none" controls></audio>
+            <div class="casa-info">El sonido característico de una puerta que chirría al abrirse</div>
+        </div>
+        
+        <!-- puerta golpe -->
+        <div class="casa-card golpe-card">
+            <div class="casa-img-container">
+                  <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh3JtWY2tLRtqvxkvE6hxb4pJZMIrj-kjUyQivX5uTP6DCkbflf9HqJQPFyihTDzsSrAfv741gtGf4MtZl85Y23VwjOeJlGHYbEOEh4CKU6wDLYqV4AWGcvp2-lUFyGaKq8oZrMBSbQvYju8trTiHhtDxqgCFjAYkf9QJ9C1M4g18b_D8LnsF9q0Iz4zDs/w246-h218/puertagolpe.PNG" class="casa-img">
+            </div>
+           <div class="casa-name">🚪 Sonido de golpe de una puerta</div>
+            <audio src="puertaabiertadegolpe.mp3" preload="none" controls></audio>
+            <div class="casa-info">El sonido de una puerta que se cierra de golpe</div>
+        </div>
+        
+        <!-- televisor -->
+        <div class="casa-card tv-card">
+            <div class="casa-img-container">
+                    <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiSuM1NKOlPsV-96fFvghyuvqsr9RyqhX7GypZOBu1EV5yYNYpC4x3_Hv9JD_Hqzw3TXDw8OpOtW99J9coooKz-LY7EPXkKwl1SuRQzhdtOLMfRZju4jT5GCIMKTdq8Z6miAvfpKIXjKn9Vomr2wR9uJWv_MbZwMy7UJjdfdg8RRNHH-eBLjcvFjOsDEPk/w209-h190/televisor.webp" class="casa-img">
+            </div>
+            <div class="casa-name">📺 Estática de TV</div>
+            <audio src="televisor.mp3" preload="none" controls></audio>
+            <div class="casa-info">El sonido blanco de un televisor sin señal</div>
+        </div>
+        
+        <!-- ventilador -->
+        <div class="casa-card ventilador-card">
+            <div class="casa-img-container">
+                   <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhGli0Dt0ThPekmXZvPWkKDeNNepTHd4gWNQ0i458Y26_aPrcb4fBfMZeksfjZ-Hlh3T3GSEBH6DS44U0pNq06pS5nMuRiTrbf4NJzVAoTAFJYinLVm5QAS6JTIoIr_RTt6xPMXT2JvAl6vfqBhzjcs9nuTmaW33CVcZ2Tj__xrqT-sLqZ2ewLU4rNRwK0/w146-h146/ventilador.webp" class="casa-img">
+            </div>
+            <div class="casa-name">🌀 Ventilador girando</div>
+            <audio src="ventilador.mp3" preload="none" controls></audio>
+            <div class="casa-info">El zumbido constante de un ventilador en movimiento</div>
+        </div>
+        
+        <!-- radio -->
+        <div class="casa-card fuego-card">
+            <div class="casa-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi-FmoqurZE48Na2i8Df5cEs8DBTnkA4e-bDgKV1WKbIDInvVxmVLwQ-cue9KKfuo-QIP94xAMBjmxvguqykdU44q3knnSIaqfRFMUDMTPdFxHmSZkGXNhg_Xf6Kac85PWfeC5PLs_WWuursL0fR0AgGwZd9kKKo_uzr92I1PqX6KE2NBRHQ-FoXRTxTH0/s714/radio.webp" class="casa-img">
+            </div>
+            <div class="casa-name">📻 sonido del radio</div>
+            <audio src="radio.mp3" preload="none" controls></audio>
+            <div class="casa-info"> sonido del radio</div>
+        </div>
+        
+        <!-- timbre de casa -->
+        <div class="casa-card timbre casa-card">
+            <div class="casa-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhbxz7xlX1UU86thN88NcaGlg4pCaTquwUydd88PSni_vDYrrlEwDQbiz23vqrLUinA2lIgFLq3zQmWolasBKJx-UzQZlCNw_Gajype3Eqal7tnJQzbE7An4C0gbYD3glnho595cFFzbQYEpwmPVP8bN8CFcoveQpI6Zsjo7mA0_-pjgiC6arf6AQqYJCo/w177-h148/timbre.jpg" class="casa-img">
+            </div>
+            <div class="casa-name">🔔 Sonido del timbre</div>
+            <audio src="timbre.mp3" preload="none" controls></audio>
+            <div class="casa-info">Sonidos deltimbre en casa</div>
+        </div>
+        
+        <!-- celular -->
+        <div class="casa-card celular-card">
+            <div class="casa-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgjzpWiPU3KwTp5KY-H95D0eHYOm2cSYMvsohyphenhyphen-dUQE-jFDD1s0dmSPdK-H3yENfZz-ci6_2BR2KjyCS-2LYiFch3qamn-fRY3I11G9ydkllmooVp8QCXN6fuZ4M-ntTZyavEqtLqi4Z1aXaI0AClnk9OcuAk-GkkikHTQVG7KutL_mYCqvaYZe1OZbTms/w223-h223/celular.jpg" alt="celular" class="casa-img">
+            </div>
+            <div class="casa-name">📱 sonido celular</div>
+            <audio src="celular.mp3" preload="none" controls></audio>
+            <div class="casa-info">celular sonando</div>
+        </div>
+        
+        <!-- licuadora -->
+        <div class="casa-card licuadora-card">
+            <div class="casa-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgKUV__1bhZ0vs3wvJ_Dckk8-N2-5HoCdx9W1ZIM42SozevSsJktW8eCBlXgUO-2SqXlglSRFS-FSZ2UmgMmy4Y-1GSv2S7gvPAfiq7wJFKxTxraJoPnwwyxBwNLbzqmtsXP9YLEnrXAlfys5FR2qij7tVS-XdfLB5QR6niD0OVCTKUwOhi0Aqt2HtQtB8/w191-h191/licuadora.webp" alt="licuadora" class="casa-img">
+            </div>
+            <div class="casa-name">🧃 Sonidos de licuadora</div>
+            <audio src="licuadora.mp3" preload="none" controls></audio>
+            <div class="casa-info">sonido de licuadora</div>
+        </div>
+        
+        <!-- lavadora -->
+        <div class="casa-card lavadora-card">
+            <div class="casa-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEibmStl8JOOaPEg7AjGE6L7o3PUBu0vvl9ZiCpH_E4B0jTroCcep64uaEX3isWS1YFicoKv8u962vWnBbDgCk1xWiS0kqaoWzV0veKefV67GPKPpTsHenqcVw0ikBzSXBbbH6REE-j2hgwdeCWG2j4Vz6pIBGOL2P3_czRY02pY4VKFH6xZJOEc_zZvUCI/w221-h221/lavadora.png" alt="Reloj" class="casa-img">
+            </div>
+            <div class="casa-name">🧺 lavadora</div>
+            <audio src="lavadora.mp3" preload="none" controls></audio>
+            <div class="casa-info">El ritmo constante de un reloj de pared</div>
+        </div>
+        
+        <!-- ducha -->
+        <div class="casa-card ducha-card">
+            <div class="casa-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjhDEZSUjSWDD0C1tIz-pDYMtwf7nq6RT7pDgBgwCZK2QHnq4vDfhMZf3YwXWLUFgsM_r5BA9MwkgLr76lKYVAq6iA0FC6PNAT4pV_SeVr8DZJKCTPpgpfDzkgPctTVU3H3SLbXuqeMXX2yLbbeZJvcoNT81ZSXlD4Ph1nHMJi3sBKvGP0S-PAIIpgs28s/w234-h234/ducha.jpg" alt="Ascensor" class="casa-img">
+            </div>
+            <div class="casa-name">🚿 Sonido de la ducha</div>
+            <audio src="ducha.mp3"" preload="none" controls></audio>
+            <div class="casa-info">El sonido relajante del agua corriendo</div>
+        </div>
+        
+        <!-- telefono -->
+        <div class="casa-card telefono-card">
+            <div class="casa-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgcUUV-v7wR_GLhTj_fccq7wk0efMlxVwYrd8-H0_jCa4pjQMWmHaPHrMu-kmkHUGJP41R8-GyMY0NXsBDKJo8L4ts_cP285lT4TBksehCTc3eY2JlJxsU1gN9O8Orgp8iu_Ge6CpFyN_sHqsChT-04nwCuRNSHIRz4hdRMnJpNEDvYY3kXYMVn5YOs7zE/w251-h197/telefono.jpg" class="casa-img">
+            </div>
+            <div class="casa-name">📞 sonido telefono</div>
+            <audio src="telefono.mp3" preload="none" controls></audio>
+            <div class="casa-info">El sonido del tefono en casa</div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        ¡Sumérgete en estos sonidos cotidianos y encuentra relajación en lo familiar!
+    </div>
+    
+    <script>
+        // Efecto de sonido al hacer clic en las tarjetas
+        document.querySelectorAll('.casa-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const audio = this.querySelector('audio');
+                if (audio) {
+                    audio.play();
+                    
+                    // Efecto visual de "pulse"
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 300);
+                }
+            });
+        });
+        
+        // Pausar otros audios cuando se reproduce uno nuevo
+        document.querySelectorAll('audio').forEach(audio => {
+            audio.addEventListener('play', function() {
+                document.querySelectorAll('audio').forEach(otherAudio => {
+                    if (otherAudio !== audio && !otherAudio.paused) {
+                        otherAudio.pause();
+                        otherAudio.currentTime = 0;
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

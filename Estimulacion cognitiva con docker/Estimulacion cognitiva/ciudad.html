@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sonidos de la ciudad</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 3em;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            background: linear-gradient(to right, #FF416C, #FF4B2B);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            padding: 10px;
+            position: relative;
+        }
+        
+        h1::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 4px;
+            background: linear-gradient(to right, #FF416C, #FF4B2B);
+            border-radius: 2px;
+        }
+        
+        .ciudad-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .ciudad-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.12);
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .ciudad-card:hover {
+            transform: translateY(-15px) scale(1.03);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+        }
+        
+        .ciudad-img-container {
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .ciudad-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .ciudad-card:hover .ciudad-img {
+            transform: scale(1.1);
+        }
+        
+        .ciudad-name {
+            padding: 20px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #2c3e50;
+            background: white;
+            position: relative;
+            z-index: 2;
+        }
+        
+        audio {
+            width: 100%;
+            margin: 0;
+            border-radius: 0;
+            background: #f8f9fa;
+        }
+        
+        .ciudad-info {
+            padding: 15px;
+            background: white;
+            text-align: center;
+            font-size: 0.9em;
+            color: #7f8c8d;
+            border-top: 1px solid #eee;
+        }
+        
+        .ciudad-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(to right, #FF416C, #FF4B2B);
+        }
+        
+        /* Efecto de brillo al pasar el mouse */
+        .ciudad-card:hover::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 70%);
+            pointer-events: none;
+        }
+        
+        /* Colores temáticos para cada tarjeta */
+        .centro-comercial-card::before { background: linear-gradient(to right, #00B4DB, #0083B0); }
+        .iglesia-card::before { background: linear-gradient(to right, #56ab2f, #a8e063); }
+        .tv-card::before { background: linear-gradient(to right, #4b6cb7, #182848); }
+        .ventilador-card::before { background: linear-gradient(to right, #FFD700, #FFA500); }
+        .radio-card::before { background: linear-gradient(to right, #FF416C, #FF4B2B); }
+        .timbre-card::before { background: linear-gradient(to right, #6a3093, #a044ff); }
+        .celular-card::before { background: linear-gradient(to right, #1a2980, #26d0ce); }
+        .licuadora-card::before { background: linear-gradient(to right, #FF5F6D, #FFC371); }
+        .lavadora-card::before { background: linear-gradient(to right, #614385, #516395); }
+        .ducha-card::before { background: linear-gradient(to right, #4568DC, #B06AB3); }
+        .telefono-card::before { background: linear-gradient(to right, #4CA1AF, #C4E0E5); }
+        
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            color: #7f8c8d;
+            font-style: italic;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        /* Animación de flotar */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .ciudad-card {
+            animation: float 4s ease-in-out infinite;
+        }
+        
+        .ciudad-card:hover {
+            animation: none;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .ciudad-container {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>🏠 Sonidos de la ciudad 🚦</h1>
+    
+    <div class="ciudad-container">
+         <button onclick="window.history.back()" class="back-button">Estimulacion cognitiva</button>
+        <!-- centro comercial -->
+        <div class="ciudad-card centro-comercial-card">
+            <div class="ciudad-img-container">
+              <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgmvGZ0rUHzuEwGoli12HZ7czP8e8om8EfamsLuG5RH2fWt3cQcOcUn9E5RU-HkLHbsVbZImCu8GvFuLHoWjOujBJjbds02G1fYqmlmg_BMX7-HG3fGuztCNHXLLf4xTlz9kUCcqXabYHEmHGJlBTIHby-wffDH6eKbyn6FICPHO34pitld7R8DkO2wpj8/s2048/centro%20comercial.webp" class="ciudad-img" alt="Centro comercial">
+            </div>
+            <div class="ciudad-name">🛍️ Centro comercial</div>
+            <audio src="centro comercial.mp3" preload="none" controls></audio>
+            <div class="ciudad-info">El sonido de un centro comercial</div>
+        </div>
+        
+        <!-- iglesia -->
+        <div class="ciudad-card iglesia-card">
+            <div class="ciudad-img-container">
+                  <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjkVU8qtqY8NLoFT73PUTAJCBEepOsMHz2hHFeCn1sTlHo3jKmmAXbcza7BSRTxytTlC7LysZ_q_Uu7HfrZyX51j4jBcvRXtWHRJxak8MuxvwqI_q0ZxNt_aCyWpLM_2qKd2Zz552pK-soAmjvuMr9iy2hKDs50ntMdj1BPtAJeCSW6u1uA6NFAqJzEOeA/w252-h179/iglesia.jpg" class="ciudad-img" alt="Iglesia">
+            </div>
+           <div class="ciudad-name">⛪ Sonido de la iglesia</div>
+            <audio src="iglesia.mp3" preload="none" controls></audio>
+            <div class="ciudad-info">El sonido de una iglesia</div>
+        </div>
+        
+        <!-- gente -->
+        <div class="ciudad-card tv-card">
+            <div class="ciudad-img-container">
+                    <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgAqkAZ0_NZkGFbrokMq2aikPTNKDObb4i99X8rHKjsKHCotRIQQibhn7tbX4KyzULqSz9fy3rJjlnG4VL9p71mSZmhSEp1gJts-Wd58Z0GDrB9ln2TTLqqPFMI5OXhsxF8eRz_YifZpD70dlxvLMGwI0wRcBTjwJNWvMjx2UmzjeR5x4RUBc66oLZfCjg/w218-h138/gente.jfif" class="ciudad-img" alt="Televisor">
+            </div>
+            <div class="ciudad-name">🧑‍🤝‍🧑 gente</div>
+            <audio src="gente.mp3" preload="none" controls></audio>
+            <div class="ciudad-info">El sonido de la gente</div>
+        </div>
+        
+        <!-- trafico -->
+        <div class="ciudad-card trafico-card">
+            <div class="ciudad-img-container">
+                   <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg0yHA5dQJZ55OBHekXUAZFbYZuRXWB8WWvDEM_eUjkWym_pCZcJWn1weDQhg1mvcSZcteXEZVt9-bTLYuUBWQpi8dnKPZqai9FtXkFcuU5VmXY3_G2MqHNqFTLGQYaCmexHFCD3SfOJqGtNUP7z9YNOE0hwVCxVIBOzqb1JgKukD_-sXfoc1SUTwfQcC8/w284-h189/trafico.jpg" alt="Ventilador">
+            </div>
+            <div class="ciudad-name">🚗 trafico</div>
+            <audio src="trafico.mp3" preload="none" controls></audio>
+            <div class="ciudad-info">El zumbido constante de un trafico</div>
+        </div>
+        
+        <!-- perros -->
+        <div class="ciudad-card radio-card">
+            <div class="ciudad-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjqGIPS4b712h-gv2uTgBRwH6DWfTL7QYviYLJIZA7Q6Mhg-4f_kOLVX5HelTpiHe5hnBvtSksiSL-sXAPzRMlIAOob8SKVVFFF1QqXnHKdepo1gaVilonS7cSyCGm5TKCGBD8TU2M1upBvn2PNd_pdntp2wGN3X7j4LD2CxfUJ_11DiVWAhGyfryxLElY/w258-h145/perros.jpg" class="ciudad-img" alt="perros">
+            </div>
+            <div class="ciudad-name">🐶 Sonido de los perros</div>
+            <audio src="perros.mp3" preload="none" controls></audio>
+            <div class="ciudad-info">Sonido de los perros</div>
+        </div>
+        
+        <!-- ambulancia -->
+        <div class="ciudad-card timbre-card">
+            <div class="ciudad-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi8kAr_yz2JWFvk-YoyYxqvu-G23IZbWGTLY_5h-UyB5NTAwig-OLmjweWoKPX0t568mGwxIqs4aTzV9gv7umgPvq4XSalUEBtmsTRaPsqRv_X-I9Xrdix5TEYC0QXfxc9M2sarFe6dr_Fc6J0ONSW-lyiNZ7xIsk-z2D-QW6N6-JvCnMs0P9GWsUpEFks/s300/ambulncias.PNG" class="ciudad-img" alt="Timbre">
+            </div>
+            <div class="ciudad-name">🚑 Sonido de la ambulancia</div>
+            <audio src="ambulancia.mp3" preload="none" controls></audio>
+            <div class="ciudad-info">Sonidos de la ambulacia</div>
+        </div>
+        
+        <script>
+        // Efecto de sonido al hacer clic en las tarjetas
+        document.querySelectorAll('.ciudad-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const audio = this.querySelector('audio');
+                if (audio) {
+                    audio.play();
+                    
+                    // Efecto visual de "pulse"
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 300);
+                }
+            });
+        });
+        
+        // Pausar otros audios cuando se reproduce uno nuevo
+        document.querySelectorAll('audio').forEach(audio => {
+            audio.addEventListener('play', function() {
+                document.querySelectorAll('audio').forEach(otherAudio => {
+                    if (otherAudio !== audio && !otherAudio.paused) {
+                        otherAudio.pause();
+                        otherAudio.currentTime = 0;
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

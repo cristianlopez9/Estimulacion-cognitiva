@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Actividad con Verificación y Pistas</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #eef7ff 0%, #d9e6f7 100%);
+      padding: 20px;
+      color: #2c3e50;
+      line-height: 1.6;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      padding: 25px;
+      position: relative;
+    }
+    
+    h1 {
+      text-align: center;
+      color: #2980b9;
+      margin-bottom: 25px;
+      font-size: 2.2rem;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+    
+    .header-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    
+    .timer-container {
+      background: #fff;
+      padding: 15px 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      text-align: center;
+      min-width: 180px;
+    }
+    
+    .timer {
+      font-size: 28px;
+      font-weight: bold;
+      color: #e74c3c;
+      margin: 5px 0;
+    }
+    
+    .score-display {
+      font-size: 18px;
+      margin-top: 5px;
+      color: #2c3e50;
+    }
+    
+    button {
+      padding: 12px 25px;
+      background: linear-gradient(to bottom, #2980b9 0%, #1f618d 100%);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      margin: 5px;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+      background: linear-gradient(to bottom, #3498db 0%, #2980b9 100%);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    button:disabled {
+      background: #95a5a6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    
+    .game-controls {
+      display: flex;
+      justify-content: center;
+      margin: 25px 0;
+      flex-wrap: wrap;
+    }
+    
+    section {
+      margin-top: 40px;
+      padding-bottom: 20px;
+      border-bottom: 1px dashed #ccc;
+    }
+    
+    h2 {
+      color: #2980b9;
+      border-bottom: 2px solid #3498db;
+      padding-bottom: 8px;
+      margin-bottom: 15px;
+    }
+    
+    .list-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-top: 15px;
+    }
+    
+    .item {
+      width: 250px;
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    
+    label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 8px;
+      color: #2c3e50;
+    }
+    
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #bdc3c7;
+      border-radius: 4px;
+      transition: border 0.3s;
+    }
+    
+    input[type="text"]:focus {
+      border-color: #3498db;
+      outline: none;
+      box-shadow: 0 0 5px rgba(52, 152, 219, 0.5);
+    }
+    
+    .resultado {
+      display: block;
+      font-size: 14px;
+      margin-top: 8px;
+      min-height: 20px;
+    }
+    
+    .correcta {
+      color: #27ae60;
+      font-weight: bold;
+    }
+    
+    .incorrecta {
+      color: #e74c3c;
+    }
+    
+    .pista {
+      font-size: 13px;
+      color: #7f8c8d;
+      margin-top: 5px;
+    }
+    
+    #results-container {
+      margin-top: 40px;
+      padding: 25px;
+      background: #f8f9fa;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+    
+    .results-summary {
+      margin-bottom: 30px;
+      text-align: center;
+    }
+    
+    .results-summary h3 {
+      color: #2980b9;
+      margin-bottom: 15px;
+    }
+    
+    .result-stats {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+    
+    .stat {
+      text-align: center;
+      padding: 15px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+      min-width: 150px;
+      margin: 10px;
+    }
+    
+    .stat-value {
+      font-size: 24px;
+      font-weight: bold;
+      color: #2980b9;
+      margin: 5px 0;
+    }
+    
+    .chart-container {
+      width: 100%;
+      height: 350px;
+      margin-top: 20px;
+    }
+    
+    .category-progress {
+      margin-top: 20px;
+    }
+    
+    .progress-bar {
+      height: 20px;
+      background: #ecf0f1;
+      border-radius: 10px;
+      margin: 10px 0;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(to right, #3498db 0%, #2980b9 100%);
+      border-radius: 10px;
+      transition: width 0.5s;
+    }
+    
+    @media (max-width: 768px) {
+      .header-controls {
+        flex-direction: column;
+        gap: 15px;
+      }
+      
+      .list-container {
+        justify-content: center;
+      }
+      
+      .game-controls {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      button {
+        width: 100%;
+        max-width: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧠 Actividad: Completa las Palabras</h1>
+    
+    <div class="header-controls">
+      <button onclick="window.history.back()">← Volver al Menú</button>
+      
+      <div class="timer-container">
+        <div>Tiempo Restante:</div>
+        <div class="timer" id="timer">05:00</div>
+        <div class="score-display">Puntos: <span id="score">0</span></div>
+        <div class="score-display">Aciertos: <span id="correct-answers">0</span>/<span id="total-questions">32</span></div>
+      </div>
+      
+      <button id="start-button" onclick="iniciarJuego()">▶️ Iniciar Juego</button>
+    </div>
+
+    <section id="contenedor"></section>
+
+    <div class="game-controls">
+      <button id="verify-button" onclick="verificarRespuestas()" disabled>✅ Verificar Respuestas</button>
+      <button id="show-answers-button" onclick="mostrarRespuestas()" disabled>💡 Mostrar Respuestas</button>
+      <button id="finish-button" onclick="finalizarJuego()" style="display:none;">🏁 Finalizar Juego</button>
+    </div>
+
+    <div id="results-container" style="display: none;">
+      <div class="results-summary">
+        <h3>Resultados Finales</h3>
+        <div class="result-stats">
+          <div class="stat">
+            <div>Tiempo Utilizado</div>
+            <div class="stat-value" id="time-used">00:00</div>
+          </div>
+          <div class="stat">
+            <div>Puntuación</div>
+            <div class="stat-value" id="final-score">0</div>
+          </div>
+          <div class="stat">
+            <div>Aciertos</div>
+            <div class="stat-value" id="final-correct">0</div>
+            <div>de <span id="final-total">32</span></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="chart-container">
+        <canvas id="results-chart"></canvas>
+      </div>
+      
+      <div class="category-progress">
+        <h4>Progreso por Categoría</h4>
+        <div id="category-progress-container"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const datos = {
+      "Nombres de Animales": {
+        NOLE: "leon",
+        FARAJI: "jirafa",
+        DILALAR: "ardilla",
+        ROTO: "toro",
+        REPRO: "perro",
+        FENATELE: "elefante",
+        BOLO: "lobo",
+        HONGAC: "chango"
+      },
+      "Nombres de Frutas": {
+        NADASI: "sandía",
+        RAPE: "pera",
+        CIJAMA: "mamey",
+        GANMO: "mango",
+        REFAS: "fresa",
+        JANANAR: "naranja",
+        RIDANANMA: "mandarina",
+        NUTA: "tuna"
+      },
+      "Nombres de Personas": {
+        RACAGI: "garcia",
+        ZITRO: "ortiz",
+        LAYAA: "ayala",
+        JICAMU: "mujica",
+        ZALEZGON: "gonzalez",
+        RAMNETIZ: "martinez",
+        ROZAD: "zadro",
+        DEMANI: "medina"
+      },
+      "Nombres de Colores": {
+        GIRS: "gris",
+        OJOR: "rojo",
+        DEVER: "verde",
+        PURAPUR: "purpura",
+        JARANAN: "naranja",
+        MALORALI: "lila",
+        GERON: "negro",
+        CLABON: "blanco"
+      }
+    };
+
+    const contenedor = document.getElementById("contenedor");
+    let id = 1;
+    let timer;
+    let timeLeft = 5 * 60; // 5 minutos en segundos
+    let score = 0;
+    let correctAnswers = 0;
+    let totalQuestions = 0;
+    let gameStarted = false;
+    let startTime = 0;
+    let timeUsed = 0;
+    let answeredQuestions = new Set();
+    let categoryStats = {};
+
+    // Inicializar estadísticas por categoría
+    for (let categoria in datos) {
+      categoryStats[categoria] = {
+        total: Object.keys(datos[categoria]).length,
+        correct: 0
+      };
+      totalQuestions += Object.keys(datos[categoria]).length;
+    }
+    
+    document.getElementById('total-questions').textContent = totalQuestions;
+    document.getElementById('final-total').textContent = totalQuestions;
+
+    // Generar campos
+    for (let categoria in datos) {
+      const seccion = document.createElement("section");
+      seccion.innerHTML = `<h2>${categoria}</h2>`;
+      const div = document.createElement("div");
+      div.className = "list-container";
+
+      for (let palabra in datos[categoria]) {
+        const item = document.createElement("div");
+        item.className = "item";
+        item.innerHTML = `
+          <label>${palabra}</label>
+          <input type="text" id="entrada${id}" oninput="checkAnswer(${id}, '${palabra}', '${categoria}')" disabled>
+          <span class="resultado" id="resultado${id}"></span>
+          <div class="pista" id="pista${id}"></div>
+        `;
+        div.appendChild(item);
+        id++;
+      }
+
+      seccion.appendChild(div);
+      contenedor.appendChild(seccion);
+    }
+
+    function iniciarJuego() {
+      if (gameStarted) return;
+      
+      gameStarted = true;
+      startTime = Date.now();
+      
+      // Habilitar inputs
+      for (let i = 1; i <= totalQuestions; i++) {
+        document.getElementById(`entrada${i}`).disabled = false;
+      }
+      
+      // Cambiar estado de botones
+      document.getElementById('start-button').disabled = true;
+      document.getElementById('verify-button').disabled = false;
+      document.getElementById('show-answers-button').disabled = false;
+      document.getElementById('finish-button').style.display = 'inline-block';
+      
+      // Iniciar el temporizador
+      timer = setInterval(updateTimer, 1000);
+    }
+
+    function updateTimer() {
+      if (timeLeft <= 0) {
+        clearInterval(timer);
+        finalizarJuego();
+        return;
+      }
+      
+      timeLeft--;
+      
+      const minutes = Math.floor(timeLeft / 60);
+      const seconds = timeLeft % 60;
+      document.getElementById('timer').textContent = 
+        `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    function checkAnswer(id, palabra, categoria) {
+      if (!gameStarted) return;
+      
+      const inputElement = document.getElementById(`entrada${id}`);
+      const resultadoElement = document.getElementById(`resultado${id}`);
+      const valor = inputElement.value.trim().toLowerCase();
+      const correcta = datos[categoria][palabra].toLowerCase();
+      
+      // Si ya se respondió esta pregunta, no hacer nada
+      if (answeredQuestions.has(id)) return;
+      
+      if (valor === correcta) {
+        resultadoElement.textContent = "✅ Correcto";
+        resultadoElement.className = "resultado correcta";
+        
+        // Calcular puntuación (más puntos si se responde rápido)
+        const timeBonus = Math.max(100, 500 - Math.floor((Date.now() - startTime) / 1000 / 10));
+        score += timeBonus;
+        correctAnswers++;
+        categoryStats[categoria].correct++;
+        
+        document.getElementById('score').textContent = score;
+        document.getElementById('correct-answers').textContent = correctAnswers;
+        
+        // Marcar como respondida
+        answeredQuestions.add(id);
+        
+        // Verificar si todas las preguntas han sido respondidas
+        if (answeredQuestions.size === totalQuestions) {
+          finalizarJuego();
+        }
+      }
+    }
+
+    function verificarRespuestas() {
+      if (!gameStarted) {
+        alert("Por favor, inicia el juego primero.");
+        return;
+      }
+      
+      let index = 1;
+      for (let categoria in datos) {
+        for (let palabra in datos[categoria]) {
+          // Solo verificar si no se ha respondido correctamente
+          if (!answeredQuestions.has(index)) {
+            const correcta = datos[categoria][palabra].toLowerCase();
+            const entrada = document.getElementById(`entrada${index}`);
+            const resultado = document.getElementById(`resultado${index}`);
+            const valor = entrada.value.trim().toLowerCase();
+
+            if (valor === correcta) {
+              resultado.textContent = "✅ Correcto";
+              resultado.className = "resultado correcta";
+              
+              // Dar puntos pero menos que si se respondió sin verificar
+              score += 50;
+              correctAnswers++;
+              categoryStats[categoria].correct++;
+              answeredQuestions.add(index);
+            } else {
+              resultado.textContent = "❌ Incorrecto";
+              resultado.className = "resultado incorrecta";
+            }
+          }
+          index++;
+        }
+      }
+      
+      document.getElementById('score').textContent = score;
+      document.getElementById('correct-answers').textContent = correctAnswers;
+      
+      // Verificar si todas las preguntas han sido respondidas
+      if (answeredQuestions.size === totalQuestions) {
+        finalizarJuego();
+      }
+    }
+
+    function mostrarRespuestas() {
+      let index = 1;
+      for (let categoria in datos) {
+        for (let palabra in datos[categoria]) {
+          const entrada = document.getElementById(`entrada${index}`);
+          const pista = document.getElementById(`pista${index}`);
+          entrada.value = datos[categoria][palabra];
+          pista.textContent = `💡 Esta es la respuesta correcta.`;
+          index++;
+        }
+      }
+      
+      // Finalizar el juego si se muestran todas las respuestas
+      finalizarJuego();
+    }
+
+    function finalizarJuego() {
+      clearInterval(timer);
+      gameStarted = false;
+      timeUsed = 5 * 60 - timeLeft;
+      
+      // Calcular tiempo utilizado en formato mm:ss
+      const minutesUsed = Math.floor(timeUsed / 60);
+      const secondsUsed = timeUsed % 60;
+      const timeUsedFormatted = `${minutesUsed.toString().padStart(2, '0')}:${secondsUsed.toString().padStart(2, '0')}`;
+      
+      // Mostrar resultados finales
+      document.getElementById('time-used').textContent = timeUsedFormatted;
+      document.getElementById('final-score').textContent = score;
+      document.getElementById('final-correct').textContent = correctAnswers;
+      
+      // Mostrar contenedor de resultados
+      document.getElementById('results-container').style.display = 'block';
+      
+      // Generar gráfica y mostrar progreso por categoría
+      generarGrafica();
+      mostrarProgresoCategorias();
+    }
+
+    function generarGrafica() {
+      const ctx = document.getElementById('results-chart').getContext('2d');
+      
+      const categorias = Object.keys(datos);
+      const correctasPorCategoria = [];
+      const totalPorCategoria = [];
+      
+      for (let categoria of categorias) {
+        correctasPorCategoria.push(categoryStats[categoria].correct);
+        totalPorCategoria.push(categoryStats[categoria].total);
+      }
+      
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: categorias,
+          datasets: [
+            {
+              label: 'Respuestas correctas',
+              data: correctasPorCategoria,
+              backgroundColor: 'rgba(54, 162, 235, 0.7)',
+              borderColor: 'rgba(54, 162, 235, 1)',
+              borderWidth: 1
+            },
+            {
+              label: 'Total de preguntas',
+              data: totalPorCategoria,
+              backgroundColor: 'rgba(255, 99, 132, 0.2)',
+              borderColor: 'rgba(255, 99, 132, 1)',
+              borderWidth: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: Math.max(...totalPorCategoria) + 1,
+              title: {
+                display: true,
+                text: 'Número de Preguntas'
+              }
+            },
+            x: {
+              title: {
+                display: true,
+                text: 'Categorías'
+              }
+            }
+          },
+          plugins: {
+            title: {
+              display: true,
+              text: 'Rendimiento por Categoría',
+              font: {
+                size: 16
+              }
+            },
+            legend: {
+              position: 'top',
+            }
+          }
+        }
+      });
+    }
+
+    function mostrarProgresoCategorias() {
+      const container = document.getElementById('category-progress-container');
+      container.innerHTML = '';
+      
+      for (let categoria in categoryStats) {
+        const stat = categoryStats[categoria];
+        const percentage = Math.round((stat.correct / stat.total) * 100);
+        
+        const categoryDiv = document.createElement('div');
+        categoryDiv.innerHTML = `
+          <div><strong>${categoria}</strong>: ${stat.correct}/${stat.total} (${percentage}%)</div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: ${percentage}%"></div>
+          </div>
+        `;
+        
+        container.appendChild(categoryDiv);
+      }
+    }
+  </script>
+</body>
+</html>

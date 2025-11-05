@@ -1,0 +1,334 @@
+<<!DOCTYPE html> <!--declaración del documento html5-->
+<html lang="es"> <!--etiqueta de la raiz del documentop español-->
+<head> <!--es la cabezera del documento que contiene metadatos y enlace y recursos-->
+<meta charset="UTF-8" /> <!--Define la codificación como Utf-8 para caracteres especiales-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Laberinto de aladin</title> <!--Define el tititulo de la pestaña del navegador-->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Inicio de la sección de estilos CSS -->
+<style> 
+  body { /* Este bloque aplica los estilos a toda la página web, ya que el <body> contiene todo el contenido visible del sitio.*/
+    font-family: Arial, sans-serif; /* Define la fuente de texto que usará toda la página.*/
+    display: flex; /* se convierte en un contenedor flesible.*/
+    flex-direction: column; /*Indica que los elementos dentro del <body> se colocarán uno debajo del otro, en columna vertical de arriba hacia abajo.*/
+    align-items: center;  /*Centra horizontalmente todos los elementos hijos del <body> dentro del eje principal de Flexbox.*/
+    background-image: linear-gradient(to bottom, #64B5F6, #0D47A1); /*  se Aplica un degradado de color de arriba hacia abajo de arriba to bottom:
+
+Empieza con el color #64B5F6 (azul claro) en la parte superior.
+
+Termina con #0D47A1 (azul oscuro) en la parte inferior.
+ Esto da un fondo atractivo tipo “cielo o agua”..*/
+    margin: 0; /* elimina la margen externas.*/
+    padding: 20px; /* Agrega un espacio interno de 20 píxeles alrededor del contenido del <body>.
+Esto evita que el texto o los elementos estén pegados al borde..*/
+    color: #fff;   /* cambia la imagen del texto.*/
+  }
+  h1 {
+    color: #FFEB3B;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    background-color: rgba(255,255,255,0.12);
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: 2px solid #FFEB3B;
+  }
+  #game-container { /* aca va el contenido del juego.*/
+    margin-top: 20px;
+    position: relative;
+    width: 400px;
+    height: 400px;
+  }
+  #maze { /*  es El nombre maze en inglés significa laberinto, así que probablemente este elemento es un contenedor donde se dibuja o muestra un juego de laberinto.*/
+    border: 3px solid #8B4513;
+    background-color: #EDD9B7;
+    box-shadow: 0 0 15px rgba(139,69,19,0.5);
+    display: block;
+  }
+  #player {  /*  se define como jugado asi que es un elemento normalmente representa el personaje o figura que se mueve en un juego.*/
+    position: absolute;
+    transition: all 0.12s linear;
+    pointer-events: none;
+    image-rendering: pixelated;
+    width: 18px; /* tamaño original */
+    height: 18px;
+    z-index: 5;
+  }
+  button {
+    padding: 10px 16px;
+    margin: 5px;
+    font-size: 16px;
+    cursor: pointer;
+    background-color: #8B4513;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    transition: background-color 0.2s;
+  }
+  button:hover { background-color: #A0522D; }
+  .info {
+    margin-top: 10px;
+    font-size: 16px;
+    color: #E1F5FE;
+    background-color: rgba(139,69,19,0.7);
+    padding: 6px 10px;
+    border-radius: 5px;
+  }
+  #message { /* es un elemento del mensaje.*/
+    margin-top: 12px;
+    font-size: 18px;
+    color: #FFEB3B;
+    height: 28px;
+    font-weight: 700;
+    background-color: rgba(139,69,19,0.7);
+    padding: 6px 12px;
+    border-radius: 10px;
+  }
+  #timer-container {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    background-color: white;
+    color: black;
+    padding: 10px;
+    border: 2px solid black;
+    border-radius: 5px;
+    font-size: 18px;
+    z-index: 1000;
+    display: none;
+  }
+  #result-container {
+    margin-top: 20px;
+    width: 420px;
+    background: rgba(255,255,255,0.06);
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #fff;
+  }
+  #result-container h2 { color: #FFEB3B; margin: 0 0 6px 0; }
+</style>
+</head>
+<body>
+  <h1>Laberinto aladin</h1>  <!-- define el nombre de la etiqueta del texto -->
+  <div class="info">Usa las teclas de flecha para mover a Homero hacia el oasis</div>
+  <button onclick="window.history.back()">Volver al menú</button>
+
+  <div id="game-container">  <!-- sirve para el contenedor principal del juego -->
+    <canvas id="maze" width="400" height="400"></canvas>
+    <img id="player" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEirH5J12u2aoEmkKv9W1xumyzMEfqo9KD4T_U7kuPAumT3pT7AhDSqAIF3-5F2LScSsuGQoCbwF9GkSgxnMGARsD9_6QPeyCXyxsSIxAncckRGWWQwVH5bY0PX95quAjhm6mYmfFPRJ6VAd2PINvcm_zFfylVHvKx1EZLoqOVeynpTmktr5SsSRlxqxtTs/w67-h121/Aladdin_Disney_pose.png" alt="Homero">
+  </div>
+
+  <div>
+    <button id="generate-btn">Generar Nuevo Laberinto</button>
+    <button id="iniciar-timer" style="background-color:#4CAF50">Iniciar Cronómetro</button>
+    <button id="reset-btn" style="background-color:#D32F2F">Reiniciar Juego</button>
+  </div>
+
+  <div id="message"></div>
+  <div id="timer-container">
+    Tiempo restante: <span id="timer">60</span>s
+  </div>
+
+  <div id="result-placeholder"></div>
+
+<script>
+const canvas = document.getElementById('maze');
+const ctx = canvas.getContext('2d');
+const player = document.getElementById('player');
+const generateBtn = document.getElementById('generate-btn');
+const iniciarBtn = document.getElementById('iniciar-timer');
+const resetBtn = document.getElementById('reset-btn');
+const messageDiv = document.getElementById('message');
+
+const cellSize = 20; /* se cre costante lamdo fila.*/
+const rows = 20; /* se crea una costante llamada fila.*/
+const cols = 20;
+
+let maze = [];
+let playerPos = { x: 0, y: 0 };
+let exitPos = { x: 10, y: 10 };
+
+let score = 0;
+let totalTime = 60;
+let timeLeft = totalTime;
+let timerInterval = null;
+let gameActive = false;
+let startTime = null;
+
+const oasisImg = new Image();
+oasisImg.src = "https://img.freepik.com/free-vector/desert-oasis-palm-trees-water-pool-cartoon-illustration_107791-1403.jpg";
+
+/* -------- GENERAR LABERINTO -------- */
+function generateMaze() {
+  maze = Array(rows).fill().map(() => Array(cols).fill(1));
+  const stack = [];
+  let current = { x: 0, y: 0 };
+  maze[current.y][current.x] = 0;
+  stack.push(current);
+
+  while (stack.length > 0) {
+    const neighbors = getUnvisitedNeighbors(current);
+    if (neighbors.length > 0) {
+      const next = neighbors[Math.floor(Math.random() * neighbors.length)];
+      const midX = Math.floor((current.x + next.x) / 2);
+      const midY = Math.floor((current.y + next.y) / 2);
+      maze[midY][midX] = 0;
+      maze[next.y][next.x] = 0;
+      stack.push(next);
+      current = next;
+    } else {
+      current = stack.pop();
+    }
+  }
+  maze[exitPos.y][exitPos.x] = 0;
+}
+
+function getUnvisitedNeighbors(cell) {
+  const dirs = [{x:0,y:-2},{x:2,y:0},{x:0,y:2},{x:-2,y:0}];
+  const neighbors = [];
+  for (const d of dirs) {
+    const nx = cell.x + d.x;
+    const ny = cell.y + d.y;
+    if (nx>=0 && nx<cols && ny>=0 && ny<rows && maze[ny][nx]===1)
+      neighbors.push({x:nx,y:ny});
+  }
+  return neighbors;
+}
+
+/* -------- DIBUJAR -------- */
+function drawMaze() {
+  ctx.fillStyle = '#EDD9B7';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  for (let y=0;y<rows;y++){
+    for (let x=0;x<cols;x++){
+      if (maze[y][x]===1){
+        ctx.fillStyle = '#8B4513';
+        ctx.fillRect(x*cellSize, y*cellSize, cellSize, cellSize);
+        ctx.fillStyle = '#A0522D';
+        ctx.fillRect(x*cellSize+2, y*cellSize+2, cellSize-4, cellSize-4);
+      }
+    }
+  }
+  ctx.drawImage(oasisImg, exitPos.x*cellSize, exitPos.y*cellSize, cellSize, cellSize);
+}
+
+/* -------- JUGADOR -------- */
+function placePlayer(){
+  playerPos = {x:0,y:0};
+  updatePlayerPosition(false);
+  messageDiv.textContent = "Usa las flechas para moverte";
+}
+
+function updatePlayerPosition(checkFinish=true){
+  player.style.left = (playerPos.x * cellSize + 1) + 'px';
+  player.style.top = (playerPos.y * cellSize + 1) + 'px';
+  if (checkFinish && playerPos.x===exitPos.x && playerPos.y===exitPos.y){
+    clearInterval(timerInterval);
+    gameActive=false;
+    disableControls();
+    showResults();
+  }
+}
+
+/* -------- MOVIMIENTO -------- */
+document.addEventListener('keydown',(e)=>{
+  if (!gameActive) return;
+  const dir = {ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+  if(!dir) return;
+  const nx = playerPos.x + dir[0];
+  const ny = playerPos.y + dir[1];
+  if(nx>=0 && nx<cols && ny>=0 && ny<rows && maze[ny][nx]===0){
+    playerPos = {x:nx,y:ny};
+    updatePlayerPosition();
+  }
+});
+
+/* -------- BOTONES -------- */
+generateBtn.onclick = ()=>{ generateMaze(); drawMaze(); placePlayer(); };
+iniciarBtn.onclick = ()=>{
+  if (gameActive) return;
+  iniciarBtn.disabled = true;
+  gameActive = true;
+  startTime = Date.now();
+  document.getElementById('timer-container').style.display='block';
+  timeLeft = totalTime;
+  document.getElementById('timer').textContent = timeLeft;
+  timerInterval = setInterval(()=>{
+    timeLeft--;
+    document.getElementById('timer').textContent = timeLeft;
+    if(timeLeft<=0){
+      clearInterval(timerInterval);
+      gameActive=false;
+      disableControls();
+      showResults();
+    }
+  },1000);
+};
+resetBtn.onclick = ()=>{
+  clearInterval(timerInterval);
+  gameActive=false;
+  enableControls();
+  document.getElementById('timer-container').style.display='none';
+  iniciarBtn.disabled=false;
+  generateMaze();
+  drawMaze();
+  placePlayer();
+  document.getElementById('result-placeholder').innerHTML='';
+};
+
+/* -------- HABILITAR/DESHABILITAR -------- */
+function disableControls(){
+  generateBtn.disabled=true;
+  iniciarBtn.disabled=true;
+}
+function enableControls(){
+  generateBtn.disabled=false;
+  iniciarBtn.disabled=false;
+}
+
+/* -------- RESULTADOS -------- */
+function showResults(){
+  const timeUsed = Math.floor((Date.now()-startTime)/1000);
+  const placeholder = document.getElementById('result-placeholder');
+  placeholder.innerHTML = `
+  <div id="result-container">
+    <h2>Resultados Finales</h2>
+    <p>Tiempo utilizado: <b>${timeUsed}</b> s</p>
+  </div>`;
+ 
+  guardarEstadisticasLaberinto(score,timeUsed);
+  messageDiv.textContent=`Juego terminado · Tiempo usado: ${timeUsed}s`;
+}
+
+/* -------- GUARDAR ESTADÍSTICAS -------- */
+function guardarEstadisticasLaberinto(aciertos,tiempo){
+  let stats = JSON.parse(localStorage.getItem("estadisticas")) || {
+    globales:{tiempoTotal:0,aciertosTotales:0,erroresTotales:0,puntosTotales:0},
+    porJuego:{
+      sopaLetras:{tiempo:0,aciertos:0,errores:0,puntos:0},
+      laberinto:{tiempo:0,aciertos:0,errores:0,puntos:0},
+      parejas:{tiempo:0,aciertos:0,errores:0,puntos:0},
+      analisis:{tiempo:0,aciertos:0,errores:0,puntos:0},
+      diferencias:{tiempo:0,aciertos:0,errores:0,puntos:0}
+    }
+  };
+
+  stats.porJuego.laberinto.tiempo += tiempo;
+  stats.porJuego.laberinto.aciertos += aciertos;
+  stats.porJuego.laberinto.puntos += aciertos*10;
+  stats.globales.tiempoTotal += tiempo;
+  stats.globales.aciertosTotales += aciertos;
+  stats.globales.puntosTotales += aciertos*10;
+
+  localStorage.setItem("estadisticas", JSON.stringify(stats));
+}
+
+/* -------- INICIO -------- */
+oasisImg.onload = ()=>{
+  generateMaze();
+  drawMaze();
+  placePlayer();
+};
+</script>
+</body>
+</html>

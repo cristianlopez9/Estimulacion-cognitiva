@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tetris</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #222;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: white;
+        }
+        
+        #tetris-container {
+            margin: 20px auto;
+            position: relative;
+            border: 8px solid #444;
+            background: #000;
+            box-shadow: 0 0 0 8px #888, 0 0 0 16px #555;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        #tetris-canvas {
+            display: block;
+            background: #000;
+            border: 2px solid #888;
+            margin: 0 auto;
+        }
+
+        #tetris-score-display {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: #FF0;
+            font-size: 20px;
+            text-shadow: 0 0 5px #F80;
+        }
+
+        #tetris-level-display {
+            position: absolute;
+            top: 40px;
+            left: 10px;
+            color: #0F0;
+            font-size: 20px;
+        }
+
+        #tetris-time-display {
+            position: absolute;
+            top: 70px;
+            left: 10px;
+            color: #0FF;
+            font-size: 20px;
+        }
+
+        #tetris-next-piece {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 80px;
+            height: 80px;
+            border: 2px solid #888;
+        }
+
+        #tetris-controls {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            color: #FFF;
+            font-size: 12px;
+        }
+
+        #tetris-game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #F00;
+            font-size: 48px;
+            text-align: center;
+            display: none;
+            text-shadow: 0 0 10px #FFF;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        #tetris-game-over button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #F00;
+            color: #FFF;
+            border: none;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+        }
+
+        #results-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: #333;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 600px;
+            display: none;
+        }
+
+        #results-chart {
+            width: 100%;
+            height: 300px;
+            margin-top: 20px;
+            background: #222;
+            border-radius: 5px;
+        }
+
+        .back-button {
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background: #444;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>Tetris</h1>
+    <button onclick="window.history.back()" class="back-button">Volver al menú</button>
+    
+    <!-- Contenedor del Tetris -->
+    <div id="tetris-container">
+        <canvas width="300" height="600" id="tetris-canvas"></canvas>
+        <div id="tetris-score-display">SCORE: 0</div>
+        <div id="tetris-level-display">LEVEL: 1</div>
+        <div id="tetris-time-display">TIME: 00:00</div>
+        <canvas width="80" height="80" id="tetris-next-piece"></canvas>
+        <div id="tetris-controls">
+            ← → : MOVE<br>
+            ↑ : ROTATE<br>
+            ↓ : FAST DROP<br>
+            SPACE: HARD DROP<br>
+            P: PAUSE
+        </div>
+        <div id="tetris-game-over">
+            GAME OVER<br>
+            <button onclick="resetTetrisGame()">PLAY AGAIN</button>
+        </div>
+    </div>
+
+    <!-- Contenedor de resultados -->
+    <div id="results-container">
+        <h2>Resultados de la Partida</h2>
+        <div id="results-stats">
+            <p>Puntuación Final: <span id="final-score">0</span></p>
+            <p>Líneas Completadas: <span id="lines-completed">0</span></p>
+            <p>Tiempo Utilizado: <span id="time-used">00:00</span></p>
+            <p>Nivel Alcanzado: <span id="final-level">1</span></p>
+        </div>
+        <canvas id="results-chart"></canvas>
+    </div>
+
+    <script>
+        // ========== TETRIS ==========
+        // Configuración del juego
+        const tetrisCanvas = document.getElementById('tetris-canvas');
+        const tetrisCtx = tetrisCanvas.getContext('2d');
+        const nextTetrisCanvas = document.getElementById('tetris-next-piece');
+        const nextTetrisCtx = nextTetrisCanvas.getContext('2d');
+        const scale = 30;
+        const rows = 20;
+        const cols = 10;
+
+        // Colores estilo Atari
+        const colors = {
+            'I': '#00FFFF', // Cyan
+            'J': '#0000FF', // Blue
+            'L': '#FF7F00', // Orange
+            'O': '#FFFF00', // Yellow
+            'S': '#00FF00', // Green
+            'T': '#AA00FF', // Purple
+            'Z': '#FF0000'  // Red
+        };
+
+        // Piezas completas de Tetris
+        const pieces = {
+            'I': [
+                [0,0,0,0],
+                [1,1,1,1],
+                [0,0,0,0],
+                [0,0,0,0]
+            ],
+            'J': [
+                [1,0,0],
+                [1,1,1],
+                [0,0,0]
+            ],
+            'L': [
+                [0,0,1],
+                [1,1,1],
+                [0,0,0]
+            ],
+            'O': [
+                [1,1],
+                [1,1]
+            ],
+            'S': [
+                [0,1,1],
+                [1,1,0],
+                [0,0,0]
+            ],
+            'T': [
+                [0,1,0],
+                [1,1,1],
+                [0,0,0]
+            ],
+            'Z': [
+                [1,1,0],
+                [0,1,1],
+                [0,0,0]
+            ]
+        };
+
+        // Variables del juego Tetris
+        let tetrisBoard = Array(rows).fill().map(() => Array(cols).fill(0));
+        let currentPiece = null;
+        let nextPiece = null;
+        let currentX = 0;
+        let currentY = 0;
+        let score = 0;
+        let level = 1;
+        let lines = 0;
+        let gameOver = false;
+        let paused = false;
+        let dropCounter = 0;
+        let dropInterval = 1000;
+        let lastTime = 0;
+        
+        // Variables para el sistema de puntuación y tiempo
+        let gameStartTime = 0;
+        let gameTime = 0;
+        let timeInterval = null;
+        let lineHistory = []; // Para almacenar cuándo se completaron líneas
+
+        // Inicializar el juego Tetris
+        function initTetris() {
+            tetrisBoard = Array(rows).fill().map(() => Array(cols).fill(0));
+            score = 0;
+            level = 1;
+            lines = 0;
+            gameOver = false;
+            paused = false;
+            dropInterval = 1000;
+            lineHistory = [];
+            document.getElementById('tetris-game-over').style.display = 'none';
+            document.getElementById('results-container').style.display = 'none';
+            updateTetrisDisplay();
+            
+            // Iniciar temporizador
+            gameStartTime = Date.now();
+            if (timeInterval) clearInterval(timeInterval);
+            timeInterval = setInterval(updateGameTime, 1000);
+            
+            // Generar primera pieza
+            nextPiece = generateTetrisPiece();
+            spawnTetrisPiece();
+            
+            // Iniciar bucle del juego
+            lastTime = performance.now();
+            requestAnimationFrame(tetrisGameLoop);
+        }
+
+        // Actualizar el tiempo de juego
+        function updateGameTime() {
+            if (!gameOver && !paused) {
+                gameTime = Math.floor((Date.now() - gameStartTime) / 1000);
+                const minutes = Math.floor(gameTime / 60);
+                const seconds = gameTime % 60;
+                document.getElementById('tetris-time-display').textContent = 
+                    `TIME: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }
+
+        // Generar pieza aleatoria Tetris
+        function generateTetrisPiece() {
+            const types = Object.keys(pieces);
+            const type = types[Math.floor(Math.random() * types.length)];
+            return {
+                shape: pieces[type],
+                type: type,
+                color: colors[type]
+            };
+        }
+
+        // Hacer aparecer una nueva pieza Tetris
+        function spawnTetrisPiece() {
+            currentPiece = nextPiece;
+            nextPiece = generateTetrisPiece();
+            drawNextTetrisPiece();
+            
+            currentX = Math.floor(cols / 2) - Math.floor(currentPiece.shape[0].length / 2);
+            currentY = 0;
+            
+            // Comprobar game over
+            if (collisionTetris()) {
+                gameOver = true;
+                document.getElementById('tetris-game-over').style.display = 'block';
+                clearInterval(timeInterval);
+                showResults();
+            }
+        }
+
+        // Mostrar resultados finales
+        function showResults() {
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('lines-completed').textContent = lines;
+            
+            const minutes = Math.floor(gameTime / 60);
+            const seconds = gameTime % 60;
+            document.getElementById('time-used').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            document.getElementById('final-level').textContent = level;
+            document.getElementById('results-container').style.display = 'block';
+            
+            // Generar gráfica de resultados
+            renderResultsChart();
+        }
+
+        // Generar gráfica de resultados
+        function renderResultsChart() {
+            const canvas = document.getElementById('results-chart');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // Datos para la gráfica
+            const data = [
+                {label: 'Puntuación', value: score, color: '#FF0'},
+                {label: 'Líneas', value: lines, color: '#0F0'},
+                {label: 'Nivel', value: level, color: '#0FF'},
+                {label: 'Tiempo (s)', value: gameTime, color: '#F0F'}
+            ];
+            
+            // Encontrar el valor máximo para escalar
+            const maxValue = Math.max(...data.map(item => item.value), 10);
+            
+            // Dibujar ejes
+            ctx.strokeStyle = '#FFF';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(50, 20);
+            ctx.lineTo(50, height - 30);
+            ctx.lineTo(width - 20, height - 30);
+            ctx.stroke();
+            
+            // Dibujar gráfica de barras
+            const barWidth = (width - 100) / data.length;
+            data.forEach((item, index) => {
+                const barHeight = (item.value / maxValue) * (height - 100);
+                const x = 70 + index * barWidth;
+                const y = height - 30 - barHeight;
+                
+                // Dibujar barra
+                ctx.fillStyle = item.color;
+                ctx.fillRect(x, y, barWidth - 10, barHeight);
+                
+                // Dibujar valor
+                ctx.fillStyle = '#FFF';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(item.value, x + (barWidth - 10) / 2, y - 5);
+                
+                // Dibujar etiqueta
+                ctx.fillText(item.label, x + (barWidth - 10) / 2, height - 10);
+            });
+            
+            // Título de la gráfica
+            ctx.font = '16px Arial';
+            ctx.fillStyle = '#FFF';
+            ctx.textAlign = 'center';
+            ctx.fillText('Estadísticas de la Partida', width / 2, 15);
+        }
+
+        // Dibujar la siguiente pieza Tetris
+        function drawNextTetrisPiece() {
+            nextTetrisCtx.clearRect(0, 0, nextTetrisCanvas.width, nextTetrisCanvas.height);
+            
+            if (nextPiece) {
+                const centerX = (nextTetrisCanvas.width / 2) - ((nextPiece.shape[0].length * 20) / 2);
+                const centerY = (nextTetrisCanvas.height / 2) - ((nextPiece.shape.length * 20) / 2);
+                
+                for (let y = 0; y < nextPiece.shape.length; y++) {
+                    for (let x = 0; x < nextPiece.shape[y].length; x++) {
+                        if (nextPiece.shape[y][x]) {
+                            nextTetrisCtx.fillStyle = nextPiece.color;
+                            nextTetrisCtx.fillRect(centerX + x * 20, centerY + y * 20, 20, 20);
+                            
+                            // Borde
+                            nextTetrisCtx.strokeStyle = '#888';
+                            nextTetrisCtx.lineWidth = 1;
+                            nextTetrisCtx.strokeRect(centerX + x * 20, centerY + y * 20, 20, 20);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Dibujar el tablero Tetris
+        function drawTetris() {
+            // Fondo
+            tetrisCtx.fillStyle = '#000';
+            tetrisCtx.fillRect(0, 0, tetrisCanvas.width, tetrisCanvas.height);
+            
+            // Tablero
+            for (let y = 0; y < rows; y++) {
+                for (let x = 0; x < cols; x++) {
+                    if (tetrisBoard[y][x]) {
+                        drawTetrisBlock(x, y, tetrisBoard[y][x]);
+                    }
+                }
+            }
+            
+            // Pieza actual
+            if (currentPiece) {
+                for (let y = 0; y < currentPiece.shape.length; y++) {
+                    for (let x = 0; x < currentPiece.shape[y].length; x++) {
+                        if (currentPiece.shape[y][x]) {
+                            drawTetrisBlock(currentX + x, currentY + y, currentPiece.color);
+                        }
+                    }
+                }
+            }
+            
+            // Cuadrícula
+            tetrisCtx.strokeStyle = '#333';
+            tetrisCtx.lineWidth = 0.5;
+            for (let i = 0; i <= cols; i++) {
+                tetrisCtx.beginPath();
+                tetrisCtx.moveTo(i * scale, 0);
+                tetrisCtx.lineTo(i * scale, rows * scale);
+                tetrisCtx.stroke();
+            }
+            for (let j = 0; j <= rows; j++) {
+                tetrisCtx.beginPath();
+                tetrisCtx.moveTo(0, j * scale);
+                tetrisCtx.lineTo(cols * scale, j * scale);
+                tetrisCtx.stroke();
+            }
+        }
+
+        // Dibujar un bloque individual Tetris
+        function drawTetrisBlock(x, y, color) {
+            tetrisCtx.fillStyle = color;
+            tetrisCtx.fillRect(x * scale, y * scale, scale, scale);
+            
+            // Efecto pixelado Atari
+            tetrisCtx.fillStyle = '#FFF';
+            tetrisCtx.fillRect(x * scale, y * scale, 2, 2);
+            tetrisCtx.fillRect(x * scale + scale - 2, y * scale, 2, 2);
+            tetrisCtx.fillRect(x * scale, y * scale + scale - 2, 2, 2);
+            tetrisCtx.fillRect(x * scale + scale - 2, y * scale + scale - 2, 2, 2);
+            
+            // Borde
+            tetrisCtx.strokeStyle = '#888';
+            tetrisCtx.lineWidth = 1;
+            tetrisCtx.strokeRect(x * scale, y * scale, scale, scale);
+        }
+
+        // Comprobar colisiones Tetris
+        function collisionTetris() {
+            for (let y = 0; y < currentPiece.shape.length; y++) {
+                for (let x = 0; x < currentPiece.shape[y].length; x++) {
+                    if (currentPiece.shape[y][x] !== 0) {
+                        const newX = currentX + x;
+                        const newY = currentY + y;
+                        
+                        if (newX < 0 || newX >= cols || newY >= rows) {
+                            return true;
+                        }
+                        
+                        if (newY >= 0 && tetrisBoard[newY][newX]) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        // Rotar pieza Tetris
+        function rotateTetris() {
+            if (gameOver || paused) return;
+            
+            const originalShape = currentPiece.shape;
+            
+            // Transponer y revertir para rotar
+            const newShape = currentPiece.shape[0].map((_, i) => 
+                currentPiece.shape.map(row => row[i]).reverse()
+            );
+            
+            currentPiece.shape = newShape;
+            
+            // Si hay colisión, revertir
+            if (collisionTetris()) {
+                currentPiece.shape = originalShape;
+            }
+        }
+
+        // Bloquear pieza en su lugar Tetris
+        function lockTetris() {
+            for (let y = 0; y < currentPiece.shape.length; y++) {
+                for (let x = 0; x < currentPiece.shape[y].length; x++) {
+                    if (currentPiece.shape[y][x]) {
+                        if (currentY + y >= 0) {
+                            tetrisBoard[currentY + y][currentX + x] = currentPiece.color;
+                        }
+                    }
+                }
+            }
+            
+            // Comprobar líneas completadas
+            checkTetrisLines();
+            
+            // Nueva pieza
+            spawnTetrisPiece();
+        }
+
+        // Comprobar líneas completadas Tetris
+        function checkTetrisLines() {
+            let linesCleared = 0;
+            
+            for (let y = rows - 1; y >= 0; y--) {
+                if (tetrisBoard[y].every(cell => cell !== 0)) {
+                    // Eliminar línea
+                    tetrisBoard.splice(y, 1);
+                    // Añadir nueva línea vacía arriba
+                    tetrisBoard.unshift(Array(cols).fill(0));
+                    linesCleared++;
+                    y++; // Revisar la misma posición otra vez
+                }
+            }
+            
+            // Actualizar puntuación
+            if (linesCleared > 0) {
+                lines += linesCleared;
+                
+                // Registrar cuándo se completaron las líneas
+                lineHistory.push({
+                    time: gameTime,
+                    count: linesCleared,
+                    level: level
+                });
+                
+                // Puntuación estilo Atari
+                const points = [40, 100, 300, 1200][linesCleared - 1] || 0;
+                score += points * level;
+                
+                // Subir de nivel cada 10 líneas
+                level = Math.floor(lines / 10) + 1;
+                dropInterval = Math.max(100, 1000 - (level - 1) * 100);
+                
+                updateTetrisDisplay();
+            }
+        }
+
+        // Actualizar la pantalla Tetris
+        function updateTetrisDisplay() {
+            document.getElementById('tetris-score-display').textContent = `SCORE: ${score}`;
+            document.getElementById('tetris-level-display').textContent = `LEVEL: ${level}`;
+        }
+
+        // Mover pieza hacia abajo Tetris
+        function dropTetris() {
+            if (gameOver || paused) return;
+            
+            currentY++;
+            if (collisionTetris()) {
+                currentY--;
+                lockTetris();
+            }
+        }
+
+        // Caída rápida (hard drop) Tetris
+        function hardDropTetris() {
+            if (gameOver || paused) return;
+            
+            while (!collisionTetris()) {
+                currentY++;
+            }
+            currentY--;
+            lockTetris();
+        }
+
+        // Mover pieza izquierda Tetris
+        function moveLeftTetris() {
+            if (gameOver || paused) return;
+            
+            currentX--;
+            if (collisionTetris()) {
+                currentX++;
+            }
+        }
+
+        // Mover pieza derecha Tetris
+        function moveRightTetris() {
+            if (gameOver || paused) return;
+            
+            currentX++;
+            if (collisionTetris()) {
+                currentX--;
+            }
+        }
+
+        // Reiniciar juego Tetris
+        function resetTetrisGame() {
+            initTetris();
+        }
+
+        // Pausar juego Tetris
+        function togglePauseTetris() {
+            paused = !paused;
+            if (!paused && !gameOver) {
+                lastTime = performance.now();
+                requestAnimationFrame(tetrisGameLoop);
+            }
+        }
+
+        // Controles Tetris
+        document.addEventListener('keydown', (e) => {
+            if (gameOver && e.key === 'Enter') {
+                resetTetrisGame();
+                return;
+            }
+            
+            if (e.key === 'p' || e.key === 'P') {
+                togglePauseTetris();
+                return;
+            }
+            
+            if (paused) return;
+            
+            switch (e.key) {
+                case 'ArrowLeft':
+                    moveLeftTetris();
+                    break;
+                case 'ArrowRight':
+                    moveRightTetris();
+                    break;
+                case 'ArrowDown':
+                    dropTetris();
+                    break;
+                case 'ArrowUp':
+                    rotateTetris();
+                    break;
+                case ' ':
+                    hardDropTetris();
+                    break;
+            }
+        });
+
+        // Bucle del juego Tetris
+        function tetrisGameLoop(time = 0) {
+            if (paused || gameOver) return;
+            
+            const deltaTime = time - lastTime;
+            lastTime = time;
+            
+            dropCounter += deltaTime;
+            if (dropCounter > dropInterval) {
+                dropTetris();
+                dropCounter = 0;
+            }
+            
+            drawTetris();
+            requestAnimationFrame(tetrisGameLoop);
+        }
+
+        // Iniciar el juego cuando se carga la página
+        window.onload = initTetris;
+    </script>
+</body>
+</html>

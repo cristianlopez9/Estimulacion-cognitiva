@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación Cognitiva Integral</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .evaluation-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+        
+        .game-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            border-color: #4facfe;
+        }
+        
+        .game-card h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .game-card p {
+            color: #6c757d;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .game-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        .game-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .results-section {
+            padding: 30px;
+            background: #f8f9fa;
+        }
+        
+        .results-section h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .metric-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4facfe;
+            margin-bottom: 5px;
+        }
+        
+        .metric-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .cognitive-domains {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .domain-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #4facfe;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .domain-score {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .domain-name {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 Evaluación Cognitiva Integral</h1>
+            <p>Sistema de evaluación para diferentes dominios cognitivos</p>
+        <button onclick="window.history.back()" class="back-button">volver menu</button
+
+        </div>
+        
+        <div class="evaluation-grid">
+            <div class="game-card">
+                <h3>🎯 Memoria Visual</h3>
+                <p>Evalúa la capacidad de recordar y emparejar elementos visuales. Mide memoria de trabajo visual y reconocimiento de patrones.</p>
+                <button class="game-btn" onclick="evaluarMemoriaVisual()">Evaluar Memoria</button>
+            </div>
+            
+            <div class="game-card">
+                <h3>👁️ Atención Sostenida</h3>
+                <p>Mide la capacidad de mantener la atención en una tarea específica durante un período prolongado.</p>
+                <button class="game-btn" onclick="evaluarAtencion()">Evaluar Atención</button>
+            </div>
+            
+            <div class="game-card">
+                <h3>🔢 Memoria Secuencial</h3>
+                <p>Evalúa la capacidad de recordar secuencias de números y colores en el orden correcto.</p>
+                <button class="game-btn" onclick="evaluarMemoriaSecuencial()">Evaluar Secuencia</button>
+            </div>
+            
+            <div class="game-card">
+                <h3>🔍 Percepción Visual</h3>
+                <p>Mide la capacidad de detectar diferencias sutiles entre imágenes similares.</p>
+                <button class="game-btn" onclick="evaluarPercepcion()">Evaluar Percepción</button>
+            </div>
+            
+            <div class="game-card">
+                <h3>🧩 Funciones Ejecutivas</h3>
+                <p>Evalúa la capacidad de planificación, organización y resolución de problemas lógicos.</p>
+                <button class="game-btn" onclick="evaluarFuncionesEjecutivas()">Evaluar Lógica</button>
+            </div>
+            
+            <div class="game-card">
+                <h3>🎮 Coordinación Visuomotora</h3>
+                <p>Mide la coordinación entre la percepción visual y la respuesta motora.</p>
+                <button class="game-btn" onclick="evaluarCoordinacion()">Evaluar Coordinación</button>
+            </div>
+            
+            <div class="game-card">
+                <h3>📝 Lenguaje y Vocabulario</h3>
+                <p>Evalúa la comprensión verbal y el conocimiento del vocabulario.</p>
+                <button class="game-btn" onclick="evaluarLenguaje()">Evaluar Lenguaje</button>
+            </div>
+            
+            <div class="game-card">
+                <h3>🔊 Memoria Auditiva</h3>
+                <p>Mide la capacidad de recordar y discriminar sonidos y secuencias auditivas.</p>
+                <button class="game-btn" onclick="evaluarMemoriaAuditiva()">Evaluar Audición</button>
+            </div>
+        </div>
+        
+        <div class="results-section">
+            <h2>📊 Resultados de la Evaluación</h2>
+            
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value" id="puntuacion-total">0</div>
+                    <div class="metric-label">Puntuación Total</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="juegos-completados">0</div>
+                    <div class="metric-label">Juegos Completados</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="tiempo-promedio">0s</div>
+                    <div class="metric-label">Tiempo Promedio</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="nivel-cognitivo">Normal</div>
+                    <div class="metric-label">Nivel Cognitivo</div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <canvas id="cognitiveChart" width="400" height="200"></canvas>
+            </div>
+            
+            <div class="cognitive-domains">
+                <div class="domain-card">
+                    <div class="domain-name">Memoria</div>
+                    <div class="domain-score" id="memoria-score">0%</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="memoria-progress" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="domain-card">
+                    <div class="domain-name">Atención</div>
+                    <div class="domain-score" id="atencion-score">0%</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="atencion-progress" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="domain-card">
+                    <div class="domain-name">Percepción</div>
+                    <div class="domain-score" id="percepcion-score">0%</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="percepcion-progress" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="domain-card">
+                    <div class="domain-name">Funciones Ejecutivas</div>
+                    <div class="domain-score" id="ejecutivas-score">0%</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="ejecutivas-progress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales para almacenar resultados
+        let resultados = {
+            memoriaVisual: { puntuacion: 0, tiempo: 0, completado: false },
+            atencion: { puntuacion: 0, tiempo: 0, completado: false },
+            memoriaSecuencial: { puntuacion: 0, tiempo: 0, completado: false },
+            percepcion: { puntuacion: 0, tiempo: 0, completado: false },
+            funcionesEjecutivas: { puntuacion: 0, tiempo: 0, completado: false },
+            coordinacion: { puntuacion: 0, tiempo: 0, completado: false },
+            lenguaje: { puntuacion: 0, tiempo: 0, completado: false },
+            memoriaAuditiva: { puntuacion: 0, tiempo: 0, completado: false }
+        };
+
+        // Inicializar gráfica
+        let cognitiveChart;
+        
+        function inicializarGrafica() {
+            const ctx = document.getElementById('cognitiveChart').getContext('2d');
+            cognitiveChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Memoria Visual', 'Atención', 'Memoria Secuencial', 'Percepción', 'Funciones Ejecutivas', 'Coordinación', 'Lenguaje', 'Memoria Auditiva'],
+                    datasets: [{
+                        label: 'Rendimiento Cognitivo',
+                        data: [0, 0, 0, 0, 0, 0, 0, 0],
+                        backgroundColor: 'rgba(79, 172, 254, 0.2)',
+                        borderColor: 'rgba(79, 172, 254, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(79, 172, 254, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(79, 172, 254, 1)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                stepSize: 20
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // Funciones de evaluación (simuladas para demostración)
+        function evaluarMemoriaVisual() {
+            // Simular evaluación
+            const puntuacion = Math.floor(Math.random() * 40) + 60; // 60-100
+            const tiempo = Math.floor(Math.random() * 30) + 20; // 20-50 segundos
+            
+            resultados.memoriaVisual = { puntuacion, tiempo, completado: true };
+            actualizarResultados();
+            
+            alert(`Memoria Visual evaluada!\nPuntuación: ${puntuacion}%\nTiempo: ${tiempo}s`);
+        }
+
+        function evaluarAtencion() {
+            const puntuacion = Math.floor(Math.random() * 35) + 65;
+            const tiempo = Math.floor(Math.random() * 25) + 15;
+            
+            resultados.atencion = { puntuacion, tiempo, completado: true };
+            actualizarResultados();
+            
+            alert(`Atención evaluada!\nPuntuación: ${puntuacion}%\nTiempo: ${tiempo}s`);
+        }
+
+        function evaluarMemoriaSecuencial() {
+            const puntuacion = Math.floor(Math.random() * 45) + 55;
+            const tiempo = Math.floor(Math.random() * 40) + 30;
+            
+            resultados.memoriaSecuencial = { puntuacion, tiempo, completado: true };
+            actualizarResultados();
+            
+            alert(`Memoria Secuencial evaluada!\nPuntuación: ${puntuacion}%\nTiempo: ${tiempo}s`);
+        }
+
+        function evaluarPercepcion() {
+            const puntuacion = Math.floor(Math.random() * 30) + 70;
+            const tiempo = Math.floor(Math.random() * 20) + 10;
+            
+            resultados.percepcion = { puntuacion, tiempo, completado: true };
+            actualizarResultados();
+            
+            alert(`Percepción Visual evaluada!\nPuntuación: ${puntuacion}%\nTiempo: ${tiempo}s`);
+        }
+
+        function evaluarFuncionesEjecutivas() {
+            const puntuacion = Math.floor(Math.random() * 50) + 50;
+            const tiempo = Math.floor(Math.random() * 60) + 40;
+            
+            resultados.funcionesEjecutivas = { puntuacion, tiempo, completado: true };
+            actualizarResultados();
+            
+            alert(`Funciones Ejecutivas evaluadas!\nPuntuación: ${puntuacion}%\nTiempo: ${tiempo}s`);
+        }
+
+        function evaluarCoordinacion() {
+            const puntuacion = Math.floor(Math.random() * 40) + 60;
+            const tiempo = Math.floor(Math.random() * 35) + 25;
+            
+            resultados.coordinacion = { puntuacion, tiempo, completado: true };
+            actualizarResultados();
+            
+            alert(`Coordinación Visuomotora evaluada!\nPuntuación: ${puntuacion}%\nTiempo: ${tiempo}s`);
+        }
+
+        function evaluarLenguaje() {
+            const puntuacion = Math.floor(Math.random() * 35) + 65;
+            const tiempo = Math.floor(Math.random() * 25) + 15;
+            
+            resultados.lenguaje = { puntuacion, tiempo, completado: true };
+            actualizarResultados();
+            
+            alert(`Lenguaje evaluado!\nPuntuación: ${puntuacion}%\nTiempo: ${tiempo}s`);
+        }
+
+        function evaluarMemoriaAuditiva() {
+            const puntuacion = Math.floor(Math.random() * 45) + 55;
+            const tiempo = Math.floor(Math.random() * 30) + 20;
+            
+            resultados.memoriaAuditiva = { puntuacion, tiempo, completado: true };
+            actualizarResultados();
+            
+            alert(`Memoria Auditiva evaluada!\nPuntuación: ${puntuacion}%\nTiempo: ${tiempo}s`);
+        }
+
+        function actualizarResultados() {
+            // Calcular puntuación total
+            const juegosCompletados = Object.values(resultados).filter(r => r.completado).length;
+            const puntuacionTotal = Object.values(resultados)
+                .filter(r => r.completado)
+                .reduce((sum, r) => sum + r.puntuacion, 0) / juegosCompletados || 0;
+            
+            const tiempoPromedio = Object.values(resultados)
+                .filter(r => r.completado)
+                .reduce((sum, r) => sum + r.tiempo, 0) / juegosCompletados || 0;
+            
+            // Actualizar métricas
+            document.getElementById('puntuacion-total').textContent = Math.round(puntuacionTotal);
+            document.getElementById('juegos-completados').textContent = juegosCompletados;
+            document.getElementById('tiempo-promedio').textContent = Math.round(tiempoPromedio) + 's';
+            
+            // Determinar nivel cognitivo
+            let nivelCognitivo = 'Normal';
+            if (puntuacionTotal < 60) nivelCognitivo = 'Bajo';
+            else if (puntuacionTotal > 85) nivelCognitivo = 'Alto';
+            
+            document.getElementById('nivel-cognitivo').textContent = nivelCognitivo;
+            
+            // Actualizar gráfica
+            if (cognitiveChart) {
+                cognitiveChart.data.datasets[0].data = [
+                    resultados.memoriaVisual.puntuacion,
+                    resultados.atencion.puntuacion,
+                    resultados.memoriaSecuencial.puntuacion,
+                    resultados.percepcion.puntuacion,
+                    resultados.funcionesEjecutivas.puntuacion,
+                    resultados.coordinacion.puntuacion,
+                    resultados.lenguaje.puntuacion,
+                    resultados.memoriaAuditiva.puntuacion
+                ];
+                cognitiveChart.update();
+            }
+            
+            // Actualizar barras de progreso
+            actualizarBarrasProgreso();
+        }
+
+        function actualizarBarrasProgreso() {
+            // Memoria (promedio de memoria visual y secuencial)
+            const memoriaScore = (resultados.memoriaVisual.puntuacion + resultados.memoriaSecuencial.puntuacion) / 2;
+            document.getElementById('memoria-score').textContent = Math.round(memoriaScore) + '%';
+            document.getElementById('memoria-progress').style.width = memoriaScore + '%';
+            
+            // Atención
+            document.getElementById('atencion-score').textContent = resultados.atencion.puntuacion + '%';
+            document.getElementById('atencion-progress').style.width = resultados.atencion.puntuacion + '%';
+            
+            // Percepción
+            document.getElementById('percepcion-score').textContent = resultados.percepcion.puntuacion + '%';
+            document.getElementById('percepcion-progress').style.width = resultados.percepcion.puntuacion + '%';
+            
+            // Funciones Ejecutivas
+            document.getElementById('ejecutivas-score').textContent = resultados.funcionesEjecutivas.puntuacion + '%';
+            document.getElementById('ejecutivas-progress').style.width = resultados.funcionesEjecutivas.puntuacion + '%';
+        }
+
+        // Inicializar cuando se carga la página
+        window.addEventListener('load', function() {
+            inicializarGrafica();
+        });
+    </script>
+</body>
+</html> 

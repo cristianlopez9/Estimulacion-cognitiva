@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sopa de Imágenes - Juego Interactivo</title>
+<style>
+body {
+  text-align: center;
+  font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+  background-color: #f0f8ff;
+  padding: 20px;
+}
+.container {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin: 30px auto;
+  flex-wrap: wrap;
+  max-width: 900px;
+}
+.emoji {
+  font-size: 60px;
+  cursor: pointer;
+  padding: 15px;
+  border-radius: 15px;
+  background-color: #ffffff;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  border: 3px solid transparent;
+  width: 100px;
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.emoji:hover {
+  transform: scale(1.1) rotate(5deg);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+  border-color: #4caf50;
+}
+.shape-name {
+  font-size: 18px;
+  margin-top: 5px;
+  font-weight: bold;
+  color: #2e7d32;
+}
+.drop-zone {
+  width: 120px;
+  height: 120px;
+  border: 3px dashed #2196f3;
+  margin: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: bold;
+  color: #ffffff;
+  background-color: #64b5f6;
+  border-radius: 10px;
+  transition: all 0.3s ease;
+}
+.drop-zone.highlight {
+  background-color: #ffeb3b;
+  border-color: #ffc107;
+  transform: scale(1.05);
+}
+h1 {
+  color: #2e7d32;
+  font-size: 2.5em;
+  margin-bottom: 10px;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+}
+h2 {
+  color: #1565c0;
+  font-size: 1.8em;
+  margin-top: 30px;
+}
+p {
+  color: #455a64;
+  font-size: 1.1em;
+  max-width: 700px;
+  margin: 0 auto 20px;
+}
+.emoji-placed {
+  animation: pulse 0.5s ease;
+}
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+.success-message {
+  color: #2e7d32;
+  font-weight: bold;
+  font-size: 1.2em;
+  margin-top: 20px;
+  height: 30px;
+}
+.back-button {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  padding: 10px 15px;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+}
+.score-board {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin: 20px 0;
+  font-size: 1.2em;
+  font-weight: bold;
+}
+.score-item {
+  background-color: #ffffff;
+  padding: 10px 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.timer {
+  color: #d32f2f;
+}
+.score {
+  color: #2e7d32;
+}
+.game-controls {
+  margin: 20px 0;
+}
+.control-button {
+  padding: 12px 25px;
+  margin: 0 10px;
+  background-color: #2196F3;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+  transition: background-color 0.3s;
+}
+.control-button:hover {
+  background-color: #0b7dda;
+}
+.control-button.start {
+  background-color: #4CAF50;
+}
+.control-button.start:hover {
+  background-color: #45a049;
+}
+.control-button.reset {
+  background-color: #f44336;
+}
+.control-button.reset:hover {
+  background-color: #d32f2f;
+}
+.results-container {
+  margin-top: 40px;
+  padding: 20px;
+  background-color: white;
+  border-radius: 15px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.chart-container {
+  width: 100%;
+  height: 300px;
+  margin-top: 20px;
+}
+.hidden {
+  display: none;
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<button onclick="window.history.back()" class="back-button">volver menu</button>
+<h1>Sopa de Imágenes</h1>
+<p>Arrastra cada imagen a su nombre correcto. ¡Aprende 24 figuras diferentes!</p>
+
+<div class="score-board">
+  <div class="score-item timer">Tiempo: <span id="time">03:00</span></div>
+  <div class="score-item score">Puntaje: <span id="points">0</span></div>
+  <div class="score-item">Aciertos: <span id="correct-count">0</span>/24</div>
+</div>
+
+<div class="game-controls">
+  <button class="control-button start" id="start-btn">Comenzar Juego</button>
+  <button class="control-button reset" id="reset-btn">Reiniciar</button>
+</div>
+
+<div class="container" id="shapes-container">
+  <div class="emoji" draggable="true" id="ajedrez">♟️</div>
+  <div class="emoji" draggable="true" id="naranja">🍊</div>
+  <div class="emoji" draggable="true" id="dinero">💵</div>
+  <div class="emoji" draggable="true" id="pelota">🏖️</div>
+  <div class="emoji" draggable="true" id="mariposa">🦋</div>
+  <div class="emoji" draggable="true" id="camara">📸</div>
+  <div class="emoji" draggable="true" id="luna">🌙</div>
+  <div class="emoji" draggable="true" id="cisne">🦢</div>
+  <div class="emoji" draggable="true" id="lupa">🏸</div>
+  <div class="emoji" draggable="true" id="cangrejo">🦀</div>
+  <div class="emoji" draggable="true" id="cofre">📦</div>
+  <div class="emoji" draggable="true" id="raqueta">🎾</div>
+  <div class="emoji" draggable="true" id="trofeo">🏆</div>
+  <div class="emoji" draggable="true" id="pez">🐠</div>
+  <div class="emoji" draggable="true" id="sol">🌞</div>
+  <div class="emoji" draggable="true" id="camello">🐫</div>
+  <div class="emoji" draggable="true" id="medias">🧦</div>
+  <div class="emoji" draggable="true" id="taza">☕</div>
+  <div class="emoji" draggable="true" id="pizza">🍕</div>
+  <div class="emoji" draggable="true" id="miel">🍯</div>
+  <div class="emoji" draggable="true" id="radio">📻</div>
+  <div class="emoji" draggable="true" id="avion">✈️</div>
+  <div class="emoji" draggable="true" id="globo">🌍</div>
+  <div class="emoji" draggable="true" id="reloj">⏰</div>
+</div>
+
+<h2>Coloca la imagen correcta</h2>
+<div class="container" id="drop-zones-container">
+  <div class="drop-zone" data-shape="ajedrez">♟️</div>
+  <div class="drop-zone" data-shape="naranja">🍊</div>
+  <div class="drop-zone" data-shape="dinero">💵</div>
+  <div class="drop-zone" data-shape="pelota">🏖️</div>
+  <div class="drop-zone" data-shape="mariposa">🦋</div>
+  <div class="drop-zone" data-shape="camara">📸</div>
+  <div class="drop-zone" data-shape="cisne">🦢</div>
+  <div class="drop-zone" data-shape="lupa">🏸</div>
+  <div class="drop-zone" data-shape="cangrejo">🦀</div>
+  <div class="drop-zone" data-shape="cofre">📦</div>
+  <div class="drop-zone" data-shape="raqueta">🎾</div>
+  <div class="drop-zone" data-shape="trofeo">🏆</div>
+  <div class="drop-zone" data-shape="pez">🐠</div>
+  <div class="drop-zone" data-shape="sol">🌞</div>
+  <div class="drop-zone" data-shape="camello">🐫</div>
+  <div class="drop-zone" data-shape="medias">🧦</div>
+  <div class="drop-zone" data-shape="taza">☕</div>
+  <div class="drop-zone" data-shape="pizza">🍕</div>
+  <div class="drop-zone" data-shape="miel">🍯</div>
+  <div class="drop-zone" data-shape="radio">📻</div>
+  <div class="drop-zone" data-shape="avion">✈️</div>
+  <div class="drop-zone" data-shape="globo">🌍</div>
+  <div class="drop-zone" data-shape="reloj">⏰</div>
+  <div class="drop-zone" data-shape="luna">🌙</div>
+</div>
+
+<div class="success-message" id="message"></div>
+
+<div id="results" class="results-container hidden">
+  <h2>Resultados Finales</h2>
+  <p>Tiempo utilizado: <span id="final-time">00:00</span></p>
+  <p>Aciertos: <span id="final-correct">0</span>/24</p>
+  <p>Puntaje final: <span id="final-score">0</span> puntos</p>
+  
+  <div class="chart-container">
+    <canvas id="results-chart"></canvas>
+  </div>
+  
+  <button class="control-button" id="play-again-btn">Jugar de Nuevo</button>
+</div>
+
+<audio id="correct" src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3"></audio>
+<audio id="wrong" src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3"></audio>
+
+<script>
+// Variables globales
+const shapes = document.querySelectorAll('.emoji');
+const dropZones = document.querySelectorAll('.drop-zone');
+const messageEl = document.getElementById('message');
+const timeEl = document.getElementById('time');
+const pointsEl = document.getElementById('points');
+const correctCountEl = document.getElementById('correct-count');
+const startBtn = document.getElementById('start-btn');
+const resetBtn = document.getElementById('reset-btn');
+const resultsContainer = document.getElementById('results');
+const finalTimeEl = document.getElementById('final-time');
+const finalCorrectEl = document.getElementById('final-correct');
+const finalScoreEl = document.getElementById('final-score');
+const playAgainBtn = document.getElementById('play-again-btn');
+
+let correctCount = 0;
+let totalPoints = 0;
+let timeLeft = 180; // 3 minutos en segundos
+let timerInterval;
+let gameActive = false;
+let startTime;
+
+// Configurar arrastre para las figuras
+shapes.forEach(shape => {
+  shape.addEventListener('dragstart', (event) => {
+    if (!gameActive) return;
+    event.dataTransfer.setData('text', event.target.id);
+    event.target.style.opacity = '0.5';
+  });
+  
+  shape.addEventListener('dragend', (event) => {
+    event.target.style.opacity = '1';
+  });
+});
+
+// Configurar zonas de destino
+dropZones.forEach(zone => {
+  zone.addEventListener('dragover', (event) => {
+    if (!gameActive) return;
+    event.preventDefault();
+    zone.classList.add('highlight');
+  });
+  
+  zone.addEventListener('dragleave', () => {
+    zone.classList.remove('highlight');
+  });
+  
+  zone.addEventListener('drop', (event) => {
+    if (!gameActive) return;
+    event.preventDefault();
+    zone.classList.remove('highlight');
+    
+    const shapeId = event.dataTransfer.getData('text');
+    const shape = document.getElementById(shapeId);
+    
+    if (shapeId === zone.dataset.shape) {
+      // Correcto
+      if (!zone.querySelector('.emoji')) {
+        correctCount++;
+        // Calcular puntos: más puntos por respuestas más rápidas
+        const timeUsed = 180 - timeLeft;
+        const pointsEarned = Math.max(10, 50 - Math.floor(timeUsed / 10));
+        totalPoints += pointsEarned;
+        
+        pointsEl.textContent = totalPoints;
+        correctCountEl.textContent = correctCount;
+      }
+      
+      zone.innerHTML = '';
+      const clonedShape = shape.cloneNode(true);
+      clonedShape.style.opacity = '1';
+      clonedShape.style.margin = '0';
+      clonedShape.style.cursor = 'default';
+      clonedShape.style.transform = 'none';
+      clonedShape.style.boxShadow = 'none';
+      clonedShape.style.borderColor = '#4caf50';
+      clonedShape.classList.add('emoji-placed');
+      clonedShape.draggable = false;
+      zone.appendChild(clonedShape);
+      
+      document.getElementById('correct').play();
+      speak("Correcto, es un " + zone.dataset.shape);
+      updateProgress();
+    } else {
+      // Incorrecto
+      document.getElementById('wrong').play();
+      speak("Esa no es la figura correcta. Intenta otra vez");
+      messageEl.textContent = "¡Ups! Esa no es la figura correcta";
+      setTimeout(() => messageEl.textContent = "", 2000);
+    }
+  });
+});
+
+// Iniciar juego
+startBtn.addEventListener('click', startGame);
+resetBtn.addEventListener('click', resetGame);
+playAgainBtn.addEventListener('click', resetGame);
+
+function startGame() {
+  if (gameActive) return;
+  
+  gameActive = true;
+  startBtn.disabled = true;
+  startTime = new Date();
+  correctCount = 0;
+  totalPoints = 0;
+  timeLeft = 180;
+  
+  pointsEl.textContent = '0';
+  correctCountEl.textContent = '0';
+  timeEl.textContent = '03:00';
+  
+  // Limpiar zonas de colocación
+  dropZones.forEach(zone => {
+    if (zone.querySelector('.emoji')) {
+      zone.innerHTML = zone.dataset.shape;
+    }
+  });
+  
+  // Iniciar temporizador
+  timerInterval = setInterval(updateTimer, 1000);
+}
+
+function updateTimer() {
+  timeLeft--;
+  
+  if (timeLeft <= 0) {
+    clearInterval(timerInterval);
+    endGame();
+    return;
+  }
+  
+  const minutes = Math.floor(timeLeft / 60);
+  const seconds = timeLeft % 60;
+  timeEl.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+}
+
+function endGame() {
+  gameActive = false;
+  startBtn.disabled = false;
+  
+  // Calcular tiempo utilizado
+  const endTime = new Date();
+  const timeUsed = Math.floor((endTime - startTime) / 1000);
+  const minutes = Math.floor(timeUsed / 60);
+  const seconds = timeUsed % 60;
+  
+  // Mostrar resultados
+  finalTimeEl.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+  finalCorrectEl.textContent = correctCount;
+  finalScoreEl.textContent = totalPoints;
+  
+  resultsContainer.classList.remove('hidden');
+  
+  // Crear gráfica de resultados
+  createResultsChart(correctCount, totalPoints, timeUsed);
+  
+  speak(`Juego terminado. Obtuviste ${correctCount} de 24 aciertos y ${totalPoints} puntos.`);
+}
+
+function resetGame() {
+  clearInterval(timerInterval);
+  gameActive = false;
+  startBtn.disabled = false;
+  timeLeft = 180;
+  timeEl.textContent = '03:00';
+  pointsEl.textContent = '0';
+  correctCountEl.textContent = '0';
+  messageEl.textContent = '';
+  resultsContainer.classList.add('hidden');
+  
+  // Limpiar zonas de colocación
+  dropZones.forEach(zone => {
+    zone.innerHTML = zone.dataset.shape;
+  });
+}
+
+function updateProgress() {
+  const total = dropZones.length;
+  
+  if (correctCount === total) {
+    clearInterval(timerInterval);
+    // Bonificación por completar antes del tiempo
+    const bonusPoints = timeLeft * 2;
+    totalPoints += bonusPoints;
+    pointsEl.textContent = totalPoints;
+    
+    setTimeout(() => {
+      endGame();
+      messageEl.textContent = "¡Felicidades! Has completado todas las figuras correctamente";
+      speak("¡Felicidades! Has completado todas las figuras correctamente");
+    }, 1000);
+  }
+}
+
+function createResultsChart(correct, points, timeUsed) {
+  const ctx = document.getElementById('results-chart').getContext('2d');
+  
+  // Destruir gráfica anterior si existe
+  if (window.resultsChart) {
+    window.resultsChart.destroy();
+  }
+  
+  window.resultsChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Aciertos', 'Puntaje', 'Tiempo (seg)'],
+      datasets: [{
+        label: 'Resultados',
+        data: [correct, points, timeUsed],
+        backgroundColor: [
+          'rgba(54, 162, 235, 0.7)',
+          'rgba(75, 192, 192, 0.7)',
+          'rgba(255, 159, 64, 0.7)'
+        ],
+        borderColor: [
+          'rgba(54, 162, 235, 1)',
+          'rgba(75, 192, 192, 1)',
+          'rgba(255, 159, 64, 1)'
+        ],
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true
+        }
+      },
+      plugins: {
+        title: {
+          display: true,
+          text: 'Resumen del Juego',
+          font: {
+            size: 18
+          }
+        },
+        legend: {
+          display: false
+        }
+      }
+    }
+  });
+}
+
+function speak(text) {
+  if ('speechSynthesis' in window) {
+    let msg = new SpeechSynthesisUtterance(text);
+    msg.lang = 'es-ES';
+    msg.rate = 0.9;
+    window.speechSynthesis.speak(msg);
+  }
+}
+</script>
+</body>
+</html>

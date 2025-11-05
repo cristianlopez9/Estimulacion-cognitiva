@@ -1,0 +1,2310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Actividades Educativas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    /* Estilos existentes... */
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f5f5f5;
+    }
+   
+    body.dark-mode {
+      background-color: #121212;
+      color: #eeeeee;
+    }
+   
+    .header {
+      background-color: #2980b9;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+   
+    body.dark-mode .header {
+      background-color: #1f1f1f;
+    }
+   
+    .nav-buttons {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 15px;
+      background-color: #3498db;
+    }
+   
+    body.dark-mode .nav-buttons {
+      background-color: #1f1f1f;
+    }
+   
+    .nav-button {
+      padding: 10px 20px;
+      background-color: #2c3e50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.3s;
+    }
+   
+    body.dark-mode .nav-button {
+      background-color: #333;
+    }
+   
+    .nav-button:hover {
+      background-color: #1a252f;
+    }
+   
+    .nav-button.active {
+      background-color: #e74c3c;
+    }
+   
+    body.dark-mode .nav-button.active {
+      background-color: #e74c3c;
+    }
+   
+    .content {
+      padding: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+   
+    .activity {
+      display: none;
+      background-color: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      animation: fadeIn 0.5s ease-in-out;
+    }
+   
+    body.dark-mode .activity {
+      background-color: #1e1e1e;
+      color: #f5f5f5;
+    }
+   
+    .activity.active {
+      display: block;
+    }
+   
+    /* Estilos para estadísticas */
+    .stats-container {
+      margin-top: 30px;
+      padding: 20px;
+      background-color: #f8f9fa;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+   
+    body.dark-mode .stats-container {
+      background-color: #2c2c2c;
+    }
+   
+    .stats-title {
+      color: #2c3e50;
+      font-size: 1.5em;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+   
+    body.dark-mode .stats-title {
+      color: #eeeeee;
+    }
+   
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+    }
+   
+    .stat-card {
+      background-color: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+   
+    body.dark-mode .stat-card {
+      background-color: #1e1e1e;
+    }
+   
+    .stat-value {
+      font-size: 2em;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+   
+    .stat-label {
+      font-size: 0.9em;
+      color: #7f8c8d;
+    }
+   
+    body.dark-mode .stat-label {
+      color: #aaaaaa;
+    }
+   
+    .progress-bar {
+      height: 10px;
+      background-color: #ecf0f1;
+      border-radius: 5px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+   
+    body.dark-mode .progress-bar {
+      background-color: #555;
+    }
+   
+    .progress-fill {
+      height: 100%;
+      background-color: #2ecc71;
+      transition: width 0.5s ease;
+    }
+   
+    .stats-button {
+      display: block;
+      margin: 20px auto;
+      padding: 10px 20px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+   
+    .stats-button:hover {
+      background-color: #2980b9;
+    }
+   
+    /* Estilos para Completar Palabras */
+    #completar-palabras h1 {
+      text-align: center;
+      color: #2c3e50;
+    }
+   
+    body.dark-mode #completar-palabras h1 {
+      color: #eeeeee;
+    }
+   
+    #completar-palabras img {
+      display: block;
+      margin: 20px auto;
+      max-width: 100%;
+      border-radius: 10px;
+    }
+   
+    #completar-palabras section {
+      margin-top: 40px;
+    }
+   
+    #completar-palabras h2 {
+      color: #2c3e50;
+      border-bottom: 2px solid #ccc;
+      padding-bottom: 5px;
+    }
+   
+    body.dark-mode #completar-palabras h2 {
+      color: #eeeeee;
+      border-bottom-color: #555;
+    }
+   
+    #completar-palabras .list-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-top: 15px;
+    }
+   
+    #completar-palabras .item {
+      width: 250px;
+    }
+   
+    #completar-palabras label {
+      font-weight: bold;
+    }
+   
+    #completar-palabras input[type="text"] {
+      width: 100%;
+      padding: 6px;
+      font-size: 14px;
+      border: 1px solid #aaa;
+      border-radius: 4px;
+      margin-top: 4px;
+    }
+   
+    body.dark-mode #completar-palabras input[type="text"] {
+      background-color: #2c2c2c;
+      color: #f0f0f0;
+      border-color: #555;
+    }
+   
+    #completar-palabras .resultado {
+      display: block;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+   
+    #completar-palabras .correcta {
+      color: green;
+    }
+   
+    #completar-palabras .incorrecta {
+      color: red;
+    }
+   
+    #completar-palabras .pista {
+      font-size: 13px;
+      color: #555;
+    }
+   
+    body.dark-mode #completar-palabras .pista {
+      color: #aaaaaa;
+    }
+   
+    #completar-palabras button {
+      display: inline-block;
+      margin: 20px 10px;
+      padding: 12px 25px;
+      background-color: #2980b9;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+   
+    #completar-palabras button:hover {
+      background-color: #1f618d;
+    }
+   
+    /* Estilos para Dibujos Interactivos */
+    #dibujos-interactivos h1 {
+      color: #2c3e50;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+   
+    body.dark-mode #dibujos-interactivos h1 {
+      color: #eeeeee;
+    }
+   
+    #dibujos-interactivos .instrucciones {
+      background-color: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 30px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+   
+    body.dark-mode #dibujos-interactivos .instrucciones {
+      background-color: #1e1e1e;
+      color: #f5f5f5;
+    }
+   
+    #dibujos-interactivos .activity-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+   
+    #dibujos-interactivos .grid-container {
+      flex: 1;
+      min-width: 400px;
+      position: relative;
+    }
+   
+    #dibujos-interactivos table {
+      border-collapse: collapse;
+      width: 100%;
+      max-width: 800px;
+      height: 640px;
+      margin: 0 auto;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      background-color: white;
+      position: relative;
+    }
+   
+    body.dark-mode #dibujos-interactivos table {
+      background-color: #1e1e1e;
+    }
+   
+    #dibujos-interactivos td {
+      border: 2px solid #ddd;
+      text-align: center;
+      vertical-align: middle;
+      position: relative;
+      width: 20%;
+      height: 160px;
+      overflow: hidden;
+    }
+   
+    body.dark-mode #dibujos-interactivos td {
+      border-color: #555;
+    }
+   
+    #dibujos-interactivos .table-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: auto;
+      z-index: 2;
+    }
+   
+    #dibujos-interactivos .celda-img {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      max-width: 85%;
+      max-height: 85%;
+      z-index: 1;
+      pointer-events: none;
+    }
+   
+    #dibujos-interactivos .drawing-area {
+      flex: 1;
+      min-width: 300px;
+      position: relative;
+      height: 640px;
+      border: 1px solid #ccc;
+      background-color: white;
+      overflow: hidden;
+    }
+   
+    body.dark-mode #dibujos-interactivos .drawing-area {
+      background-color: #1e1e1e;
+      border-color: #555;
+    }
+   
+    #dibujos-interactivos #free-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+   
+    #dibujos-interactivos .pencil {
+      position: absolute;
+      width: 100px;
+      height: 15px;
+      transform: rotate(-30deg);
+      cursor: grab;
+      z-index: 100;
+    }
+   
+    #dibujos-interactivos .pencil-body {
+      position: absolute;
+      width: 70%;
+      height: 100%;
+      background: linear-gradient(90deg, #f9ca24, #f0932b);
+      border-radius: 3px;
+      left: 15%;
+    }
+   
+    #dibujos-interactivos .pencil-tip {
+      position: absolute;
+      width: 0;
+      height: 0;
+      border-left: 10px solid #2c3e50;
+      border-top: 7.5px solid transparent;
+      border-bottom: 7.5px solid transparent;
+      right: 15%;
+      top: 0;
+    }
+   
+    body.dark-mode #dibujos-interactivos .pencil-tip {
+      border-left-color: #eeeeee;
+    }
+   
+    #dibujos-interactivos .pencil-eraser {
+      position: absolute;
+      width: 10%;
+      height: 100%;
+      background-color: #eb4d4b;
+      border-radius: 3px 0 0 3px;
+      left: 5%;
+    }
+   
+    #dibujos-interactivos .pencil-eraser-collar {
+      position: absolute;
+      width: 2%;
+      height: 100%;
+      background-color: #7f8c8d;
+      left: 15%;
+    }
+   
+    #dibujos-interactivos .wood-line {
+      position: absolute;
+      height: 100%;
+      width: 1px;
+      background-color: rgba(0, 0, 0, 0.2);
+      left: 30%;
+    }
+   
+    #dibujos-interactivos .wood-line:nth-child(2) { left: 50%; }
+    #dibujos-interactivos .wood-line:nth-child(3) { left: 70%; }
+   
+    #dibujos-interactivos .controls {
+      margin: 10px 0;
+      padding: 10px;
+      background-color: #eee;
+      border-radius: 5px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+   
+    body.dark-mode #dibujos-interactivos .controls {
+      background-color: #333;
+    }
+   
+    #dibujos-interactivos button {
+      padding: 8px 15px;
+      cursor: pointer;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 4px;
+    }
+   
+    #dibujos-interactivos button:hover {
+      background-color: #2980b9;
+    }
+   
+    #dibujos-interactivos label {
+      margin-right: 5px;
+    }
+   
+    #dibujos-interactivos .superior-izq { background-color: #d5f5e3; }
+    #dibujos-interactivos .superior-der { background-color: #d5f5e3; }
+    #dibujos-interactivos .inferior-izq { background-color: #fef9e7; }
+    #dibujos-interactivos .inferior-der { background-color: #fef9e7; }
+   
+    body.dark-mode #dibujos-interactivos .superior-izq,
+    body.dark-mode #dibujos-interactivos .superior-der {
+      background-color: #1a3a2a;
+    }
+   
+    body.dark-mode #dibujos-interactivos .inferior-izq,
+    body.dark-mode #dibujos-interactivos .inferior-der {
+      background-color: #3a2e0a;
+    }
+   
+    #dibujos-interactivos .element-label {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      font-size: 12px;
+      color: #7f8c8d;
+      z-index: 3;
+    }
+   
+    body.dark-mode #dibujos-interactivos .element-label {
+      color: #aaaaaa;
+    }
+   
+    #dibujos-interactivos .nota {
+      font-size: 0.9em;
+      color: #7f8c8d;
+      text-align: center;
+      margin-top: 30px;
+      padding: 10px;
+    }
+   
+    body.dark-mode #dibujos-interactivos .nota {
+      color: #aaaaaa;
+    }
+   
+    /* Estilos para Sopa de Imágenes */
+    #sopa-imagenes {
+      text-align: center;
+    }
+   
+    #sopa-imagenes .container {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin: 30px auto;
+      flex-wrap: wrap;
+      max-width: 900px;
+    }
+   
+    #sopa-imagenes .emoji {
+      font-size: 60px;
+      cursor: pointer;
+      padding: 15px;
+      border-radius: 15px;
+      background-color: #ffffff;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+      border: 3px solid transparent;
+      width: 100px;
+      height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+   
+    body.dark-mode #sopa-imagenes .emoji {
+      background-color: #2c2c2c;
+    }
+   
+    #sopa-imagenes .emoji:hover {
+      transform: scale(1.1) rotate(5deg);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+      border-color: #4caf50;
+    }
+   
+    #sopa-imagenes .shape-name {
+      font-size: 18px;
+      margin-top: 5px;
+      font-weight: bold;
+      color: #2e7d32;
+    }
+   
+    body.dark-mode #sopa-imagenes .shape-name {
+      color: #4caf50;
+    }
+   
+    #sopa-imagenes .drop-zone {
+      width: 120px;
+      height: 120px;
+      border: 3px dashed #2196f3;
+      margin: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: bold;
+      color: #ffffff;
+      background-color: #64b5f6;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+    }
+   
+    body.dark-mode #sopa-imagenes .drop-zone {
+      background-color: #0d47a1;
+    }
+   
+    #sopa-imagenes .drop-zone.highlight {
+      background-color: #ffeb3b;
+      border-color: #ffc107;
+      transform: scale(1.05);
+    }
+   
+    #sopa-imagenes h1 {
+      color: #2e7d32;
+      font-size: 2.5em;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+    }
+   
+    body.dark-mode #sopa-imagenes h1 {
+      color: #4caf50;
+    }
+   
+    #sopa-imagenes h2 {
+      color: #1565c0;
+      font-size: 1.8em;
+      margin-top: 30px;
+    }
+   
+    body.dark-mode #sopa-imagenes h2 {
+      color: #64b5f6;
+    }
+   
+    #sopa-imagenes p {
+      color: #455a64;
+      font-size: 1.1em;
+      max-width: 700px;
+      margin: 0 auto 20px;
+    }
+   
+    body.dark-mode #sopa-imagenes p {
+      color: #b0bec5;
+    }
+   
+    #sopa-imagenes .emoji-placed {
+      animation: pulse 0.5s ease;
+    }
+   
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+   
+    #sopa-imagenes .success-message {
+      color: #2e7d32;
+      font-weight: bold;
+      font-size: 1.2em;
+      margin-top: 20px;
+      height: 30px;
+    }
+   
+    body.dark-mode #sopa-imagenes .success-message {
+      color: #4caf50;
+    }
+   
+    /* Estilos para Sopa de Números */
+    #sopa-numeros {
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      text-align: center;
+      background-color: #f0f8ff;
+    }
+   
+    body.dark-mode #sopa-numeros {
+      background-color: #1a237e;
+      color: #ffffff;
+    }
+   
+    #sopa-numeros h1 {
+      color: #FF6B6B;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+      font-size: 2.5em;
+    }
+   
+    #sopa-numeros .sopa-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 30px;
+      margin-top: 30px;
+    }
+   
+    #sopa-numeros .pistas {
+      text-align: left;
+      background-color: #FFFACD;
+      padding: 15px;
+      border-radius: 15px;
+      min-width: 200px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      border: 3px solid #FFD700;
+    }
+   
+    body.dark-mode #sopa-numeros .pistas {
+      background-color: #5d4037;
+      border-color: #8d6e63;
+    }
+   
+    #sopa-numeros .pistas h3 {
+      color: #4B9CD3;
+      border-bottom: 2px dashed #4B9CD3;
+      padding-bottom: 5px;
+    }
+   
+    body.dark-mode #sopa-numeros .pistas h3 {
+      color: #81d4fa;
+    }
+   
+    #sopa-numeros .pista-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 10px;
+      transition: all 0.3s;
+      background-color: #E6F7FF;
+    }
+   
+    body.dark-mode #sopa-numeros .pista-item {
+      background-color: #0d47a1;
+    }
+   
+    #sopa-numeros .pista-item:hover {
+      transform: scale(1.05);
+      background-color: #B0E0E6;
+    }
+   
+    body.dark-mode #sopa-numeros .pista-item:hover {
+      background-color: #1565c0;
+    }
+   
+    #sopa-numeros .pista-item img {
+      width: 50px;
+      height: 50px;
+      margin-right: 15px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2px solid #FFA500;
+    }
+   
+    #sopa-numeros .pista-item span {
+      font-weight: bold;
+      color: #2E8B57;
+      font-size: 1.1em;
+    }
+   
+    body.dark-mode #sopa-numeros .pista-item span {
+      color: #81c784;
+    }
+   
+    #sopa-numeros .sopa-numeros {
+      border: 4px solid #4B9CD3;
+      border-radius: 15px;
+      padding: 15px;
+      background-color: #FFFFFF;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+   
+    body.dark-mode #sopa-numeros .sopa-numeros {
+      background-color: #0d47a1;
+      border-color: #2196f3;
+    }
+   
+    #sopa-numeros table {
+      border-collapse: collapse;
+      margin: 0 auto;
+    }
+   
+    #sopa-numeros td {
+      width: 35px;
+      height: 35px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      border: 2px solid #D3D3D3;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: #333;
+      background-color: #F5F5F5;
+      border-radius: 5px;
+    }
+   
+    body.dark-mode #sopa-numeros td {
+      background-color: #1e88e5;
+      color: #ffffff;
+      border-color: #64b5f6;
+    }
+   
+    #sopa-numeros td:hover {
+      background-color: #ADD8E6;
+      transform: scale(1.1);
+    }
+   
+    body.dark-mode #sopa-numeros td:hover {
+      background-color: #42a5f5;
+    }
+   
+    #sopa-numeros .selected {
+      background-color: #FFD700 !important;
+      color: #000;
+      transform: scale(1.1);
+    }
+   
+    #sopa-numeros .found {
+      background-color: #90EE90 !important;
+      color: #006400;
+      animation: celebrate 0.5s ease;
+    }
+   
+    body.dark-mode #sopa-numeros .found {
+      background-color: #2e7d32 !important;
+      color: #ffffff;
+    }
+   
+    @keyframes celebrate {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+   
+    #sopa-numeros .mensaje {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 10px;
+      display: none;
+      font-size: 1.2em;
+      font-weight: bold;
+      animation: fadeIn 0.5s;
+    }
+   
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+   
+    #sopa-numeros .success {
+      background-color: #98FB98;
+      color: #006400;
+      border: 2px solid #2E8B57;
+    }
+   
+    body.dark-mode #sopa-numeros .success {
+      background-color: #1b5e20;
+      color: #ffffff;
+      border-color: #4caf50;
+    }
+   
+    #sopa-numeros button {
+      margin-top: 25px;
+      padding: 12px 25px;
+      background-color: #FF6B6B;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: bold;
+      transition: all 0.3s;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+   
+    #sopa-numeros button:hover {
+      background-color: #FF4500;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+    }
+   
+    #sopa-numeros .numero-counter {
+      margin-top: 20px;
+      padding: 10px;
+      background-color: #4B9CD3;
+      color: white;
+      border-radius: 10px;
+      font-size: 1.1em;
+      display: inline-block;
+    }
+   
+    body.dark-mode #sopa-numeros .numero-counter {
+      background-color: #1565c0;
+    }
+   
+    /* Estilos para Colores y Números */
+    #colores-numeros {
+      font-family: Arial, sans-serif;
+      background-color: #f5f5f5;
+      padding: 20px;
+      text-align: center;
+    }
+   
+    body.dark-mode #colores-numeros {
+      background-color: #121212;
+      color: #ffffff;
+    }
+   
+    #colores-numeros h1 {
+      color: #333;
+    }
+   
+    body.dark-mode #colores-numeros h1 {
+      color: #ffffff;
+    }
+   
+    #colores-numeros .leyenda {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+   
+    #colores-numeros .leyenda-item {
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      font-weight: bold;
+      font-size: 16px;
+    }
+   
+    #colores-numeros .color-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: bold;
+      font-size: 16px;
+      border: 1px solid #999;
+    }
+   
+    #colores-numeros .bola-1 { background-color: #4285F4; }
+    #colores-numeros .bola-2 { background-color: #FF9800; }
+    #colores-numeros .bola-3 { background-color: #0F9D58; }
+    #colores-numeros .bola-4 { background-color: #FFEB3B; color: #333; }
+    #colores-numeros .bola-5 { background-color: #FF5252; }
+   
+    #colores-numeros .contenedor {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+   
+    #colores-numeros table {
+      border-collapse: collapse;
+    }
+   
+    #colores-numeros td {
+      width: 60px;
+      height: 60px;
+      border: 1px solid #999;
+      text-align: center;
+      vertical-align: middle;
+    }
+   
+    body.dark-mode #colores-numeros td {
+      border-color: #555;
+    }
+   
+    #colores-numeros .bola {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      margin: auto;
+    }
+   
+    #colores-numeros .celda-sudoku {
+      width: 60px;
+      height: 60px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+      border: 2px solid #999;
+      border-radius: 4px;
+    }
+   
+    body.dark-mode #colores-numeros .celda-sudoku {
+      background-color: #2c2c2c;
+      color: #ffffff;
+      border-color: #555;
+    }
+   
+    #colores-numeros .botones {
+      margin-top: 30px;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+   
+    #colores-numeros button {
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+   
+    #colores-numeros button:hover {
+      background-color: #2980b9;
+    }
+   
+    #colores-numeros #mensaje {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+   
+    /* Botón flotante para ir arriba */
+    .btn-fab {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #e74c3c;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      z-index: 9999;
+    }
+   
+    .btn-fab:hover {
+      background-color: #c0392b;
+    }
+   
+    /* Botón para cambiar de tema */
+    #theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 10px 15px;
+      font-size: 16px;
+      background-color: #ffffff;
+      color: #333;
+      border: 2px solid #2980b9;
+      border-radius: 25px;
+      cursor: pointer;
+      z-index: 9999;
+      transition: all 0.3s ease;
+    }
+   
+    #theme-toggle:hover {
+      background-color: #2980b9;
+      color: white;
+    }
+   
+    body.dark-mode #theme-toggle {
+      background-color: #333;
+      color: #eeeeee;
+      border-color: #2980b9;
+    }
+  </style>
+</head>
+<body>
+  <button id="theme-toggle">🌓 Tema</button>
+
+  <div class="header">
+    <h1>Actividades Educativas</h1>
+  </div>
+
+  <div class="nav-buttons">
+    <!-- Botón de estimulación cognitiva lo de volvere al meu principal-->
+                 <button onclick="window.history.back()" class="back-button">Estimulacion cognitiva</button>
+    <button class="nav-button active" onclick="showActivity('completar-palabras')">Completar Palabras</button>
+    <button class="nav-button" onclick="showActivity('dibujos-interactivos')">Dibujos Interactivos</button>
+    <button class="nav-button" onclick="showActivity('sopa-imagenes')">Sopa de Imágenes</button>
+    <button class="nav-button" onclick="showActivity('sopa-numeros')">Sopa de Números</button>
+    <button class="nav-button" onclick="showActivity('colores-numeros')">Colores y Números</button>
+    <button class="nav-button" onclick="showActivity('estadisticas')">📊 Estadísticas</button>
+  </div>
+
+  <div class="content">
+    <!-- Completar Palabras -->
+    <div class="activity active" id="completar-palabras">
+      <h1>🧠 Actividad: Completa las Palabras</h1>
+      <img alt="Actividad de palabras" src="https://via.placeholder.com/800x400?text=Completa+las+Palabras"/>
+      <section id="contenedor-palabras"></section>
+      <div style="text-align:center;">
+        <button onclick="verificarRespuestas()">✅ Verificar Respuestas</button>
+        <button onclick="mostrarRespuestas()">💡 Mostrar Todas las Respuestas</button>
+      </div>
+    </div>
+
+    <!-- Dibujos Interactivos -->
+    <div class="activity" id="dibujos-interactivos">
+      <h1>Atención - Actividad de Dibujos Interactiva</h1>
+      <div class="instrucciones">
+        <h2>Instrucciones:</h2>
+        <ol>
+          <li>Dibuja una casa a la izquierda del tambor</li>
+          <li>Dibuja una luna encima de la casa</li>
+          <li>Dibuja un coche a la derecha del balón</li>
+          <li>Dibuja una mesa debajo del balón</li>
+          <li>Dibuja un barco debajo del lápiz</li>
+          <li>Dibuja un pez a la izquierda del barco</li>
+          <li>Dibuja una mariposa debajo de la casa</li>
+          <li>Dibuja un caracol a la derecha del coche</li>
+          <li>Dibuja una cometa en la esquina superior izquierda</li>
+          <li>Colorea cometa y caracol de verde, mariposa y barco de amarillo</li>
+        </ol>
+      </div>
+      <div class="controls">
+        <button id="clear-table-btn">Borrar Tabla</button>
+        <button id="clear-free-btn">Borrar Área Libre</button>
+        <label for="color-picker">Color: </label>
+        <input type="color" id="color-picker" value="#000000">
+        <label for="size-slider">Tamaño: </label>
+        <input type="range" id="size-slider" min="1" max="20" value="3">
+      </div>
+      <div class="activity-container">
+        <div class="grid-container">
+          <table id="drawing-table">
+            <!-- Fila 1 -->
+            <tr>
+              <td class="superior-izq"><div class="element-label"></div><canvas class="table-canvas" data-cell="f1-c1"></canvas></td>
+              <td><div class="element-label"></div><canvas class="table-canvas" data-cell="f1-c2"></canvas></td>
+              <td>
+                <div class="element-label">Balón</div>
+                <img src="https://imgs.search.brave.com/6wOha9yKJ2zWClDXs0qLw_1rPvMirylTKd0b4gDQiJ0/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pOC5h/bXBsaWVuY2UubmV0/L3QvanBsL2pkZXNf/cHJvZHVjdF9saXN0/P3BsdT1qZF83MjEy/MDlfYWwmcWx0PTky/Jnc9MzYzJmg9MzYz/JnY9MSZmbXQ9YXV0/bw" alt="Balón" class="celda-img">
+                <canvas class="table-canvas" data-cell="f1-c3"></canvas>
+              </td>
+              <td><div class="element-label"></div><canvas class="table-canvas" data-cell="f1-c4"></canvas></td>
+              <td class="superior-der"><div class="element-label"></div><canvas class="table-canvas" data-cell="f1-c5"></canvas></td>
+            </tr>
+            <!-- Fila 2 -->
+            <tr>
+              <td><div class="element-label"></div><canvas class="table-canvas" data-cell="f2-c1"></canvas></td>
+              <td><div class="element-label"></div><canvas class="table-canvas" data-cell="f2-c2"></canvas></td>
+              <td><div class="element-label"></div><canvas class="table-canvas" data-cell="f2-c3"></canvas></td>
+              <td><div class="element-label"></div><canvas class="table-canvas" data-cell="f2-c4"></canvas></td>
+              <td><div class="element-label"></div><canvas class="table-canvas" data-cell="f2-c5"></canvas></td>
+            </tr>
+            <!-- Fila 3 -->
+            <tr>
+              <td class="inferior-izq"><div class="element-label"></div><canvas class="table-canvas" data-cell="f3-c1"></canvas></td>
+              <td>
+                <div class="element-label">Tambor</div>
+                <img src="https://imgs.search.brave.com/nRsI4EP2VZeKEZ8AwIfp6X1NDKt6FBvc0QjAU1nd5Qg/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90aHVt/YnMuZHJlYW1zdGlt/ZS5jb20vYi90YW1i/b3ItYWlzbGFkby0z/MzQyMjM4My5qcGc" alt="Tambor" class="celda-img">
+                <canvas class="table-canvas" data-cell="f3-c2"></canvas>
+              </td>
+              <td><div class="element-label"></div><canvas class="table-canvas" data-cell="f3-c3"></canvas></td>
+              <td><div class="element-label"></div><canvas class="table-canvas" data-cell="f3-c4"></canvas></td>
+              <td class="inferior-der">
+                <div class="element-label">Lápiz</div>
+                <img src="https://blogger.googleusercontent.com/img/a/AVvXsEiKhZ3HiaIBvfX03eqIY11uwPrwk2BaLId7i9uHMqpISroyzrk5V0aec0DQea4fjtFbXCVxMmdjWk7B9p-EM8xUrxrmUKBaunMfCM9FI5-V6BgrpWwjZER-BxXSm0CnjnVWYUmS_X0Ybva1bEltv0bcuUKld8UVnO5oG-FJs9ZyRvOxAquIWkIRz21rFH4=w196-h196" alt="Lápiz" class="celda-img">
+                <canvas class="table-canvas" data-cell="f3-c5"></canvas>
+              </td>
+            </tr>
+            <!-- Fila 4 -->
+            <tr>
+              <td><div class="element-label"></div><canvas class="table-canvas" data-cell="f4-c1"></canvas></td>
+              <td><div class="element-label"></div><canvas class="table-canvas" data-cell="f4-c2"></canvas></td>
+              <td><div class="element-label"></div><canvas class="table-canvas" data-cell="f4-c3"></canvas></td>
+              <td><div class="element-label"></div><canvas class="table-canvas" data-cell="f4-c4"></canvas></td>
+              <td><div class="element-label"></div><canvas class="table-canvas" data-cell="f4-c5"></canvas></td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="drawing-area">
+          <canvas id="free-canvas"></canvas>
+          <div class="pencil" id="draggable-pencil">
+            <div class="pencil-eraser"></div>
+            <div class="pencil-eraser-collar"></div>
+            <div class="pencil-body">
+              <div class="wood-line"></div>
+              <div class="wood-line"></div>
+              <div class="wood-line"></div>
+            </div>
+            <div class="pencil-tip"></div>
+          </div>
+        </div>
+      </div>
+      <div class="nota">
+        <p><strong>Nota:</strong> Usa el lápiz para dibujar en las celdas o en el área libre. Las imágenes son solo de referencia y puedes dibujar encima.</p>
+      </div>
+    </div>
+
+    <!-- Sopa de Imágenes -->
+    <div class="activity" id="sopa-imagenes">
+      <h1>Sopa de Imágenes</h1>
+      <p>Arrastra cada imagen y su nombre correcto. ¡Aprende 24 figuras diferentes!</p>
+      <div class="container" id="shapes">
+        <div class="emoji" draggable="true" id="ajedrez">♟️</div>
+        <div class="emoji" draggable="true" id="naranja">🍊</div>
+        <div class="emoji" draggable="true" id="dinero">💵</div>
+        <div class="emoji" draggable="true" id="pelota">🏖️</div>
+        <div class="emoji" draggable="true" id="mariposa">🦋</div>
+        <div class="emoji" draggable="true" id="camara">📸</div>
+        <div class="emoji" draggable="true" id="luna">🌙</div>
+        <div class="emoji" draggable="true" id="cisne">🦢</div>
+        <div class="emoji" draggable="true" id="lupa">🏸</div>
+        <div class="emoji" draggable="true" id="cangrejo">🦀</div>
+        <div class="emoji" draggable="true" id="cofre">📦</div>
+        <div class="emoji" draggable="true" id="raqueta">🎾</div>
+        <div class="emoji" draggable="true" id="trofeo">🏆</div>
+        <div class="emoji" draggable="true" id="pez">🐠</div>
+        <div class="emoji" draggable="true" id="sol">🌞</div>
+        <div class="emoji" draggable="true" id="camello">🐫</div>
+        <div class="emoji" draggable="true" id="medias">🧦</div>
+        <div class="emoji" draggable="true" id="taza">☕</div>
+        <div class="emoji" draggable="true" id="pizza">🍕</div>
+        <div class="emoji" draggable="true" id="miel">🍯</div>
+        <div class="emoji" draggable="true" id="radio">📻</div>
+        <div class="emoji" draggable="true" id="avion">✈️</div>
+        <div class="emoji" draggable="true" id="globo">🌍</div>
+        <div class="emoji" draggable="true" id="reloj">⏰</div>
+      </div>
+      <h2>Coloca la imagen correcta</h2>
+      <div class="container" id="shapes">
+        <div class="drop-zone" data-shape="ajedrez">♟️</div>
+        <div class="drop-zone" data-shape="naranja">🍊</div>
+        <div class="drop-zone" data-shape="dinero">💵</div>
+        <div class="drop-zone" data-shape="pelota">🏖️</div>
+        <div class="drop-zone" data-shape="mariposa">🦋</div>
+        <div class="drop-zone" data-shape="camara">📸</div>
+        <div class="drop-zone" data-shape="cisne">🦢</div>
+        <div class="drop-zone" data-shape="lupa">🏸</div>
+        <div class="drop-zone" data-shape="cangrejo">🦀</div>
+        <div class="drop-zone" data-shape="cofre">📦</div>
+        <div class="drop-zone" data-shape="raqueta">🎾</div>
+        <div class="drop-zone" data-shape="trofeo">🏆</div>
+        <div class="drop-zone" data-shape="pez">🐠</div>
+        <div class="drop-zone" data-shape="sol">🌞</div>
+        <div class="drop-zone" data-shape="camello">🐫</div>
+        <div class="drop-zone" data-shape="medias">🧦</div>
+        <div class="drop-zone" data-shape="taza">☕</div>
+        <div class="drop-zone" data-shape="pizza">🍕</div>
+        <div class="drop-zone" data-shape="miel">🍯</div>
+        <div class="drop-zone" data-shape="radio">📻</div>
+        <div class="drop-zone" data-shape="avion">✈️</div>
+        <div class="drop-zone" data-shape="globo">🌍</div>
+        <div class="drop-zone" data-shape="reloj">⏰</div>
+        <div class="drop-zone" data-shape="luna">🌙</div>
+      </div>
+      <div class="success-message" id="message"></div>
+      <audio id="correct" src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3"></audio>
+      <audio id="wrong" src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3"></audio>
+    </div>
+
+    <!-- Sopa de Números -->
+    <div class="activity" id="sopa-numeros">
+      <h1>🔢 Sopa de Números con Imágenes 🔢</h1>
+      <p>¡Haz clic en las imágenes para ver qué números debes buscar!</p>
+      <div class="numero-counter" id="contador">
+        Números encontrados: 0 de 5
+      </div>
+      <div class="sopa-container">
+        <div class="pistas">
+          <h3>🔍 Pistas de Números:</h3>
+          <div class="pista-item" onclick="resaltarNumero('10')">
+            <span>10</span>
+          </div>
+          <div class="pista-item" onclick="resaltarNumero('25')">
+            <span>25</span>
+          </div>
+          <div class="pista-item" onclick="resaltarNumero('50')">
+            <span>50</span>
+          </div>
+          <div class="pista-item" onclick="resaltarNumero('100')">
+            <span>100</span>
+          </div>
+          <div class="pista-item" onclick="resaltarNumero('200')">
+            <span>200</span>
+          </div>
+        </div>
+        <div class="sopa-numeros">
+          <table id="sopa">
+            <!-- La sopa de números se generará con JavaScript -->
+          </table>
+        </div>
+      </div>
+      <div class="mensaje" id="mensaje-sopa"></div>
+      <button onclick="reiniciarJuego()">🔄 Reiniciar Juego</button>
+    </div>
+
+    <!-- Colores y Números -->
+    <div class="activity" id="colores-numeros">
+      <h1>Colores y Números</h1>
+      <p>Escribe el número correspondiente a cada color:</p>
+      <!-- Leyenda con números dentro de los círculos -->
+      <div class="leyenda">
+        <div class="leyenda-item"><div class="color-circle bola-1">1</div></div>
+        <div class="leyenda-item"><div class="color-circle bola-2">2</div></div>
+        <div class="leyenda-item"><div class="color-circle bola-3">3</div></div>
+        <div class="leyenda-item"><div class="color-circle bola-4">4</div></div>
+        <div class="leyenda-item"><div class="color-circle bola-5">5</div></div>
+      </div>
+      <div class="contenedor">
+        <!-- Tabla de colores -->
+        <div>
+          <h2>Tabla de colores</h2>
+          <table id="tabla-colores"></table>
+        </div>
+        <!-- Tabla de respuestas -->
+        <div>
+          <h2>Tus respuestas</h2>
+          <table id="tabla-respuestas"></table>
+        </div>
+      </div>
+      <div class="botones">
+        <button onclick="revisarColores()">Revisar respuestas</button>
+        <button onclick="generarTablasColores()">Nueva combinación</button>
+      </div>
+      <div id="mensaje-colores"></div>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="activity" id="estadisticas">
+      <h1>📊 Estadísticas de Progreso</h1>
+      <div class="stats-container">
+        <h2 class="stats-title">Resumen General</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Actividades Completadas</div>
+            <div class="stat-value" id="total-actividades">0/5</div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progress-actividades" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Palabras Correctas</div>
+            <div class="stat-value" id="palabras-correctas">0/32</div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progress-palabras" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Números Encontrados</div>
+            <div class="stat-value" id="numeros-encontrados">0/5</div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progress-numeros" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Imágenes Colocadas</div>
+            <div class="stat-value" id="imagenes-colocadas">0/24</div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progress-imagenes" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Colores Acertados</div>
+            <div class="stat-value" id="colores-acertados">0/16</div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progress-colores" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Tiempo Total</div>
+            <div class="stat-value" id="tiempo-total">0 min</div>
+            <div class="stat-label">Sesión actual</div>
+          </div>
+        </div>
+       
+        <h2 class="stats-title" style="margin-top: 30px;">Detalle por Actividad</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Completar Palabras</div>
+            <div class="stat-value" id="estad-palabras">0%</div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progress-detalle-palabras" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Sopa de Números</div>
+            <div class="stat-value" id="estad-numeros">0%</div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progress-detalle-numeros" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Sopa de Imágenes</div>
+            <div class="stat-value" id="estad-imagenes">0%</div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progress-detalle-imagenes" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Colores y Números</div>
+            <div class="stat-value" id="estad-colores">0%</div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progress-detalle-colores" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+       
+        <button class="stats-button" onclick="resetEstadisticas()">🔄 Reiniciar Estadísticas</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-fab" onclick="scrollToTop()">🔝</button>
+
+  <script>
+    // Sistema de estadísticas
+    let estadisticas = {
+      palabras: {
+        correctas: 0,
+        total: 32,
+        completado: false
+      },
+      sopaNumeros: {
+        encontrados: 0,
+        total: 5,
+        completado: false
+      },
+      sopaImagenes: {
+        colocadas: 0,
+        total: 24,
+        completado: false
+      },
+      coloresNumeros: {
+        acertados: 0,
+        total: 16,
+        completado: false
+      },
+      tiempoInicio: Date.now(),
+      tiempoTotal: 0
+    };
+
+    // Función para actualizar todas las estadísticas
+    function actualizarEstadisticas() {
+      // Actualizar tiempo total
+      estadisticas.tiempoTotal = Math.floor((Date.now() - estadisticas.tiempoInicio) / 60000);
+     
+      // Calcular actividades completadas
+      const actividadesCompletadas = [
+        estadisticas.palabras.completado,
+        estadisticas.sopaNumeros.completado,
+        estadisticas.sopaImagenes.completado,
+        estadisticas.coloresNumeros.completado
+      ].filter(completado => completado).length;
+     
+      // Actualizar elementos de la UI
+      document.getElementById('total-actividades').textContent = `${actividadesCompletadas}/4`;
+      document.getElementById('progress-actividades').style.width = `${(actividadesCompletadas / 4) * 100}%`;
+     
+      document.getElementById('palabras-correctas').textContent = `${estadisticas.palabras.correctas}/${estadisticas.palabras.total}`;
+      document.getElementById('progress-palabras').style.width = `${(estadisticas.palabras.correctas / estadisticas.palabras.total) * 100}%`;
+     
+      document.getElementById('numeros-encontrados').textContent = `${estadisticas.sopaNumeros.encontrados}/${estadisticas.sopaNumeros.total}`;
+      document.getElementById('progress-numeros').style.width = `${(estadisticas.sopaNumeros.encontrados / estadisticas.sopaNumeros.total) * 100}%`;
+     
+      document.getElementById('imagenes-colocadas').textContent = `${estadisticas.sopaImagenes.colocadas}/${estadisticas.sopaImagenes.total}`;
+      document.getElementById('progress-imagenes').style.width = `${(estadisticas.sopaImagenes.colocadas / estadisticas.sopaImagenes.total) * 100}%`;
+     
+      document.getElementById('colores-acertados').textContent = `${estadisticas.coloresNumeros.acertados}/${estadisticas.coloresNumeros.total}`;
+      document.getElementById('progress-colores').style.width = `${(estadisticas.coloresNumeros.acertados / estadisticas.coloresNumeros.total) * 100}%`;
+     
+      document.getElementById('tiempo-total').textContent = `${estadisticas.tiempoTotal} min`;
+     
+      // Detalle por actividad
+      document.getElementById('estad-palabras').textContent = `${Math.round((estadisticas.palabras.correctas / estadisticas.palabras.total) * 100)}%`;
+      document.getElementById('progress-detalle-palabras').style.width = `${(estadisticas.palabras.correctas / estadisticas.palabras.total) * 100}%`;
+     
+      document.getElementById('estad-numeros').textContent = `${Math.round((estadisticas.sopaNumeros.encontrados / estadisticas.sopaNumeros.total) * 100)}%`;
+      document.getElementById('progress-detalle-numeros').style.width = `${(estadisticas.sopaNumeros.encontrados / estadisticas.sopaNumeros.total) * 100}%`;
+     
+      document.getElementById('estad-imagenes').textContent = `${Math.round((estadisticas.sopaImagenes.colocadas / estadisticas.sopaImagenes.total) * 100)}%`;
+      document.getElementById('progress-detalle-imagenes').style.width = `${(estadisticas.sopaImagenes.colocadas / estadisticas.sopaImagenes.total) * 100}%`;
+     
+      document.getElementById('estad-colores').textContent = `${Math.round((estadisticas.coloresNumeros.acertados / estadisticas.coloresNumeros.total) * 100)}%`;
+      document.getElementById('progress-detalle-colores').style.width = `${(estadisticas.coloresNumeros.acertados / estadisticas.coloresNumeros.total) * 100}%`;
+     
+      // Guardar en localStorage
+      localStorage.setItem('estadisticasEducativas', JSON.stringify(estadisticas));
+    }
+
+    // Función para cargar estadísticas desde localStorage
+    function cargarEstadisticas() {
+      const datosGuardados = localStorage.getItem('estadisticasEducativas');
+      if (datosGuardados) {
+        estadisticas = JSON.parse(datosGuardados);
+        // Actualizar tiempo de inicio para la sesión actual
+        estadisticas.tiempoInicio = Date.now() - (estadisticas.tiempoTotal * 60000);
+      }
+      actualizarEstadisticas();
+    }
+
+    // Función para reiniciar estadísticas
+    function resetEstadisticas() {
+      if (confirm('¿Estás seguro de que quieres reiniciar todas las estadísticas?')) {
+        estadisticas = {
+          palabras: {
+            correctas: 0,
+            total: 32,
+            completado: false
+          },
+          sopaNumeros: {
+            encontrados: 0,
+            total: 5,
+            completado: false
+          },
+          sopaImagenes: {
+            colocadas: 0,
+            total: 24,
+            completado: false
+          },
+          coloresNumeros: {
+            acertados: 0,
+            total: 16,
+            completado: false
+          },
+          tiempoInicio: Date.now(),
+          tiempoTotal: 0
+        };
+        actualizarEstadisticas();
+        alert('Estadísticas reiniciadas correctamente.');
+      }
+    }
+
+    // Función para mostrar la actividad seleccionada
+    function showActivity(activityId) {
+      // Ocultar todas las actividades
+      document.querySelectorAll('.activity').forEach(activity => {
+        activity.classList.remove('active');
+      });
+     
+      // Mostrar la actividad seleccionada
+      document.getElementById(activityId).classList.add('active');
+     
+      // Actualizar botones de navegación
+      document.querySelectorAll('.nav-button').forEach(button => {
+        button.classList.remove('active');
+      });
+      event.target.classList.add('active');
+     
+      // Inicializar la actividad si es necesario
+      if (activityId === 'completar-palabras') {
+        inicializarCompletarPalabras();
+      } else if (activityId === 'sopa-numeros') {
+        generarSopaNumeros();
+        actualizarContador();
+      } else if (activityId === 'colores-numeros') {
+        generarTablasColores();
+      } else if (activityId === 'sopa-imagenes') {
+        inicializarSopaImagenes();
+      } else if (activityId === 'dibujos-interactivos') {
+        inicializarDibujosInteractivos();
+      } else if (activityId === 'estadisticas') {
+        actualizarEstadisticas();
+      }
+    }
+   
+    // Función para desplazarse al inicio
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Cambiar tema oscuro/claro
+    document.getElementById("theme-toggle").addEventListener("click", function () {
+      document.body.classList.toggle("dark-mode");
+      localStorage.setItem("theme", document.body.classList.contains("dark-mode") ? "dark" : "light");
+    });
+   
+    // Aplicar tema guardado al cargar
+    window.addEventListener("load", function () {
+      if (localStorage.getItem("theme") === "dark") {
+        document.body.classList.add("dark-mode");
+      }
+     
+      // Cargar estadísticas
+      cargarEstadisticas();
+     
+      // Inicializar la primera actividad
+      showActivity('completar-palabras');
+    });
+
+    // Completar Palabras
+    const datos = {
+      "Nombres de Animales": {
+        NOLE: "leon",
+        FARAJI: "jirafa",
+        DILALAR: "ardilla",
+        ROTO: "toro",
+        REPRO: "perro",
+        FENATELE: "elefante",
+        BOLO: "lobo",
+        HONGAC: "chango"
+      },
+      "Nombres de Frutas": {
+        NADASI: "sandía",
+        RAPE: "pera",
+        CIJAMA: "mamey",
+        GANMO: "mango",
+        REFAS: "fresa",
+        JANANAR: "naranja",
+        RIDANANMA: "mandarina",
+        NUTA: "tuna"
+      },
+      "Nombres de Personas": {
+        RACAGI: "garcia",
+        ZITRO: "ortiz",
+        LAYAA: "ayala",
+        JICAMU: "mujica",
+        ZALEZGON: "gonzalez",
+        RAMNETIZ: "martinez",
+        ROZAD: "zadro",
+        DEMANI: "medina"
+      },
+      "Nombres de Colores": {
+        GIRS: "gris",
+        OJOR: "rojo",
+        DEVER: "verde",
+        PURAPUR: "purpura",
+        JARANAN: "naranja",
+        MALORALI: "lila",
+        GERON: "negro",
+        CLABON: "blanco"
+      }
+    };
+   
+    function inicializarCompletarPalabras() {
+      const contenedor = document.getElementById("contenedor-palabras");
+      contenedor.innerHTML = '';
+      let id = 1;
+     
+      // Generar campos
+      for (let categoria in datos) {
+        const seccion = document.createElement("section");
+        seccion.innerHTML = `<h2>${categoria}</h2>`;
+        const div = document.createElement("div");
+        div.className = "list-container";
+       
+        for (let palabra in datos[categoria]) {
+          const item = document.createElement("div");
+          item.className = "item";
+          item.innerHTML = `
+            <label>${palabra}</label>
+            <input type="text" id="entrada${id}">
+            <span class="resultado" id="resultado${id}"></span>
+            <div class="pista" id="pista${id}"></div>
+          `;
+          div.appendChild(item);
+          id++;
+        }
+       
+        seccion.appendChild(div);
+        contenedor.appendChild(seccion);
+      }
+    }
+   
+    function verificarRespuestas() {
+      let index = 1;
+      let correctas = 0;
+     
+      for (let categoria in datos) {
+        for (let palabra in datos[categoria]) {
+          const correcta = datos[categoria][palabra].toLowerCase();
+          const entrada = document.getElementById(`entrada${index}`);
+          const resultado = document.getElementById(`resultado${index}`);
+          const pista = document.getElementById(`pista${index}`);
+          const valor = entrada.value.trim().toLowerCase();
+         
+          if (valor === correcta) {
+            resultado.textContent = "✅ Correcto";
+            resultado.className = "resultado correcta";
+            pista.textContent = "";
+            correctas++;
+          } else {
+            resultado.textContent = `❌ Incorrecto (Correcto: ${correcta})`;
+            resultado.className = "resultado incorrecta";
+            pista.textContent = "";
+          }
+          index++;
+        }
+      }
+     
+      // Actualizar estadísticas
+      estadisticas.palabras.correctas = correctas;
+      if (correctas === estadisticas.palabras.total) {
+        estadisticas.palabras.completado = true;
+      }
+      actualizarEstadisticas();
+    }
+   
+    function mostrarRespuestas() {
+      let index = 1;
+      for (let categoria in datos) {
+        for (let palabra in datos[categoria]) {
+          const entrada = document.getElementById(`entrada${index}`);
+          const pista = document.getElementById(`pista${index}`);
+          entrada.value = datos[categoria][palabra];
+          pista.textContent = `💡 Esta es la respuesta correcta.`;
+          index++;
+        }
+      }
+    }
+   
+    // Dibujos Interactivos
+    function inicializarDibujosInteractivos() {
+      const pencil = document.getElementById('draggable-pencil');
+      const colorPicker = document.getElementById('color-picker');
+      const sizeSlider = document.getElementById('size-slider');
+      const clearTableBtn = document.getElementById('clear-table-btn');
+      const clearFreeBtn = document.getElementById('clear-free-btn');
+     
+      let isDrawing = false;
+      let currentColor = '#000000';
+      let currentSize = 3;
+      let currentCanvas = null;
+      let currentCtx = null;
+     
+      // Configurar canvas libre
+      const freeCanvas = document.getElementById('free-canvas');
+      const freeCtx = freeCanvas.getContext('2d');
+      freeCanvas.width = freeCanvas.offsetWidth;
+      freeCanvas.height = freeCanvas.offsetHeight;
+     
+      // Configurar canvases de la tabla
+      const tableCanvases = document.querySelectorAll('.table-canvas');
+      const tableContexts = {};
+     
+      tableCanvases.forEach(canvas => {
+        const ctx = canvas.getContext('2d');
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+        tableContexts[canvas.dataset.cell] = ctx;
+        canvas.style.pointerEvents = 'auto';
+      });
+     
+      // Posición inicial del lápiz
+      pencil.style.left = '50px';
+      pencil.style.top = '50px';
+     
+      // Hacer el lápiz arrastrable
+      pencil.addEventListener('mousedown', function(e) {
+        if (e.button !== 0) return;
+       
+        // Calcular desplazamiento del mouse dentro del lápiz
+        let shiftX = e.clientX - pencil.getBoundingClientRect().left;
+        let shiftY = e.clientY - pencil.getBoundingClientRect().top;
+        pencil.style.cursor = 'grabbing';
+       
+        function moveAt(pageX, pageY) {
+          const container = document.querySelector('.activity-container');
+          const containerRect = container.getBoundingClientRect();
+         
+          // Calcular nueva posición dentro del contenedor
+          let newX = pageX - containerRect.left - shiftX;
+          let newY = pageY - containerRect.top - shiftY;
+         
+          // Limitar al área del contenedor
+          newX = Math.max(0, Math.min(newX, containerRect.width - pencil.offsetWidth));
+          newY = Math.max(0, Math.min(newY, containerRect.height - pencil.offsetHeight));
+         
+          pencil.style.left = newX + 'px';
+          pencil.style.top = newY + 'px';
+        }
+       
+        function onMouseMove(e) {
+          moveAt(e.clientX, e.clientY);
+        }
+       
+        document.addEventListener('mousemove', onMouseMove);
+       
+        pencil.onmouseup = function() {
+          document.removeEventListener('mousemove', onMouseMove);
+          pencil.style.cursor = 'grab';
+          pencil.onmouseup = null;
+        };
+      });
+     
+      pencil.addEventListener('dragstart', () => false);
+     
+      // Configurar eventos de dibujo para un canvas
+      function setupCanvasDrawing(canvas, ctx) {
+        function startDrawing(e) {
+          isDrawing = true;
+          currentCanvas = canvas;
+          currentCtx = ctx;
+         
+          const rect = canvas.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+         
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.strokeStyle = currentColor;
+          ctx.lineWidth = currentSize;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+        }
+       
+        function draw(e) {
+          if (!isDrawing || currentCanvas !== canvas) return;
+         
+          const rect = canvas.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+         
+          ctx.lineTo(x, y);
+          ctx.stroke();
+        }
+       
+        function stopDrawing() {
+          isDrawing = false;
+          currentCanvas = null;
+          currentCtx = null;
+        }
+       
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+      }
+     
+      // Configurar todos los canvases
+      setupCanvasDrawing(freeCanvas, freeCtx);
+      tableCanvases.forEach(canvas => {
+        setupCanvasDrawing(canvas, tableContexts[canvas.dataset.cell]);
+      });
+     
+      // Eventos para controles
+      colorPicker.addEventListener('input', function() {
+        currentColor = this.value;
+      });
+     
+      sizeSlider.addEventListener('input', function() {
+        currentSize = this.value;
+      });
+     
+      clearTableBtn.addEventListener('click', function() {
+        tableCanvases.forEach(canvas => {
+          const ctx = tableContexts[canvas.dataset.cell];
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        });
+      });
+     
+      clearFreeBtn.addEventListener('click', function() {
+        freeCtx.clearRect(0, 0, freeCanvas.width, freeCanvas.height);
+      });
+    }
+   
+    // Sopa de Imágenes
+    function inicializarSopaImagenes() {
+      const shapes = document.querySelectorAll('#sopa-imagenes .emoji');
+      const dropZones = document.querySelectorAll('#sopa-imagenes .drop-zone');
+      const messageEl = document.getElementById('message');
+      let correctCount = 0;
+     
+      // Configurar arrastre para las figuras
+      shapes.forEach(shape => {
+        shape.addEventListener('dragstart', (event) => {
+          event.dataTransfer.setData('text', event.target.id);
+          event.target.style.opacity = '0.5';
+        });
+        shape.addEventListener('dragend', (event) => {
+          event.target.style.opacity = '1';
+        });
+      });
+     
+      // Configurar zonas de destino
+      dropZones.forEach(zone => {
+        zone.addEventListener('dragover', (event) => {
+          event.preventDefault();
+          zone.classList.add('highlight');
+        });
+        zone.addEventListener('dragleave', () => {
+          zone.classList.remove('highlight');
+        });
+        zone.addEventListener('drop', (event) => {
+          event.preventDefault();
+          zone.classList.remove('highlight');
+          const shapeId = event.dataTransfer.getData('text');
+          const shape = document.getElementById(shapeId);
+          if (shapeId === zone.dataset.shape) {
+            // Correcto
+            if (!zone.querySelector('.emoji')) {
+              correctCount++;
+              // Actualizar estadísticas
+              estadisticas.sopaImagenes.colocadas = correctCount;
+              if (correctCount === estadisticas.sopaImagenes.total) {
+                estadisticas.sopaImagenes.completado = true;
+              }
+              actualizarEstadisticas();
+            }
+            zone.innerHTML = '';
+            const clonedShape = shape.cloneNode(true);
+            clonedShape.style.opacity = '1';
+            clonedShape.style.margin = '0';
+            clonedShape.style.cursor = 'default';
+            clonedShape.style.transform = 'none';
+            clonedShape.style.boxShadow = 'none';
+            clonedShape.style.borderColor = '#4caf50';
+            clonedShape.classList.add('emoji-placed');
+            clonedShape.draggable = false;
+            zone.appendChild(clonedShape);
+            document.getElementById('correct').play();
+            speak("Correcto, es un " + zone.dataset.shape);
+            updateProgress();
+          } else {
+            // Incorrecto
+            document.getElementById('wrong').play();
+            speak("Esa no es la figura correcta. Intenta otra vez");
+            messageEl.textContent = "¡Ups! Esa no es la figura correcta";
+            setTimeout(() => messageEl.textContent = "", 2000);
+          }
+        });
+      });
+     
+      function updateProgress() {
+        const total = dropZones.length;
+        messageEl.textContent = `¡Correcto! ${correctCount} de ${total} figuras colocadas`;
+        if (correctCount === total) {
+          messageEl.textContent = "¡Felicidades! Has completado todas las figuras correctamente";
+          speak("¡Felicidades! Has completado todas las figuras correctamente");
+        }
+      }
+     
+      function speak(text) {
+        if ('speechSynthesis' in window) {
+          let msg = new SpeechSynthesisUtterance(text);
+          msg.lang = 'es-ES';
+          msg.rate = 0.9;
+          window.speechSynthesis.speak(msg);
+        }
+      }
+    }
+   
+    // Sopa de Números
+    // Números a buscar
+    const numeros = [
+      { numero: "10", encontrado: false },
+      { numero: "25", encontrado: false },
+      { numero: "50", encontrado: false },
+      { numero: "100", encontrado: false },
+      { numero: "200", encontrado: false }
+    ];
+   
+    // Tamaño de la sopa de números
+    const filas = 12;
+    const columnas = 12;
+   
+    // Variables para selección de celdas
+    let seleccionInicio = null;
+    let seleccionFin = null;
+    let celdasSeleccionadas = [];
+   
+    // Función para actualizar el contador
+    function actualizarContador() {
+      const encontrados = numeros.filter(n => n.encontrado).length;
+      document.getElementById("contador").textContent =
+        `Números encontrados: ${encontrados} de ${numeros.length}`;
+     
+      // Actualizar estadísticas
+      estadisticas.sopaNumeros.encontrados = encontrados;
+      if (encontrados === estadisticas.sopaNumeros.total) {
+        estadisticas.sopaNumeros.completado = true;
+      }
+      actualizarEstadisticas();
+     
+      // Cambiar color según progreso
+      const contador = document.getElementById("contador");
+      if (encontrados === numeros.length) {
+        contador.style.backgroundColor = "#4CAF50";
+      } else if (encontrados >= numeros.length / 2) {
+        contador.style.backgroundColor = "#FFA500";
+      } else {
+        contador.style.backgroundColor = "#4B9CD3";
+      }
+    }
+   
+    // Función para generar la sopa de números
+    function generarSopaNumeros() {
+      const tabla = document.getElementById("sopa");
+      tabla.innerHTML = "";
+     
+      // Crear matriz vacía
+      let matriz = new Array(filas);
+      for (let i = 0; i < filas; i++) {
+        matriz[i] = new Array(columnas).fill("");
+      }
+     
+      // Colocar números en la matriz (como cadenas de 2-3 dígitos)
+      numeros.forEach(num => {
+        colocarNumero(matriz, num.numero);
+      });
+     
+      // Rellenar espacios vacíos con números aleatorios de 1-2 dígitos
+      for (let i = 0; i < filas; i++) {
+        for (let j = 0; j < columnas; j++) {
+          if (matriz[i][j] === "") {
+            // 70% de probabilidad de número de 1 dígito, 30% de 2 dígitos
+            const usarUnDigito = Math.random() < 0.7;
+            matriz[i][j] = usarUnDigito
+              ? Math.floor(Math.random() * 10).toString()
+              : Math.floor(10 + Math.random() * 90).toString();
+          }
+        }
+      }
+     
+      // Dibujar la tabla
+      for (let i = 0; i < filas; i++) {
+        const tr = document.createElement("tr");
+        for (let j = 0; j < columnas; j++) {
+          const td = document.createElement("td");
+          td.textContent = matriz[i][j];
+          td.dataset.fila = i;
+          td.dataset.columna = j;
+         
+          // Colores alternados para las celdas
+          if ((i + j) % 2 === 0) {
+            td.style.backgroundColor = "#E6F7FF";
+          } else {
+            td.style.backgroundColor = "#F0FFFF";
+          }
+         
+          // Eventos para selección
+          td.addEventListener("mousedown", iniciarSeleccion);
+          td.addEventListener("mouseenter", continuarSeleccion);
+          td.addEventListener("mouseup", finalizarSeleccion);
+         
+          tr.appendChild(td);
+        }
+        tabla.appendChild(tr);
+      }
+    }
+   
+    // Función para colocar un número en la matriz
+    function colocarNumero(matriz, numero) {
+      const direcciones = [
+        { dr: 0, dc: 1 },   // Horizontal
+        { dr: 1, dc: 0 },   // Vertical
+        { dr: 1, dc: 1 },   // Diagonal derecha
+        { dr: 1, dc: -1 }   // Diagonal izquierda
+      ];
+     
+      let colocado = false;
+      let intentos = 0;
+      const maxIntentos = 50;
+     
+      while (!colocado && intentos < maxIntentos) {
+        intentos++;
+       
+        // Elegir dirección aleatoria
+        const dir = direcciones[Math.floor(Math.random() * direcciones.length)];
+       
+        // Elegir posición inicial aleatoria
+        let filaIni = Math.floor(Math.random() * filas);
+        let colIni = Math.floor(Math.random() * columnas);
+       
+        // Calcular posición final
+        const filaFin = filaIni + (numero.length - 1) * dir.dr;
+        const colFin = colIni + (numero.length - 1) * dir.dc;
+       
+        // Verificar que esté dentro de los límites
+        if (filaFin < 0 || filaFin >= filas || colFin < 0 || colFin >= columnas) {
+          continue;
+        }
+       
+        // Verificar que no haya conflicto con otros números
+        let conflicto = false;
+        for (let i = 0; i < numero.length; i++) {
+          const fila = filaIni + i * dir.dr;
+          const col = colIni + i * dir.dc;
+         
+          if (matriz[fila][col] !== "" && matriz[fila][col] !== numero[i]) {
+            conflicto = true;
+            break;
+          }
+        }
+       
+        if (conflicto) continue;
+       
+        // Colocar el número (dígito por dígito)
+        for (let i = 0; i < numero.length; i++) {
+          const fila = filaIni + i * dir.dr;
+          const col = colIni + i * dir.dc;
+          matriz[fila][col] = numero[i];
+        }
+       
+        colocado = true;
+      }
+     
+      if (!colocado) {
+        console.warn(`No se pudo colocar el número: ${numero}`);
+      }
+    }
+   
+    // Funciones para selección de celdas
+    function iniciarSeleccion(e) {
+      limpiarSeleccion();
+      seleccionInicio = { fila: parseInt(e.target.dataset.fila), columna: parseInt(e.target.dataset.columna) };
+      e.target.classList.add("selected");
+      celdasSeleccionadas.push(e.target);
+    }
+   
+    function continuarSeleccion(e) {
+      if (seleccionInicio === null) return;
+     
+      const filaActual = parseInt(e.target.dataset.fila);
+      const colActual = parseInt(e.target.dataset.columna);
+     
+      // Determinar dirección de selección
+      const df = filaActual - seleccionInicio.fila;
+      const dc = colActual - seleccionInicio.columna;
+     
+      // Solo permitir selección en línea recta
+      if (Math.abs(df) > 0 && Math.abs(dc) > 0 && Math.abs(df) !== Math.abs(dc)) return;
+     
+      // Limpiar selección anterior
+      limpiarSeleccion();
+     
+      // Determinar paso para cada dirección
+      const pasoF = df === 0 ? 0 : (df > 0 ? 1 : -1);
+      const pasoC = dc === 0 ? 0 : (dc > 0 ? 1 : -1);
+     
+      // Seleccionar celdas en la línea
+      let fila = seleccionInicio.fila;
+      let col = seleccionInicio.columna;
+      celdasSeleccionadas = [];
+     
+      while (true) {
+        const celda = document.querySelector(`td[data-fila="${fila}"][data-columna="${col}"]`);
+        if (!celda) break;
+       
+        celda.classList.add("selected");
+        celdasSeleccionadas.push(celda);
+       
+        if (fila === filaActual && col === colActual) break;
+       
+        fila += pasoF;
+        col += pasoC;
+      }
+    }
+   
+    function finalizarSeleccion() {
+      if (celdasSeleccionadas.length === 0) return;
+     
+      // Obtener el número seleccionado (concatenando los dígitos)
+      const numeroSeleccionado = celdasSeleccionadas.map(c => c.textContent).join("");
+     
+      // Verificar si coincide con algún número buscado
+      for (let i = 0; i < numeros.length; i++) {
+        const num = numeros[i];
+        if (!num.encontrado && numeroSeleccionado === num.numero) {
+          // Marcar como encontrado
+          num.encontrado = true;
+          celdasSeleccionadas.forEach(c => {
+            c.classList.add("found");
+            c.classList.remove("selected");
+          });
+         
+          // Mostrar mensaje con emoji
+          mostrarMensaje(`¡Correcto! Encontraste el número ${num.numero} 🎉`, "success");
+         
+          // Actualizar contador
+          actualizarContador();
+         
+          // Verificar si se encontraron todos
+          if (numeros.every(n => n.encontrado)) {
+            setTimeout(() => {
+              mostrarMensaje("¡Felicidades! 🏆 Has encontrado todos los números. ¡Eres un genio matemático!", "success");
+            }, 1000);
+          }
+         
+          break;
+        }
+      }
+     
+      seleccionInicio = null;
+      celdasSeleccionadas = [];
+    }
+   
+    function limpiarSeleccion() {
+      document.querySelectorAll(".selected").forEach(celda => {
+        if (!celda.classList.contains("found")) {
+          celda.classList.remove("selected");
+        }
+      });
+    }
+   
+    // Función para resaltar un número (al hacer clic en la imagen)
+    function resaltarNumero(numero) {
+      const num = numeros.find(n => n.numero === numero);
+      if (!num) return;
+     
+      mostrarMensaje(`Busca el número: ${numero} 🔍`, "success");
+    }
+   
+    // Función para mostrar mensajes
+    function mostrarMensaje(texto, tipo) {
+      const mensaje = document.getElementById("mensaje-sopa");
+      mensaje.textContent = texto;
+      mensaje.className = "mensaje " + tipo;
+      mensaje.style.display = "block";
+     
+      setTimeout(() => {
+        mensaje.style.display = "none";
+      }, 3000);
+    }
+   
+    // Función para reiniciar el juego
+    function reiniciarJuego() {
+      numeros.forEach(num => {
+        num.encontrado = false;
+      });
+     
+      document.querySelectorAll(".found").forEach(celda => {
+        celda.classList.remove("found");
+      });
+     
+      generarSopaNumeros();
+      actualizarContador();
+      mostrarMensaje("¡Nuevo juego! Encuentra todos los números 🔢", "success");
+    }
+   
+    // Colores y Números
+    const filasColores = 4, columnasColores = 4;
+    const colorMap = {
+      1: '#4285F4',
+      2: '#FF9800',
+      3: '#0F9D58',
+      4: '#FFEB3B',
+      5: '#FF5252'
+    };
+   
+    let codigoCorrecto = [];
+   
+    const tablaColores = document.getElementById('tabla-colores');
+    const tablaRespuestas = document.getElementById('tabla-respuestas');
+    const mensajeColores = document.getElementById('mensaje-colores');
+   
+    function generarTablasColores() {
+      tablaColores.innerHTML = '';
+      tablaRespuestas.innerHTML = '';
+      mensajeColores.textContent = '';
+      codigoCorrecto = [];
+     
+      for (let i = 0; i < filasColores; i++) {
+        const filaColor = document.createElement('tr');
+        const filaResp = document.createElement('tr');
+        codigoCorrecto[i] = [];
+       
+        for (let j = 0; j < columnasColores; j++) {
+          const numColor = Math.floor(Math.random() * 5) + 1;
+          codigoCorrecto[i][j] = numColor;
+         
+          // Tabla de colores
+          const celdaColor = document.createElement('td');
+          const bola = document.createElement('div');
+          bola.className = `bola bola-${numColor}`;
+          celdaColor.appendChild(bola);
+          filaColor.appendChild(celdaColor);
+         
+          // Tabla de respuestas
+          const celdaResp = document.createElement('td');
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.min = 1;
+          input.max = 5;
+          input.className = 'celda-sudoku';
+          celdaResp.appendChild(input);
+          filaResp.appendChild(celdaResp);
+        }
+       
+        tablaColores.appendChild(filaColor);
+        tablaRespuestas.appendChild(filaResp);
+      }
+    }
+   
+    function revisarColores() {
+      const inputs = tablaRespuestas.querySelectorAll('input');
+      let correctas = 0;
+      let incorrectas = 0;
+     
+      inputs.forEach((input, index) => {
+        const fila = Math.floor(index / columnasColores);
+        const col = index % columnasColores;
+        const valor = parseInt(input.value);
+       
+        if (valor === codigoCorrecto[fila][col]) {
+          input.style.borderColor = 'green';
+          correctas++;
+        } else {
+          input.style.borderColor = 'red';
+          incorrectas++;
+        }
+      });
+     
+      // Actualizar estadísticas
+      estadisticas.coloresNumeros.acertados = correctas;
+      if (correctas === estadisticas.coloresNumeros.total) {
+        estadisticas.coloresNumeros.completado = true;
+      }
+      actualizarEstadisticas();
+     
+      mensajeColores.textContent = `✅ Correctas: ${correctas} — ❌ Incorrectas: ${incorrectas}`;
+    }
+  </script>
+</body>
+</html>

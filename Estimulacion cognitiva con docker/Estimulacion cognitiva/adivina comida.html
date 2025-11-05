@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juegos Infantiles</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', sans-serif;
+            background: #FFD700;
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            touch-action: manipulation;
+            overflow-x: hidden;
+        }
+
+        .juego-btn {
+            padding: 15px 30px;
+            margin: 10px;
+            background: #E91E63;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #C2185B;
+            transition: all 0.3s;
+        }
+
+        .juego-btn:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+
+        #juego-adivina {
+            display: none;
+            width: 100%;
+            max-width: 500px;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: #E91E63;
+            font-size: 2.5rem;
+            text-align: center;
+            margin: 10px 0;
+            text-shadow: 3px 3px 0 white;
+        }
+
+        .animal-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .animal-image {
+            font-size: 5rem;
+            margin: 10px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .puzzle-container {
+            display: flex;
+            flex-wrap: wrap;
+            width: 100%;
+            max-width: 400px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .puzzle-piece {
+            width: 100px;
+            height: 100px;
+            margin: 10px;
+            background: white;
+            border: 5px solid #E91E63;
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 0 #C2185B;
+            user-select: none;
+        }
+
+        .puzzle-piece:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+
+        .puzzle-piece.correct {
+            background: #4CAF50;
+            color: white;
+            animation: happy 0.5s ease;
+        }
+
+        .puzzle-piece.incorrect {
+            background: #F44336;
+            color: white;
+        }
+
+        @keyframes happy {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        #feedback {
+            font-size: 1.5rem;
+            margin: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 50px;
+            min-width: 200px;
+            text-align: center;
+        }
+
+        #victory {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(233, 30, 99, 0.9);
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            font-size: 3rem;
+            color: white;
+            text-align: center;
+        }
+
+        #victory-text {
+            animation: zoom 1s infinite alternate;
+        }
+
+        @keyframes zoom {
+            from { transform: scale(1); }
+            to { transform: scale(1.2); }
+        }
+
+        .food {
+            position: absolute;
+            font-size: 2rem;
+            animation: float 5s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes float {
+            from { transform: translateY(100vh) rotate(0deg); }
+            to { transform: translateY(-100px) rotate(360deg); }
+        }
+
+        .progress-container {
+            width: 80%;
+            max-width: 300px;
+            height: 20px;
+            background: white;
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #4CAF50;
+            width: 0%;
+            transition: width 0.5s;
+        }
+    </style>
+</head>
+<body>
+    <button class="juego-btn" data-juego="adivina" id="btn-adivina">Adivina la Comida</button>
+    
+    <div id="juego-adivina">
+        <div class="animal-container">
+            <div id="animal" class="animal-image">🐵</div>
+            <div id="animal-name">Abu el Monito</div>
+        </div>
+        
+        <div id="feedback">Toca la comida que le gusta</div>
+        
+        <div class="progress-container">
+            <div id="progress" class="progress-bar"></div>
+        </div>
+        
+        <div class="puzzle-container" id="options-container">
+            <!-- Las opciones se generarán dinámicamente -->
+        </div>
+        
+        <div id="victory">
+            <div id="victory-text">¡Correcto! 🎉</div>
+            <div id="next-button" style="margin-top: 20px; padding: 15px 30px; background: white; color: #E91E63; border-radius: 50px; font-size: 1.5rem; cursor: pointer;">Siguiente Animal</div>
+            <audio id="victory-sound" src="https://www.soundjay.com/human/sounds/applause-01.mp3" preload="auto"></audio>
+        </div>
+    </div>
+
+    <script>
+        // Base de datos de animales y sus comidas favoritas
+        const animals = [
+            { emoji: "🐵", name: "Abu el Monito", food: "🍌", options: ["🍌", "🍕", "🌭", "🍎"] },
+            { emoji: "🐱", name: "El Gato", food: "🐟", options: ["🥛", "🐟", "🍖", "🥕"] },
+            { emoji: "🦁", name: "El León", food: "🍖", options: ["🍖", "🥗", "🍓", "🍞"] },
+            { emoji: "🦎", name: "La Iguana", food: "🥬", options: ["🥬", "🍔", "🍫", "🍪"] },
+            { emoji: "🐶", name: "El Perro", food: "🦴", options: ["🦴", "🍎", "🍿", "🥦"] },
+            { emoji: "🐰", name: "El Conejo", food: "🥕", options: ["🥕", "🍔", "🍩", "🍕"] }
+        ];
+
+        let currentAnimal = 0;
+        let score = 0;
+        const totalAnimals = animals.length;
+        
+        // Mostrar/ocultar juego al hacer clic en el botón
+        document.getElementById('btn-adivina').addEventListener('click', function() {
+            const juego = document.getElementById('juego-adivina');
+            if (juego.style.display === 'none' || juego.style.display === '') {
+                juego.style.display = 'flex';
+                initGame();
+            } else {
+                juego.style.display = 'none';
+            }
+        });
+        
+        // Inicializar el juego
+        function initGame() {
+            const animal = animals[currentAnimal];
+            document.getElementById('animal').textContent = animal.emoji;
+            document.getElementById('animal-name').textContent = animal.name;
+            document.getElementById('feedback').textContent = "Toca la comida que le gusta";
+            
+            // Mezclar opciones
+            const shuffledOptions = [...animal.options].sort(() => Math.random() - 0.5);
+            
+            // Generar botones de opciones
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            shuffledOptions.forEach((option, index) => {
+                const piece = document.createElement('div');
+                piece.className = 'puzzle-piece';
+                piece.dataset.food = option;
+                piece.textContent = option;
+                piece.addEventListener('click', handleChoice);
+                optionsContainer.appendChild(piece);
+            });
+            
+            // Actualizar progreso
+            document.getElementById('progress').style.width = `${(currentAnimal / totalAnimals) * 100}%`;
+        }
+        
+        // Manejar selección de comida
+        function handleChoice() {
+            const selectedFood = this.dataset.food;
+            const correctFood = animals[currentAnimal].food;
+            
+            // Deshabilitar todos los botones
+            document.querySelectorAll('.puzzle-piece').forEach(piece => {
+                piece.style.pointerEvents = 'none';
+                if (piece.dataset.food === correctFood) {
+                    piece.classList.add('correct');
+                } else if (piece === this && selectedFood !== correctFood) {
+                    piece.classList.add('incorrect');
+                }
+            });
+            
+            // Vibrar si es posible
+            if (navigator.vibrate) navigator.vibrate(100);
+            
+            if (selectedFood === correctFood) {
+                // Correcto
+                score++;
+                document.getElementById('feedback').textContent = "¡Correcto! " + getRandomCompliment();
+                playSound('https://www.soundjay.com/human/sounds/applause-01.mp3');
+                
+                // Mostrar victoria
+                setTimeout(() => {
+                    document.getElementById('victory').style.display = 'flex';
+                    createFloatingFood(correctFood);
+                }, 1000);
+            } else {
+                // Incorrecto
+                document.getElementById('feedback').textContent = "¡Oops! La respuesta correcta era " + correctFood;
+                playSound('https://www.soundjay.com/mechanical/sounds/buzzer-01.mp3');
+                
+                // Mostrar siguiente después de un retraso
+                setTimeout(() => {
+                    nextAnimal();
+                }, 2000);
+            }
+        }
+        
+        // Frases de felicitación aleatorias
+        function getRandomCompliment() {
+            const compliments = [
+                "¡Bien hecho!",
+                "¡Excelente!",
+                "¡Así se hace!",
+                "¡Perfecto!",
+                "¡Increíble!",
+                "¡Fantástico!"
+            ];
+            return compliments[Math.floor(Math.random() * compliments.length)];
+        }
+        
+        // Crear comida flotante
+        function createFloatingFood(food) {
+            for (let i = 0; i < 10; i++) {
+                const foodElement = document.createElement('div');
+                foodElement.className = 'food';
+                foodElement.textContent = food;
+                foodElement.style.left = Math.random() * 100 + 'vw';
+                foodElement.style.animationDelay = Math.random() * 3 + 's';
+                foodElement.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                document.body.appendChild(foodElement);
+                
+                // Eliminar después de la animación
+                setTimeout(() => {
+                    foodElement.remove();
+                }, 5000);
+            }
+        }
+        
+        // Pasar al siguiente animal
+        function nextAnimal() {
+            currentAnimal++;
+            
+            if (currentAnimal < totalAnimals) {
+                document.getElementById('victory').style.display = 'none';
+                initGame();
+            } else {
+                // Juego terminado
+                document.getElementById('victory-text').innerHTML = 
+                    `¡Juego Completado!<br>Puntuación: ${score}/${totalAnimals}`;
+                document.getElementById('next-button').textContent = "Jugar de Nuevo";
+                document.getElementById('victory').style.display = 'flex';
+                playSound('https://www.soundjay.com/human/sounds/applause-08.mp3');
+                createFloatingFood('🎉');
+                
+                // Reiniciar juego
+                currentAnimal = 0;
+                score = 0;
+            }
+        }
+        
+        // Sonido simple
+        function playSound(url) {
+            new Audio(url).play().catch(e => console.log(e));
+        }
+        
+        // Evento para el botón siguiente
+        document.getElementById('next-button').addEventListener('click', nextAnimal);
+    </script>
+    <!-- Timer Start -->
+<div id="timer-container" style="position: fixed; top: 10px; right: 10px; background-color: white; padding: 10px; border: 2px solid black; border-radius: 5px; font-size: 20px; z-index: 1000; display: none;">
+    Tiempo restante: <span id="timer">60</span>s
+</div>
+<button id="iniciar-timer" style="position: fixed; top: 70px; right: 10px; background-color: #4CAF50; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">Iniciar Cronómetro</button>
+<script>
+    let timerInterval = null;
+    let timeLeft = 60;
+    
+    document.getElementById('iniciar-timer').addEventListener('click', function() {
+        // Ocultar botón de iniciar
+        this.style.display = 'none';
+        
+        // Mostrar contenedor del timer
+        const timerContainer = document.getElementById('timer-container');
+        timerContainer.style.display = 'block';
+        
+        // Iniciar el cronómetro
+        timeLeft = 60;
+        const timerElement = document.getElementById('timer');
+        
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            if (timerElement) {
+                timerElement.textContent = timeLeft;
+            }
+
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                if (timerContainer) {
+                    timerContainer.innerHTML = "¡Tiempo agotado!";
+                }
+                // Deshabilitar elementos del juego
+                const gameElements = document.body.querySelectorAll('button, input, select, textarea, a');
+                gameElements.forEach(el => {
+                    if (!timerContainer.contains(el) && el.id !== 'iniciar-timer') {
+                        el.disabled = true;
+                    }
+                });
+            }
+        }, 1000);
+    });
+</script>
+<!-- Timer End -->
+</body>
+</html>

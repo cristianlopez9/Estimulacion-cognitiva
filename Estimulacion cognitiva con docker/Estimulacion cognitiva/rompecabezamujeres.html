@@ -1,0 +1,561 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rompecabezas 3x3 - Sistema de Puntuación</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            text-align: center;
+            background-color: #f9f0ff;
+            padding: 20px;
+        }
+        h1 {
+            color: #ff6b98;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        #btn-abrir-rompecabezas {
+            background-color: #ff6b98;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+        #btn-abrir-rompecabezas:hover {
+            background-color: #e55a87;
+            transform: scale(1.05);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-contenido {
+            background-color: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 350px;
+            text-align: center;
+        }
+        .puzzle-container {
+            width: 300px;
+            height: 300px;
+            margin: 15px auto;
+            border: 3px solid #b19cd9;
+            border-radius: 10px;
+            position: relative;
+            background-color: white;
+        }
+        .puzzle-piece {
+            width: 100px;
+            height: 100px;
+            position: absolute;
+            border: 1px solid #888;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .puzzle-piece:hover {
+            transform: scale(1.03);
+            z-index: 10;
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
+        }
+        #original-image {
+            width: 300px;
+            height: auto;
+            max-height: 200px;
+            margin: 10px auto;
+            border: 2px solid #b19cd9;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            object-fit: contain;
+        }
+        .botones-rompecabezas {
+            margin: 15px 0;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .botones-rompecabezas button {
+            background-color: #b19cd9;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 15px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .botones-rompecabezas button:hover {
+            background-color: #9a81c7;
+            transform: scale(1.05);
+        }
+        .cerrar-modal {
+            background-color: #ff6b98;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin-top: 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        .cerrar-modal:hover {
+            background-color: #e55a87;
+            transform: scale(1.05);
+        }
+        .score-container {
+            margin: 20px auto;
+            padding: 15px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+        }
+        .timer, .moves, .score {
+            font-size: 18px;
+            margin: 5px 0;
+            color: #5a5a5a;
+        }
+        .timer {
+            color: #ff6b98;
+            font-weight: bold;
+        }
+        .chart-container {
+            width: 100%;
+            max-width: 600px;
+            margin: 30px auto;
+            padding: 15px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background-color: #b19cd9;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        .back-button:hover {
+            background-color: #9a81c7;
+            transform: scale(1.05);
+        }
+        .results-history {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .results-history h3 {
+            color: #ff6b98;
+            margin-bottom: 15px;
+        }
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .results-table th, .results-table td {
+            padding: 8px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+        .results-table th {
+            background-color: #f9f0ff;
+            color: #ff6b98;
+        }
+    </style>
+</head>
+<body>
+    <button onclick="window.history.back()" class="back-button">Volver al menú</button>
+    <h1>Rompecabezas 3x3</h1>
+    <button id="btn-abrir-rompecabezas">Abrir Rompecabezas para mujeres</button>
+
+    <div class="score-container">
+        <div class="timer" id="timer">Tiempo: 00:00</div>
+        <div class="moves" id="moves">Movimientos: 0</div>
+        <div class="score" id="score">Puntuación: 0</div>
+    </div>
+
+    <div id="modal-rompecabezas" class="modal">
+        <div class="modal-contenido">
+            <h2>¡Arma el rompecabezas 3x3!</h2>
+            <img id="original-image" src="https://es.web.img3.acsta.net/medias/nmedia/18/73/02/25/19187197.jpg" alt="Barbie">
+            
+            <div class="timer" id="modal-timer">Tiempo: 05:00</div>
+            
+            <div class="botones-rompecabezas">
+                <button onclick="shufflePieces()">Mezclar</button>
+                <button onclick="resetPuzzle()">Reiniciar</button>
+                <button onclick="showSolution()">Solución</button>
+            </div>
+            
+            <div id="puzzle-container" class="puzzle-container"></div>
+            <p>9 piezas (3x3)</p>
+            
+            <button class="cerrar-modal" onclick="cerrarModal()">Cerrar</button>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <canvas id="resultsChart"></canvas>
+    </div>
+
+    <div class="results-history">
+        <h3>Historial de Resultados</h3>
+        <table class="results-table">
+            <thead>
+                <tr>
+                    <th>Intento</th>
+                    <th>Tiempo (s)</th>
+                    <th>Movimientos</th>
+                    <th>Puntuación</th>
+                </tr>
+            </thead>
+            <tbody id="results-body">
+                <!-- Los resultados se agregarán aquí dinámicamente -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        const difficulty = 3; // Tamaño fijo 3x3
+        let pieces = [];
+        const pieceSize = 100;
+        const containerSize = 300;
+        
+        // Variables para el sistema de puntuación
+        let gameTime = 300; // 5 minutos en segundos
+        let timerInterval;
+        let movesCount = 0;
+        let score = 0;
+        let gameActive = false;
+        let gameResults = [];
+        
+        // Elementos del DOM
+        const timerElement = document.getElementById('timer');
+        const modalTimerElement = document.getElementById('modal-timer');
+        const movesElement = document.getElementById('moves');
+        const scoreElement = document.getElementById('score');
+        const resultsBody = document.getElementById('results-body');
+        
+        // Inicializar el gráfico
+        const resultsChart = new Chart(document.getElementById('resultsChart'), {
+            type: 'bar',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Puntuación',
+                    data: [],
+                    backgroundColor: '#ff6b98',
+                    borderColor: '#e55a87',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Puntuación'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Intento'
+                        }
+                    }
+                }
+            }
+        });
+        
+        function initializePieces() {
+            pieces = [];
+            for (let row = 0; row < difficulty; row++) {
+                for (let col = 0; col < difficulty; col++) {
+                    const id = row * difficulty + col + 1;
+                    pieces.push({
+                        id: id,
+                        top: row * pieceSize,
+                        left: col * pieceSize,
+                        correctTop: row * pieceSize,
+                        correctLeft: col * pieceSize,
+                        row: row,
+                        col: col
+                    });
+                }
+            }
+        }
+        
+        document.getElementById('btn-abrir-rompecabezas').addEventListener('click', function() {
+            document.getElementById('modal-rompecabezas').style.display = 'flex';
+            initializePieces();
+            createPuzzle();
+            startGame();
+        });
+        
+        function cerrarModal() {
+            document.getElementById('modal-rompecabezas').style.display = 'none';
+            stopGame();
+        }
+        
+        function createPuzzle() {
+            const container = document.getElementById('puzzle-container');
+            container.innerHTML = '';
+            
+            pieces.forEach(piece => {
+                const div = document.createElement('div');
+                div.className = 'puzzle-piece';
+                div.id = 'piece-' + piece.id;
+                div.style.width = pieceSize + 'px';
+                div.style.height = pieceSize + 'px';
+                div.style.top = piece.top + 'px';
+                div.style.left = piece.left + 'px';
+                
+                div.style.backgroundImage = "url('https://es.web.img3.acsta.net/medias/nmedia/18/73/02/25/19187197.jpg')";
+                div.style.backgroundSize = containerSize + "px " + containerSize + "px";
+                div.style.backgroundPosition = `-${piece.correctLeft}px -${piece.correctTop}px`;
+                
+                div.draggable = true;
+                div.addEventListener('dragstart', dragStart);
+                
+                container.appendChild(div);
+            });
+            
+            container.addEventListener('dragover', dragOver);
+            container.addEventListener('drop', drop);
+        }
+        
+        function shufflePieces() {
+            const positions = [];
+            for (let row = 0; row < difficulty; row++) {
+                for (let col = 0; col < difficulty; col++) {
+                    positions.push({ top: row * pieceSize, left: col * pieceSize });
+                }
+            }
+            
+            // Barajar aleatoriamente
+            for (let i = positions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [positions[i], positions[j]] = [positions[j], positions[i]];
+            }
+            
+            pieces.forEach((piece, index) => {
+                piece.top = positions[index].top;
+                piece.left = positions[index].left;
+            });
+            
+            createPuzzle();
+            movesCount = 0;
+            updateMoves();
+        }
+        
+        function resetPuzzle() {
+            pieces.forEach(piece => {
+                piece.top = piece.correctTop;
+                piece.left = piece.correctLeft;
+            });
+            createPuzzle();
+            movesCount = 0;
+            updateMoves();
+        }
+        
+        function showSolution() {
+            resetPuzzle();
+            setTimeout(shufflePieces, 1500);
+        }
+        
+        let draggedPiece = null;
+        
+        function dragStart(e) {
+            draggedPiece = this;
+            e.dataTransfer.setData('text/plain', this.id);
+        }
+        
+        function dragOver(e) {
+            e.preventDefault();
+        }
+        
+        function drop(e) {
+            e.preventDefault();
+            if (!draggedPiece || !gameActive) return;
+            
+            const pieceUnder = document.elementFromPoint(e.clientX, e.clientY);
+            
+            if (pieceUnder && pieceUnder.classList.contains('puzzle-piece') && pieceUnder !== draggedPiece) {
+                const draggedId = parseInt(draggedPiece.id.split('-')[1]);
+                const underId = parseInt(pieceUnder.id.split('-')[1]);
+                
+                const draggedIndex = pieces.findIndex(p => p.id === draggedId);
+                const underIndex = pieces.findIndex(p => p.id === underId);
+                
+                // Intercambiar posiciones
+                [pieces[draggedIndex].top, pieces[underIndex].top] = [pieces[underIndex].top, pieces[draggedIndex].top];
+                [pieces[draggedIndex].left, pieces[underIndex].left] = [pieces[underIndex].left, pieces[draggedIndex].left];
+                
+                createPuzzle();
+                movesCount++;
+                updateMoves();
+                checkComplete();
+            }
+        }
+        
+        function checkComplete() {
+            const isComplete = pieces.every(piece => 
+                piece.top === piece.correctTop && piece.left === piece.correctLeft
+            );
+            
+            if (isComplete) {
+                stopGame();
+                calculateScore();
+                setTimeout(() => {
+                    const container = document.getElementById('puzzle-container');
+                    container.style.boxShadow = '0 0 20px #4caf50';
+                    setTimeout(() => {
+                        alert(`¡Felicidades! ¡Completaste el rompecabezas 3x3!\nTiempo: ${formatTime(300 - gameTime)}\nMovimientos: ${movesCount}\nPuntuación: ${score}`);
+                        container.style.boxShadow = 'none';
+                        
+                        // Guardar resultado
+                        saveResult(300 - gameTime, movesCount, score);
+                        updateResultsTable();
+                        updateChart();
+                    }, 300);
+                }, 200);
+            }
+        }
+        
+        // Funciones para el sistema de puntuación
+        function startGame() {
+            gameTime = 300; // 5 minutos
+            movesCount = 0;
+            score = 0;
+            gameActive = true;
+            
+            updateTimer();
+            updateMoves();
+            updateScore();
+            
+            // Iniciar el temporizador
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (gameTime > 0 && gameActive) {
+                    gameTime--;
+                    updateTimer();
+                    
+                    if (gameTime === 0) {
+                        stopGame();
+                        alert("¡Tiempo agotado! El juego ha terminado.");
+                    }
+                }
+            }, 1000);
+        }
+        
+        function stopGame() {
+            gameActive = false;
+            clearInterval(timerInterval);
+        }
+        
+        function updateTimer() {
+            const minutes = Math.floor(gameTime / 60);
+            const seconds = gameTime % 60;
+            const timeString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            timerElement.textContent = `Tiempo: ${formatTime(300 - gameTime)}`;
+            modalTimerElement.textContent = `Tiempo: ${timeString}`;
+        }
+        
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+        
+        function updateMoves() {
+            movesElement.textContent = `Movimientos: ${movesCount}`;
+        }
+        
+        function updateScore() {
+            scoreElement.textContent = `Puntuación: ${score}`;
+        }
+        
+        function calculateScore() {
+            // Base score for completion
+            let baseScore = 1000;
+            
+            // Time bonus: more points for faster completion
+            const timeUsed = 300 - gameTime;
+            const timeBonus = Math.max(0, 500 - (timeUsed * 2));
+            
+            // Moves penalty: fewer points for more moves
+            const movesPenalty = Math.min(300, movesCount * 5);
+            
+            // Calculate final score
+            score = Math.max(0, baseScore + timeBonus - movesPenalty);
+            updateScore();
+        }
+        
+        function saveResult(timeUsed, moves, finalScore) {
+            gameResults.push({
+                attempt: gameResults.length + 1,
+                timeUsed: timeUsed,
+                moves: moves,
+                score: finalScore
+            });
+        }
+        
+        function updateResultsTable() {
+            resultsBody.innerHTML = '';
+            
+            gameResults.forEach(result => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${result.attempt}</td>
+                    <td>${formatTime(result.timeUsed)}</td>
+                    <td>${result.moves}</td>
+                    <td>${result.score}</td>
+                `;
+                resultsBody.appendChild(row);
+            });
+        }
+        
+        function updateChart() {
+            const attempts = gameResults.map(result => `Intento ${result.attempt}`);
+            const scores = gameResults.map(result => result.score);
+            
+            resultsChart.data.labels = attempts;
+            resultsChart.data.datasets[0].data = scores;
+            resultsChart.update();
+        }
+    </script>
+</body>
+</html>

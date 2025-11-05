@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Explorador Auditivo para Adolescentes</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+:root {
+    --main-color: #6c63ff;
+    --accent-color: #ffb74d;
+    --bg-color: #f9f9ff;
+    --text-color: #333;
+    --card-bg: #ffffff;
+    --shadow: 0 10px 20px rgba(0,0,0,0.1);
+    --shadow-hover: 0 15px 30px rgba(0,0,0,0.15);
+}
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
+    color: #2c3e50;
+}
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+header {
+    text-align: center;
+    margin-bottom: 30px;
+    position: relative;
+}
+h1 {
+    color: #2c3e50;
+    font-size: 2.5em;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+    background: linear-gradient(to right, #FF416C, #FF4B2B);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    padding: 10px;
+    display: inline-block;
+}
+h1::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 150px;
+    height: 4px;
+    background: linear-gradient(to right, #FF416C, #FF4B2B);
+    border-radius: 2px;
+}
+.back-button {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 10px 15px;
+    background: linear-gradient(to right, #FF416C, #FF4B2B);
+    color: white;
+    border: none;
+    border-radius: 30px;
+    font-size: 1em;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    text-decoration: none;
+    display: inline-block;
+}
+.back-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+.main-menu {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 25px;
+    margin: 0 auto 40px;
+}
+.menu-btn {
+    background: white;
+    border: none;
+    border-radius: 20px;
+    padding: 25px;
+    width: 240px;
+    height: 240px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+.menu-btn:hover {
+    transform: translateY(-10px) scale(1.05);
+    box-shadow: var(--shadow-hover);
+}
+.menu-btn::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 8px;
+    background: linear-gradient(to right, #FF416C, #FF4B2B);
+}
+.menu-icon {
+    font-size: 70px;
+    margin-bottom: 15px;
+    transition: transform 0.3s;
+}
+.menu-btn:hover .menu-icon {
+    transform: scale(1.2);
+}
+.menu-title {
+    font-size: 1.4em;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #2c3e50;
+}
+.menu-desc {
+    font-size: 1em;
+    color: #7f8c8d;
+}
+/* Panel de contenido */
+.content-panel {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 1000px;
+    max-height: 85vh;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+    z-index: 1000;
+    overflow-y: auto;
+    padding: 30px;
+}
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #eee;
+}
+.panel-title {
+    font-size: 2em;
+    color: #2c3e50;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+.close-btn {
+    background: #ff4757;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    font-size: 1.2em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+}
+.close-btn:hover {
+    transform: rotate(90deg);
+    background: #ff6b81;
+}
+/* Overlay para el panel */
+.overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    z-index: 999;
+}
+/* Estilos para las tarjetas de sonido */
+.cards-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 25px;
+    margin: 0 auto;
+    padding: 15px;
+}
+.card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.12);
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    cursor: pointer;
+}
+.card:hover {
+    transform: translateY(-15px) scale(1.03);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+}
+.card-img-container {
+    height: 180px;
+    overflow: hidden;
+    position: relative;
+}
+.card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+.card:hover .card-img {
+    transform: scale(1.1);
+}
+.card-name {
+    padding: 20px;
+    text-align: center;
+    font-size: 1.3em;
+    font-weight: 700;
+    color: #2c3e50;
+    background: white;
+}
+.card audio {
+    width: 100%;
+    margin: 0;
+    border-radius: 0;
+    background: #f8f9fa;
+}
+.card-info {
+    padding: 15px;
+    background: white;
+    text-align: center;
+    font-size: 0.9em;
+    color: #7f8c8d;
+    border-top: 1px solid #eee;
+}
+/* Estilos para la sección de cuentos */
+.cuento-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 20px auto;
+    max-width: 95%;
+}
+.cuento {
+    font-size: 20px;
+    margin: 15px auto;
+    padding: 25px;
+    border: 4px solid #F1C40F;
+    border-radius: 15px;
+    background: white;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    line-height: 1.6;
+    text-align: left;
+    width: 90%;
+    max-width: 700px;
+}
+.imagen-cuento {
+    max-width: 280px;
+    max-height: 220px;
+    margin: 15px auto;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    object-fit: contain;
+    display: block;
+}
+.botones-container {
+    margin: 20px 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+}
+.control-btn {
+    font-size: 18px;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 30px;
+    background: linear-gradient(to right, #3498DB, #2980B9);
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    min-width: 200px;
+}
+.control-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+/* Footer */
+.footer {
+    text-align: center;
+    margin-top: 40px;
+    color: #7f8c8d;
+    font-style: italic;
+    padding: 20px;
+    background: white;
+    border-radius: 15px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+}
+/* Responsive */
+@media (max-width: 992px) {
+    .cards-container {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    }
+    .menu-btn {
+        width: 200px;
+        height: 200px;
+    }
+    .menu-icon {
+        font-size: 55px;
+    }
+}
+@media (max-width: 768px) {
+    h1 {
+        font-size: 2em;
+        margin-top: 40px;
+    }
+    .menu-btn {
+        width: 160px;
+        height: 160px;
+        padding: 20px;
+    }
+    .menu-icon {
+        font-size: 45px;
+    }
+    .menu-title {
+        font-size: 1.2em;
+    }
+    .cards-container {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 20px;
+    }
+    .cuento {
+        font-size: 18px;
+        padding: 20px;
+    }
+    .control-btn {
+        font-size: 16px;
+        padding: 10px 20px;
+        min-width: 160px;
+    }
+    .content-panel {
+        width: 95%;
+        padding: 20px;
+    }
+    .panel-title {
+        font-size: 1.6em;
+    }
+    .back-button {
+        position: relative;
+        top: 0;
+        left: 0;
+        margin-bottom: 20px;
+    }
+}
+@media (max-width: 576px) {
+    .main-menu {
+        gap: 15px;
+    }
+    .menu-btn {
+        width: 140px;
+        height: 140px;
+    }
+    .cards-container {
+        grid-template-columns: 1fr;
+    }
+    .botones-container {
+        flex-direction: column;
+        align-items: center;
+    }
+    .control-btn {
+        width: 100%;
+    }
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <button onclick="window.history.back()" class="back-button">← volver menu</button>
+        <h1>Estimulación Auditiva 14-17 años</h1>
+    </header>
+    <div class="main-menu">
+        <div class="menu-btn" onclick="openPanel('casa')">
+            <div class="menu-icon">🏠</div>
+            <div class="menu-title">Casa</div>
+            <div class="menu-desc">Sonidos del hogar</div>
+        </div>
+        <div class="menu-btn" onclick="openPanel('ciudad')">
+            <div class="menu-icon">🏙️</div>
+            <div class="menu-title">Ciudad</div>
+            <div class="menu-desc">Sonidos urbanos</div>
+        </div>
+        <div class="menu-btn" onclick="openPanel('paisajes')">
+            <div class="menu-icon">🌳</div>
+            <div class="menu-title">Paisajes</div>
+            <div class="menu-desc">Sonidos naturales</div>
+        </div>
+        <div class="menu-btn" onclick="openPanel('cuentos')">
+            <div class="menu-icon">📖</div>
+            <div class="menu-title">Cuentos</div>
+            <div class="menu-desc">Lectura interactiva</div>
+        </div>
+    </div>
+</div>
+
+<!-- Overlay para fondo oscuro -->
+<div class="overlay" id="overlay" onclick="closePanel()"></div>
+
+<!-- Panel de Casa -->
+<div class="content-panel" id="casa-panel">
+    <div class="panel-header">
+        <h2 class="panel-title">🏠 Sonidos del Hogar</h2>
+        <button class="close-btn" onclick="closePanel()">×</button>
+    </div>
+    <div class="cards-container">
+        <!-- chirrido de puerta -->
+        <div class="card">
+            <div class="card-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgMhuqzHdj1WuXusH50css-TEPIyzYf2rRkyM2YgtjcqkzKf_JxPBQCjGj0MqgI-LljmJqwRyAwLD_RUGVsa7QwMyn4xtoNJGIqc6KZ9vee81c_2X6_c3HjGe_tpumTldPr4MSvTh-1ksx8NsAv2b-ptADNDexE8JC7DIJxmTvgA0jbHIv4Lx-VrTNht-Y/w394-h262/puertasi.PNG" class="card-img" alt="Chirrido de puerta">
+            </div>
+            <div class="card-name">🚪 Chirrido de puerta</div>
+            <audio src="chirridopuerta.mp3" preload="none" controls></audio>
+            <div class="card-info">El sonido característico de una puerta que chirría al abrirse</div>
+        </div>
+        <!-- puerta golpe -->
+        <div class="card">
+            <div class="card-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh3JtWY2tLRtqvxkvE6hxb4pJZMIrj-kjUyQivX5uTP6DCkbflf9HqJQPFyihTDzsSrAfv741gtGf4MtZl85Y23VwjOeJlGHYbEOEh4CKU6wDLYqV4AWGcvp2-lUFyGaKq8oZrMBSbQvYju8trTiHhtDxqgCFjAYkf9QJ9C1M4g18b_D8LnsF9q0Iz4zDs/w246-h218/puertagolpe.PNG" class="card-img" alt="Puerta golpe">
+            </div>
+            <div class="card-name">🚪 Sonido de golpe de una puerta</div>
+            <audio src="puertaabiertadegolpe.mp3" preload="none" controls></audio>
+            <div class="card-info">El sonido de una puerta que se cierra de golpe</div>
+        </div>
+        <!-- televisor -->
+        <div class="card">
+            <div class="card-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiSuM1NKOlPsV-96fFvghyuvqsr9RyqhX7GypZOBu1EV5yYNYpC4x3_Hv9JD_Hqzw3TXDw8OpOtW99J9coooKz-LY7EPXkKwl1SuRQzhdtOLMfRZju4jT5GCIMKTdq8Z6miAvfpKIXjKn9Vomr2wR9uJWv_MbZwMy7UJjdfdg8RRNHH-eBLjcvFjOsDEPk/w209-h190/televisor.webp" class="card-img" alt="Televisor">
+            </div>
+            <div class="card-name">📺 Estática de TV</div>
+            <audio src="televisor.mp3" preload="none" controls></audio>
+            <div class="card-info">El sonido blanco de un televisor sin señal</div>
+        </div>
+        <!-- ventilador -->
+        <div class="card">
+            <div class="card-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhGli0Dt0ThPekmXZvPWkKDeNNepTHd4gWNQ0i458Y26_aPrcb4fBfMZeksfjZ-Hlh3T3GSEBH6DS44U0pNq06pS5nMuRiTrbf4NJzVAoTAFJYinLVm5QAS6JTIoIr_RTt6xPMXT2JvAl6vfqBhzjcs9nuTmaW33CVcZ2Tj__xrqT-sLqZ2ewLU4rNRwK0/w146-h146/ventilador.webp" class="card-img" alt="Ventilador">
+            </div>
+            <div class="card-name">🌀 Ventilador girando</div>
+            <audio src="ventilador.mp3" preload="none" controls></audio>
+            <div class="card-info">El zumbido constante de un ventilador en movimiento</div>
+        </div>
+        <!-- radio -->
+        <div class="card">
+            <div class="card-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi-FmoqurZE48Na2i8Df5cEs8DBTnkA4e-bDgKV1WKbIDInvVxmVLwQ-cue9KKfuo-QIP94xAMBjmxvguqykdU44q3knnSIaqfRFMUDMTPdFxHmSZkGXNhg_Xf6Kac85PWfeC5PLs_WWuursL0fR0AgGwZd9kKKo_uzr92I1PqX6KE2NBRHQ-FoXRTxTH0/s714/radio.webp" class="card-img" alt="Radio">
+            </div>
+            <div class="card-name">📻 Sonido del radio</div>
+            <audio src="radio.mp3" preload="none" controls></audio>
+            <div class="card-info">Sonido del radio</div>
+        </div>
+        <!-- timbre de casa -->
+        <div class="card">
+            <div class="card-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhbxz7xlX1UU86thN88NcaGlg4pCaTquwUydd88PSni_vDYrrlEwDQbiz23vqrLUinA2lIgFLq3zQmWolasBKJx-UzQZlCNw_Gajype3Eqal7tnJQzbE7An4C0gbYD3glnho595cFFzbQYEpwmPVP8bN8CFcoveQpI6Zsjo7mA0_-pjgiC6arf6AQqYJCo/w177-h148/timbre.jpg" class="card-img" alt="Timbre">
+            </div>
+            <div class="card-name">🔔 Sonido del timbre</div>
+            <audio src="timbre.mp3" preload="none" controls></audio>
+            <div class="card-info">Sonidos del timbre en casa</div>
+        </div>
+    </div>
+    <div class="footer">
+        ¡Sumérgete en estos sonidos cotidianos y encuentra relajación en lo familiar!
+    </div>
+</div>
+
+<!-- Panel de Ciudad -->
+<div class="content-panel" id="ciudad-panel">
+    <div class="panel-header">
+        <h2 class="panel-title">🏙️ Sonidos de la Ciudad</h2>
+        <button class="close-btn" onclick="closePanel()">×</button>
+    </div>
+    <div class="cards-container">
+        <!-- centro comercial -->
+        <div class="card">
+            <div class="card-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgmvGZ0rUHzuEwGoli12HZ7czP8e8om8EfamsLuG5RH2fWt3cQcOcUn9E5RU-HkLHbsVbZImCu8GvFuLHoWjOujBJjbds02G1fYqmlmg_BMX7-HG3fGuztCNHXLLf4xTlz9kUCcqXabYHEmHGJlBTIHby-wffDH6eKbyn6FICPHO34pitld7R8DkO2wpj8/s2048/centro%20comercial.webp" class="card-img" alt="Centro comercial">
+            </div>
+            <div class="card-name">🛍️ Centro comercial</div>
+            <audio src="centro comercial.mp3" preload="none" controls></audio>
+            <div class="card-info">El sonido de un centro comercial</div>
+        </div>
+        <!-- iglesia -->
+        <div class="card">
+            <div class="card-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjkVU8qtqY8NLoFT73PUTAJCBEepOsMHz2hHFeCn1sTlHo3jKmmAXbcza7BSRTxytTlC7LysZ_q_Uu7HfrZyX51j4jBcvRXtWHRJxak8MuxvwqI_q0ZxNt_aCyWpLM_2qKd2Zz552pK-soAmjvuMr9iy2hKDs50ntMdj1BPtAJeCSW6u1uA6NFAqJzEOeA/w252-h179/iglesia.jpg" class="card-img" alt="Iglesia">
+            </div>
+            <div class="card-name">⛪ Sonido de la iglesia</div>
+            <audio src="iglesia.mp3" preload="none" controls></audio>
+            <div class="card-info">El sonido de una iglesia</div>
+        </div>
+        <!-- gente -->
+        <div class="card">
+            <div class="card-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgAqkAZ0_NZkGFbrokMq2aikPTNKDObb4i99X8rHKjsKHCotRIQQibhn7tbX4KyzULqSz9fy3rJjlnG4VL9p71mSZmhSEp1gJts-Wd58Z0GDrB9ln2TTLqqPFMI5OXhsxF8eRz_YifZpD70dlxvLMGwI0wRcBTjwJNWvMjx2UmzjeR5x4RUBc66oLZfCjg/w218-h138/gente.jfif" class="card-img" alt="Gente">
+            </div>
+            <div class="card-name">🧑‍🤝‍🧑 Gente</div>
+            <audio src="gente.mp3" preload="none" controls></audio>
+            <div class="card-info">El sonido de la gente</div>
+        </div>
+        <!-- trafico -->
+        <div class="card">
+            <div class="card-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg0yHA5dQJZ55OBHekXUAZFbYZuRXWB8WWvDEM_eUjkWym_pCZcJWn1weDQhg1mvcSZcteXEZVt9-bTLYuUBWQpi8dnKPZqai9FtXkFcuU5VmXY3_G2MqHNqFTLGQYaCmexHFCD3SfOJqGtNUP7z9YNOE0hwVCxVIBOzqb1JgKukD_-sXfoc1SUTwfQcC8/w284-h189/trafico.jpg" alt="Tráfico" class="card-img">
+            </div>
+            <div class="card-name">🚗 Tráfico</div>
+            <audio src="trafico.mp3" preload="none" controls></audio>
+            <div class="card-info">El sonido constante del tráfico urbano</div>
+        </div>
+        <!-- perros -->
+        <div class="card">
+            <div class="card-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjqGIPS4b712h-gv2uTgBRwH6DWfTL7QYviYLJIZA7Q6Mhg-4f_kOLVX5HelTpiHe5hnBvtSksiSL-sXAPzRMlIAOob8SKVVFFF1QqXnHKdepo1gaVilonS7cSyCGm5TKCGBD8TU2M1upBvn2PNd_pdntp2wGN3X7j4LD2CxfUJ_11DiVWAhGyfryxLElY/w258-h145/perros.jpg" class="card-img" alt="Perros">
+            </div>
+            <div class="card-name">🐶 Sonido de los perros</div>
+            <audio src="perros.mp3" preload="none" controls></audio>
+            <div class="card-info">Sonido de los perros</div>
+        </div>
+        <!-- ambulancia -->
+        <div class="card">
+            <div class="card-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi8kAr_yz2JWFvk-YoyYxqvu-G23IZbWGTLY_5h-UyB5NTAwig-OLmjweWoKPX0t568mGwxIqs4aTzV9gv7umgPvq4XSalUEBtmsTRaPsqRv_X-I9Xrdix5TEYC0QXfxc9M2sarFe6dr_Fc6J0ONSW-lyiNZ7xIsk-z2D-QW6N6-JvCnMs0P9GWsUpEFks/s300/ambulncias.PNG" class="card-img" alt="Ambulancia">
+            </div>
+            <div class="card-name">🚑 Sonido de la ambulancia</div>
+            <audio src="ambulancia.mp3" preload="none" controls></audio>
+            <div class="card-info">Sonidos de la ambulancia</div>
+        </div>
+    </div>
+    <div class="footer">
+        Los sonidos urbanos que definen el ritmo de la vida en la ciudad
+    </div>
+</div>
+
+<!-- Panel de Paisajes -->
+<div class="content-panel" id="paisajes-panel">
+    <div class="panel-header">
+        <h2 class="panel-title">🌳 Sonidos de la Naturaleza</h2>
+        <button class="close-btn" onclick="closePanel()">×</button>
+    </div>
+    <div class="cards-container">
+        <!-- canto pajaros -->
+        <div class="card">
+            <div class="card-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgWYcoBijtQjGdtYncZIawKsEkMA0o1MKqwhIQmX6NQlWf3WRNgQ_JQzXyDlOvXNHaJG5N-TSES4k4sflMwWecraGFkURndpJQRWqORgJ_f1v386ZYrcukCmITie3zmnb6TrikR-LPo4-UULPysGDO6yo6Oh_BnqGbPxSgRYrhqWgvkQcLmPnoAK3O228M/w228-h112/canto%20pajaro.jpeg" class="card-img" alt="Canto de pájaros">
+            </div>
+            <div class="card-name">🐦 Canto de pájaros</div>
+            <audio src="cantonaturalpajaros.mp3" preload="none" controls></audio>
+            <div class="card-info">El sonido de canto de los pájaros</div>
+        </div>
+        <!-- mar -->
+        <div class="card">
+            <div class="card-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEijw7IA9hRHB7Xw7U82MbPbqqsrqQMCygtiyKynw6VHZuVDZ-vBeut8Imy78j5i2n9_lFxC-kYxVXydsUMxp_dLiPjI1dFMagDVPoi90BxeYZs6P_ISR5owMX8re5QSGLUHoNKOLz3xhwjSvL9gjxyOgaaFOGVQdF9poy9jSWijHbF5qqVTv_2YkHg7gFs/w281-h185/mar.webp" class="card-img" alt="Mar">
+            </div>
+            <div class="card-name">🏖️ Mar</div>
+            <audio src="mar.mp3" preload="none" controls></audio>
+            <div class="card-info">Sonido del mar</div>
+        </div>
+        <!-- arroyo de la montaña -->
+        <div class="card">
+            <div class="card-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgQm-1209F-bnR1QpjBSb_1V7ZHMjG58ZQvvMxeEp3rNP793SaPT64zfCy2ZVJX6NbY0aznZnAPeHuHmebqr9de0TM14LN7hLpPfAbeNT9M3tH2b5jakzrY0hU9QJ1wrxGt5FKBEnrJjbOeAFoe5hfhHSTrWe2z9HQ90mA7OZ3rUNydcVopNKEruDmYrTQ/s686/arroyo%20monta%C3%B1a.jpg" class="card-img" alt="Arroyo de montaña">
+            </div>
+            <div class="card-name">⛰️ Arroyo de la montaña</div>
+            <audio src="arroyodelasmontañas.mp3" preload="none" controls></audio>
+            <div class="card-info">El sonido del arroyo de la montaña</div>
+        </div>
+        <!-- ramas del arbol -->
+        <div class="card">
+            <div class="card-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjD1VbL6kK_6IXePvwsQlR_co5gl_F2tIPnt0-uHGKCU64YnwMuA8Xj0SwWw1iX6XjE05X5FRBHEhU4QJir2IOP5l_ktxL0-AczZROou1JJH4TyWJhK31ejDctwl6Es0piZmqE_OMZQWPAaB1cAw6MRPiDOI7cC5CTOuVC7qxIrP_4ARxMjgYajEHgreVY/s1600/ramasarbol.jfif" class="card-img" alt="Ramas de árbol">
+            </div>
+            <div class="card-name">🌿 Ramas de árbol</div>
+            <audio src="ramasdearbol.mp3" preload="none" controls></audio>
+            <div class="card-info">El sonido de las ramas de los árboles moviéndose</div>
+        </div>
+        <!-- Río -->
+        <div class="card">
+            <div class="card-img-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjwuyVDq7t_sUwqY389qscuvFNVRlSA9k4pzfkQf_3cVnSk5ZSCMreivICv0ilrYXTBQ6lBeABUBAvZGtdL1Nd6npybUqmtxwl-Fui1Urs7wDPuZfOjxgOSJq_Mi6IW4xuHXuOYNz1Jz48yScUeeDhLTUg_HMJGjRNoOo5LQicdKBxRqmPZ6r7nPHx-vXc/s660/rio.webp" class="card-img" alt="Río">
+            </div>
+            <div class="card-name">🌊 Río </div>
+            <audio src="rio.mp3" preload="none" controls></audio>
+            <div class="card-info">El sonido del agua de un río corriendo sobre las piedras</div>
+        </div>
+    </div>
+    <div class="footer">
+        Los sonidos de la naturaleza que nos conectan con la tierra
+    </div>
+</div>
+
+<!-- Panel de Cuentos -->
+<div class="content-panel" id="cuentos-panel">
+    <div class="panel-header">
+        <h2 class="panel-title">📖 Cuento de Pinocho</h2>
+        <button class="close-btn" onclick="closePanel()">×</button>
+    </div>
+    <div class="cuento-container">
+        <button id="btn-lectura" class="control-btn">Mostrar Cuento</button>
+        <div id="cargando">Cargando voces...</div>
+        <div id="contenido-cuento" class="contenido-cuento">
+            <div id="cuento" class="cuento">Selecciona "Siguiente capítulo" para comenzar.</div>
+            <div class="botones-container">
+                <button id="btn-anterior" class="control-btn" disabled>⬅️ Anterior</button>
+                <button id="btn-escuchar" class="control-btn">📢 Escuchar</button>
+                <button id="btn-detener" class="control-btn">⏹️ Detener</button>
+                <button id="btn-siguiente" class="control-btn">Siguiente ➡️</button>
+            </div>
+        </div>
+    </div>
+    <div class="footer">
+        Disfruta de la historia de Pinocho y sus aventuras
+    </div>
+</div>
+
+<script>
+// Función para abrir el panel de contenido
+function openPanel(panelId) {
+    // Ocultar todos los paneles primero
+    document.querySelectorAll('.content-panel').forEach(panel => {
+        panel.style.display = 'none';
+    });
+    // Mostrar el panel seleccionado
+    document.getElementById(panelId + '-panel').style.display = 'block';
+    // Mostrar el overlay
+    document.getElementById('overlay').style.display = 'block';
+    // Deshabilitar el scroll del body
+    document.body.style.overflow = 'hidden';
+    // Inicializar los controles de audio
+    initAudioPlayers();
+}
+
+// Función para cerrar el panel
+function closePanel() {
+    // Ocultar todos los paneles
+    document.querySelectorAll('.content-panel').forEach(panel => {
+        panel.style.display = 'none';
+    });
+    // Ocultar el overlay
+    document.getElementById('overlay').style.display = 'none';
+    // Habilitar el scroll del body
+    document.body.style.overflow = 'auto';
+    // Detener todos los sonidos
+    document.querySelectorAll('audio').forEach(audio => {
+        audio.pause();
+        audio.currentTime = 0;
+    });
+    // Detener la lectura de cuentos si está activa
+    if (window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+    }
+}
+
+// Inicializar los controles de audio
+function initAudioPlayers() {
+    document.querySelectorAll('.card').forEach(card => {
+        card.addEventListener('click', function() {
+            const audio = this.querySelector('audio');
+            if (audio) {
+                // Pausar todos los audios primero
+                document.querySelectorAll('audio').forEach(otherAudio => {
+                    if (otherAudio !== audio && !otherAudio.paused) {
+                        otherAudio.pause();
+                        otherAudio.currentTime = 0;
+                    }
+                });
+                // Reproducir el audio seleccionado
+                if (audio.paused) {
+                    audio.play();
+                } else {
+                    audio.pause();
+                    audio.currentTime = 0;
+                }
+                // Efecto visual de "pulse"
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 300);
+            }
+        });
+    });
+
+    // Pausar otros audios cuando se reproduce uno nuevo
+    document.querySelectorAll('audio').forEach(audio => {
+        audio.addEventListener('play', function() {
+            document.querySelectorAll('audio').forEach(otherAudio => {
+                if (otherAudio !== audio && !otherAudio.paused) {
+                    otherAudio.pause();
+                    otherAudio.currentTime = 0;
+                }
+            });
+        });
+    });
+}
+
+// Script para los cuentos
+const cuentos = [
+    {
+        titulo: "Pinocho - Capítulo 1",
+        texto: "Érase una vez un anciano carpintero llamado Gepeto que era muy feliz haciendo juguetes de madera para los niños de su pueblo. Un día, hizo una marioneta de una madera de pino muy especial y decidió llamarla Pinocho. En la noche, un hada azul llegó al taller del anciano carpintero.",
+        imagen: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ6d_Rdb6YVpthRRTVjZ12ICELuSDdFeZXt3g&s",
+        info: ""
+    },
+    {
+        titulo: "Pinocho - Capítulo 2",
+        texto: "—Buen Gepeto —dijo mientras el anciano dormía—, has hecho a los demás tan felices, que mereces que tu deseo de ser padre se haga realidad. Sonriendo, el hada azul tocó la marioneta con su varita mágica.",
+        imagen: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSvs_3byc1mPhfaQhrLIqHdb413xJjSOFoNZw&s",
+        info: ""
+    },
+    {
+        titulo: "Pinocho - Capítulo 3",
+        texto: "—¡Despierta, pequeña marioneta hecha de pino… despierta! ¡El regalo de la vida es tuyo! Y en un abrir y cerrar de ojos, el hada azul dio vida a Pinocho.",
+        imagen: "",
+        info: ""
+    },
+    {
+        titulo: "Pinocho - Capítulo 4",
+        texto: "—Pinocho, si eres valiente, sincero và desinteresado, algún día serás un niño de verdad —dijo el hada azul—. Luego se volvió hacia un grillo llamado Pepe Grillo, que vivía en la alacena de Gepeto.",
+        imagen: "https://cdn.culturagenial.com/es/imagenes/pinocho-pelicula-cke.jpg?class=article",
+        info: ""
+    },
+    {
+        titulo: "Pinocho - Capítulo 5",
+        texto: "—Pepe Grillo — dijo el hada azul—, debes ayudar a Pinocho. Serás su conciencia y guardián del conocimiento del bien y del mal. Al día siguiente, Gepeto envió con orgullo a su pequeño niño de madera a la escuela, pero como era tan pobre, tuvo que vender su abrigo para comprar los libros escolares: —Pinocho, Pepe Grillo te mostrará el camino —dijo Gepeto—. Por favor, no te distraigas y llega a la escuela a tiempo.",
+        imagen: "https://cloud10.todocoleccion.online/musica-fotos-postales/fot/2007/08/29/5761769.jpg",
+        info: ""
+    },
+    {
+        titulo: "Pinocho - Capítulo 6",
+        texto: "Pinocho salió de casa, pero nunca llegó a la escuela. En cambio, decidió ignorar los consejos de Pepe Grillo y vender los libros para comprar un tiquete para el teatro de marionetas. Cuando Pinocho comenzó a bailar con las marionetas, el titiritero sorprendido con las habilidades del niño de madera, le preguntó si quería unirse a su espectáculo de marionetas. Pinocho aceptó alegremente. Sin embargo, las intenciones del malvado titiritero eran muy diferentes; su plan era hacerse rico con la única marioneta con vida en el mundo. De inmediato, encerró a Pinocho y a Pepe Grillo en una jaula. Fue entonces que Pinocho reconoció su error y comenzó a llorar. El hada azul apareció de la nada.",
+        imagen: "https://www.chiquipedia.com/images/cuento-popular-infantil-pinocho.jpg",
+        info: ""
+    },
+    {
+        titulo: "Pinocho - Capítulo 7",
+        texto: "Aunque el hada azul conocía las razones por las cuales Pinocho se encontraba atrapado, aun así, le preguntó: 'Pinocho, ¿por qué estás en esta jaula?' Pero Pinocho no quiso contarle la verdad, entonces algo extraño sucedió. Su nariz comenzó a crecer más y más. Cuanto más hablaba, más crecía. 'Cada vez que digas una mentira, tu nariz crecerá' — dijo el hada azul. 'Por favor, haz que se detenga' —dijo Pinocho— 'prometo no mentir de nuevo'. Al día siguiente, camino a la escuela, Pinocho conoció a un niño:",
+        imagen: "https://i.pinimg.com/736x/4f/0f/fa/4f0ffab5c22ce1cd577744ada4f544eb.jpg",
+        info: ""
+    },
+    {
+        titulo: "Pinocho - Capítulo 8",
+        texto: "'Ven conmigo al País de los Juguetes. ¡En este lugar todos los días son vacaciones!' —dijo el niño con emoción—. 'Hay juguetes y golosinas y lo mejor de todo, ¡no tienes que ir a la escuela!' Olvidando nuevamente los consejos del hada azul y Pepe Grillo, Pinocho salió corriendo con el niño al País de los Juguetes. Al llegar, se divirtió muchísimo jugando y comiendo golosinas. De pronto, las orejas de Pinocho y los otros niños del País de los Juguetes comenzaron a hacerse muy largas. Por no querer ir a la escuela, ¡se estaban convirtiendo en burros! Convertidos en burros, Pinocho y los niños llegaron a un circo. El maestro de ceremonias hizo que Pinocho trabajara para el circo sin descanso. Allí, Pinocho se lastimó la pierna mientras hacía trucos. Enojado, el maestro de ceremonias lo tiró al mar junto con Pepe Grillo.",
+        imagen: "https://cuentos.gratis/wp-content/uploads/pinocchio-burro.jpg",
+        info: ""
+    },
+    {
+        titulo: "Pinocho - Capítulo 9",
+        texto: "'En el agua, el hechizo se rompió y Pinocho volvió a su forma de marioneta, pero una ballena que nadaba cerca abrió su enorme boca y se lo tragó entero. En la oscuridad del estómago de la ballena, Pinocho lloró mientras que Pepe Grillo intentaba consolarlo. Fue en ese momento que vio a Gepeto en su bote: —Hijo mío, te estaba buscando por tierra y mar cuando la ballena me tragó. ¡Estoy tan contento de haberte encontrado! —dijo Gepeto. Los dos se abrazaron encantados. —De ahora en adelante seré bueno y responsable—, prometió Pinocho entre lágrimas.",
+        imagen: "https://nihilnovum.wordpress.com/wp-content/uploads/2010/12/pescecane2.jpg",
+        info: ""
+    },
+    {
+        titulo: "Pinocho - Capítulo 10",
+        texto: "'Aprovechando que la ballena dormía, Gepeto, Pinocho y Pepe Grillo prendieron una fogata dentro de ella y saltaron de su enorme boca cuando el fuego la hizo estornudar. Luego, navegaron hasta llegar a casa. Pero Gepeto cayó enfermo, Pinocho lo alimentó y cuidó con mucho esmero y dedicación.",
+        imagen: "https://i.pinimg.com/236x/b7/2b/4b/b72b4bd2beb8445b58ecd54cad03f705.jpg",
+        info: ""
+    },
+    {
+        titulo: "Pinocho - Capítulo 11",
+        texto: "'—Papá, iré a la escuela y trabajaré mucho para llenarte de orgullo— dijo Pinocho. Cumpliendo su promesa, Pinocho estudió mucho en la escuela. Entonces un día sucedió algo maravilloso. El hada azul apareció y le dijo: —Pinocho, eres valiente, sincero y tienes un corazón bondadoso y desinteresado, mereces convertirte en un niño de verdad. Y fue así como el niño de madera se convirtió en un niño de verdad. Gepeto y Pinocho vivieron felices para siempre.",
+        imagen: "https://tse4.mm.bing.net/th/id/OIP.HbGx6KPeWVVxrknVIAIuXAHaEK?rs=1&pid=ImgDetMain&o=7&rm=3",
+        info: ""
+    }
+];
+
+let indice = 0;
+let speech = null;
+let voicesLoaded = false;
+
+// Cargar voces cuando estén disponibles
+function cargarVoces() {
+    const voces = window.speechSynthesis.getVoices();
+    if (voces.length > 0) {
+        voicesLoaded = true;
+        document.getElementById('cargando').style.display = 'none';
+    } else {
+        setTimeout(cargarVoces, 100);
+    }
+}
+
+// Inicializar la carga de voces
+if (window.speechSynthesis) {
+    window.speechSynthesis.onvoiceschanged = cargarVoces;
+}
+
+// Configurar event listeners para los cuentos
+document.getElementById('btn-lectura').addEventListener('click', function() {
+    const contenido = document.getElementById('contenido-cuento');
+    const btn = document.getElementById('btn-lectura');
+    if (contenido.style.display === 'none' || contenido.style.display === '') {
+        contenido.style.display = 'block';
+        btn.textContent = 'Ocultar Cuento';
+        mostrarCuentoActual();
+    } else {
+        contenido.style.display = 'none';
+        btn.textContent = 'Mostrar Cuento';
+        detenerLectura();
+    }
+});
+
+document.getElementById('btn-escuchar').addEventListener('click', function() {
+    if (!voicesLoaded) {
+        document.getElementById('cargando').style.display = 'block';
+        setTimeout(() => {
+            if (voicesLoaded) {
+                leerCuento();
+                document.getElementById('cargando').style.display = 'none';
+            } else {
+                alert("Las voces aún no están disponibles. Por favor, intente nuevamente.");
+                document.getElementById('cargando').style.display = 'none';
+            }
+        }, 1000);
+    } else {
+        leerCuento();
+    }
+});
+
+document.getElementById('btn-detener').addEventListener('click', detenerLectura);
+document.getElementById('btn-siguiente').addEventListener('click', siguienteCuento);
+document.getElementById('btn-anterior').addEventListener('click', anteriorCuento);
+
+function mostrarCuentoActual() {
+    let historia = cuentos[indice];
+    let contenidoHTML = `
+        <h3>${historia.titulo}</h3>
+        ${historia.imagen ? `<img src="${historia.imagen}" alt="${historia.titulo}" class="imagen-cuento">` : ''}
+        <p>${historia.texto}</p>
+        ${historia.info ? `<p class="info-adicional">${historia.info}</p>` : ''}
+    `;
+    document.getElementById("cuento").innerHTML = contenidoHTML;
+    
+    // Actualizar estado de los botones
+    document.getElementById("btn-anterior").disabled = indice === 0;
+    document.getElementById("btn-siguiente").disabled = indice === cuentos.length - 1;
+}
+
+function leerCuento() {
+    detenerLectura(); // Detener cualquier lectura previa
+    let texto = cuentos[indice].titulo + ". " + cuentos[indice].texto;
+    if (cuentos[indice].info) {
+        texto += ". " + cuentos[indice].info;
+    }
+    
+    speech = new SpeechSynthesisUtterance(texto);
+    speech.lang = "es-ES";
+    speech.rate = 0.9;
+    speech.pitch = 0.95;
+    
+    if (window.speechSynthesis) {
+        const voices = window.speechSynthesis.getVoices();
+        const vozPreferida = voices.find(voice => 
+            voice.lang === "es-ES" || voice.lang.startsWith("es-"));
+        
+        if (vozPreferida) {
+            speech.voice = vozPreferida;
+        } else if (voices.length > 0) {
+            // Usar la primera voz disponible si no hay una en español
+            speech.voice = voices[0];
+        }
+        
+        window.speechSynthesis.speak(speech);
+    }
+}
+
+function detenerLectura() {
+    if (window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+    }
+}
+
+function siguienteCuento() {
+    if (indice < cuentos.length - 1) {
+        indice++;
+        mostrarCuentoActual();
+        detenerLectura();
+    }
+}
+
+function anteriorCuento() {
+    if (indice > 0) {
+        indice--;
+        mostrarCuentoActual();
+        detenerLectura();
+    }
+}
+
+// Inicializar la aplicación
+document.addEventListener('DOMContentLoaded', function() {
+    // Inicializar los controles de audio
+    initAudioPlayers();
+    
+    // Mostrar el primer cuento (aunque esté oculto)
+    mostrarCuentoActual();
+    
+    // Ocultar el contenido del cuento inicialmente
+    document.getElementById('contenido-cuento').style.display = 'none';
+    document.getElementById('cargando').style.display = 'none';
+});
+</script>
+</body>
+</html>

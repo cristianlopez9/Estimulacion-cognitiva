@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!-- Declaración del tipo de documento HTML5 -->
+<html lang="es">
+    <!-- Etiqueta raíz del documento, especifica que el idioma es español -->
+
+<head>
+     <!-- Cabecera del documento - contiene metadatos y enlaces a recursos -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Viewport para diseño responsive - adapta el contenido al ancho del dispositivo -->
+    <title>Atención para pacientes de 14 a 17 años</title>
+     <!-- Título de la página que aparece en la pestaña del navegador -->
+    <style>
+         /* Inicio de estilos CSS internos */
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f8ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .menu-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            position: relative;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .menu-item {
+            background: #4682b4;
+            color: rgb(8, 7, 7);
+            padding: 20px 10px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .menu-item:hover {
+            background: #5f9ea0;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .age-range {
+            margin: 15px 0;
+            font-style: italic;
+            color: #696969;
+            font-size: 18px;
+        }
+        
+        .back-button {
+            background: #e74c3c;
+            color: rgb(13, 13, 13);
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background 0.3s;
+            display: inline-block;
+            margin-top: 15px;
+        }
+        
+        .back-button:hover {
+            background: #c0392b;
+        }
+        
+        @media (max-width: 400px) {
+            /* Media query para dispositivos muy pequeños */
+            .menu-grid {
+                grid-template-columns: 1fr; /* Una sola columna */
+            }
+            
+            h1 {
+                font-size: 20px; /* Tamaño de fuente más pequeño */
+
+            }
+        }
+    </style>
+    <!-- Fin de los estilos CSS -->
+</head>
+<body>
+    <div class="menu-container">
+        <h1>14 17 años</h1>
+        <!-- Título principal -->
+        <!-- NOTA: Sería mejor "14-17 años" con guión para mejor legibilidad -->
+        
+        <div class="menu-grid">
+             <!-- Grid que contiene los elementos del menú -->
+          <button onclick="window.history.back()" class="back-button">Estimulacion cognitiva</button>
+           <!-- Enlace a página de atencion 14 17 años -->
+          <a href="atencion 14 17 años.html" class="menu-item">Atención</a>
+            <!-- Enlace a página de memoria 14 17 años -->
+          <a href="Memoria de 14 a 17 años.html" class="menu-item">Memoria</a>
+            <!-- Enlace a página de audititiva 14 17 años -->
+          <a href="auditiva 14 17 años.html" class="menu-item">Auditiva</a>
+           <!-- Enlace a página de visula 14 17 años -->
+          <a href="Juegos de Visual 14 17 años.html" class="menu-item">Visual</a>
+        </div>
+        <!-- Indicador del rango de edad del paciente -->
+        <div class="age-range">PACIENTE 14 - 17 AÑOS</div>
+        
+  
+    </div>
+</body>
+</html>

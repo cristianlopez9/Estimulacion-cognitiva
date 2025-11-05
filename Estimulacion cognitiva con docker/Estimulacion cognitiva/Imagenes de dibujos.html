@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Actividad de Dibujos Interactiva</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    h1 {
+      color: #2c3e50;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .instrucciones {
+      background-color: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 30px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .activity-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+    .grid-container {
+      flex: 1;
+      min-width: 400px;
+      position: relative;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      max-width: 800px;
+      height: 640px;
+      margin: 0 auto;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      background-color: white;
+      position: relative;
+    }
+    td {
+      border: 2px solid #ddd;
+      text-align: center;
+      vertical-align: middle;
+      position: relative;
+      width: 20%;
+      height: 160px;
+      overflow: hidden;
+    }
+    .table-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: auto;
+      z-index: 2;
+    }
+    .celda-img {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      max-width: 85%;
+      max-height: 85%;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .drawing-area {
+      flex: 1;
+      min-width: 300px;
+      position: relative;
+      height: 640px;
+      border: 1px solid #ccc;
+      background-color: white;
+      overflow: hidden;
+    }
+    #free-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .pencil {
+      position: absolute;
+      width: 100px;
+      height: 15px;
+      transform: rotate(-30deg);
+      cursor: grab;
+      z-index: 100;
+    }
+    .pencil-body {
+      position: absolute;
+      width: 70%;
+      height: 100%;
+      background: linear-gradient(90deg, #f9ca24, #f0932b);
+      border-radius: 3px;
+      left: 15%;
+    }
+    .pencil-tip {
+      position: absolute;
+      width: 0;
+      height: 0;
+      border-left: 10px solid #2c3e50;
+      border-top: 7.5px solid transparent;
+      border-bottom: 7.5px solid transparent;
+      right: 15%;
+      top: 0;
+    }
+    .pencil-eraser {
+      position: absolute;
+      width: 10%;
+      height: 100%;
+      background-color: #eb4d4b;
+      border-radius: 3px 0 0 3px;
+      left: 5%;
+    }
+    .pencil-eraser-collar {
+      position: absolute;
+      width: 2%;
+      height: 100%;
+      background-color: #7f8c8d;
+      left: 15%;
+    }
+    .wood-line {
+      position: absolute;
+      height: 100%;
+      width: 1px;
+      background-color: rgba(0, 0, 0, 0.2);
+      left: 30%;
+    }
+    .wood-line:nth-child(2) { left: 50%; }
+    .wood-line:nth-child(3) { left: 70%; }
+    .controls {
+      margin: 10px 0;
+      padding: 10px;
+      background-color: #eee;
+      border-radius: 5px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    button {
+      padding: 8px 15px;
+      cursor: pointer;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 4px;
+    }
+    button:hover {
+      background-color: #2980b9;
+    }
+    label {
+      margin-right: 5px;
+    }
+    .superior-izq { background-color: #d5f5e3; }
+    .superior-der { background-color: #d5f5e3; }
+    .inferior-izq { background-color: #fef9e7; }
+    .inferior-der { background-color: #fef9e7; }
+    .element-label {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      font-size: 12px;
+      color: #7f8c8d;
+      z-index: 3;
+    }
+    .nota {
+      font-size: 0.9em;
+      color: #7f8c8d;
+      text-align: center;
+      margin-top: 30px;
+      padding: 10px;
+    }
+    
+    /* Nuevos estilos para el sistema de puntuación */
+    .score-container {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      background-color: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .timer, .score-display {
+      font-size: 1.2em;
+      font-weight: bold;
+      padding: 10px 20px;
+      border-radius: 5px;
+      background-color: #f8f9fa;
+    }
+    .timer {
+      color: #e74c3c;
+    }
+    .score-display {
+      color: #2c3e50;
+    }
+    .results-container {
+      display: none;
+      margin-top: 30px;
+      background-color: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .results-container h2 {
+      color: #2c3e50;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .results-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px;
+      background-color: #f8f9fa;
+      border-radius: 5px;
+    }
+    .stat-label {
+      font-weight: bold;
+    }
+    .chart-container {
+      width: 100%;
+      height: 300px;
+    }
+    .final-score {
+      text-align: center;
+      font-size: 1.5em;
+      margin-top: 20px;
+      padding: 15px;
+      background-color: #e8f4fc;
+      border-radius: 10px;
+      color: #2980b9;
+    }
+    .restart-btn {
+      display: block;
+      margin: 20px auto;
+      padding: 10px 25px;
+      background-color: #27ae60;
+      font-size: 1.1em;
+    }
+    .restart-btn:hover {
+      background-color: #219653;
+    }
+  </style>
+</head>
+<body>
+  <h1>Atención - Actividad de Dibujos Interactiva</h1>
+<button onclick="window.history.back()" class="back-button">volver menu</button>
+  <div class="score-container">
+    <div class="timer" id="timer">Tiempo: 10:00</div>
+    <div class="score-display" id="score-display">Puntuación: 0/10</div>
+  </div>
+
+  <div class="instrucciones">
+    <h2>Instrucciones:</h2>
+    <ol>
+      <li>Dibuja una casa a la izquierda del tambor</li>
+      <li>Dibuja una luna encima de la casa</li>
+      <li>Dibuja un coche a la derecha del balón</li>
+      <li>Dibuja una mesa debajo del balón</li>
+      <li>Dibuja un barco debajo del lápiz</li>
+      <li>Dibuja un pez a la izquierda del barco</li>
+      <li>Dibuja una mariposa debajo de la casa</li>
+      <li>Dibuja un caracol a la derecha del coche</li>
+      <li>Dibuja una cometa en la esquina superior izquierda</li>
+      <li>Colorea cometa y caracol de verde, mariposa y barco de amarillo</li>
+    </ol>
+  </div>
+
+  <div class="controls">
+    <button id="clear-table-btn">Borrar Tabla</button>
+    <button id="clear-free-btn">Borrar Área Libre</button>
+    <label for="color-picker">Color: </label>
+    <input type="color" id="color-picker" value="#000000">
+    <label for="size-slider">Tamaño: </label>
+    <input type="range" id="size-slider" min="1" max="20" value="3">
+    <button id="evaluate-btn">Evaluar Dibujos</button>
+  </div>
+
+  <div class="activity-container">
+    <div class="grid-container">
+      <table id="drawing-table">
+        <!-- Fila 1 -->
+        <tr>
+          <td class="superior-izq" data-cell="f1-c1"><div class="element-label"></div><canvas class="table-canvas" data-cell="f1-c1"></canvas></td>
+          <td data-cell="f1-c2"><div class="element-label"></div><canvas class="table-canvas" data-cell="f1-c2"></canvas></td>
+          <td data-cell="f1-c3">
+            <div class="element-label">Balón</div>
+            <img src="https://imgs.search.brave.com/6wOha9yKJ2zWClDXs0qLw_1rPvMirylTKd0b4gDQiJ0/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pOC5h/bXBsaWVuY2UubmV0/L3QvanBsL2pkZXNf/cHJvZHVjdF9saXN0/P3BsdT1qZF83MjEy/MDlfYWwmcWx0PTky/Jnc9MzYzJmg9MzYz/JnY9MSZmbXQ9YXV0/bw" alt="Balón" class="celda-img">
+            <canvas class="table-canvas" data-cell="f1-c3"></canvas>
+          </td>
+          <td data-cell="f1-c4"><div class="element-label"></div><canvas class="table-canvas" data-cell="f1-c4"></canvas></td>
+          <td class="superior-der" data-cell="f1-c5"><div class="element-label"></div><canvas class="table-canvas" data-cell="f1-c5"></canvas></td>
+        </tr>
+        <!-- Fila 2 -->
+        <tr>
+          <td data-cell="f2-c1"><div class="element-label"></div><canvas class="table-canvas" data-cell="f2-c1"></canvas></td>
+          <td data-cell="f2-c2"><div class="element-label"></div><canvas class="table-canvas" data-cell="f2-c2"></canvas></td>
+          <td data-cell="f2-c3"><div class="element-label"></div><canvas class="table-canvas" data-cell="f2-c3"></canvas></td>
+          <td data-cell="f2-c4"><div class="element-label"></div><canvas class="table-canvas" data-cell="f2-c4"></canvas></td>
+          <td data-cell="f2-c5"><div class="element-label"></div><canvas class="table-canvas" data-cell="f2-c5"></canvas></td>
+        </tr>
+        <!-- Fila 3 -->
+        <tr>
+          <td class="inferior-izq" data-cell="f3-c1"><div class="element-label"></div><canvas class="table-canvas" data-cell="f3-c1"></canvas></td>
+          <td data-cell="f3-c2">
+            <div class="element-label">Tambor</div>
+            <img src="https://imgs.search.brave.com/nRsI4EP2VZeKEZ8AwIfp6X1NDKt6FBvc0QjAU1nd5Qg/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90aHVt/YnMuZHJlYW1zdGlt/ZS5jb20vYi90YW1i/b3ItYWlzbGFkby0z/MzQyMjM4My5qcGc" alt="Tambor" class="celda-img">
+            <canvas class="table-canvas" data-cell="f3-c2"></canvas>
+          </td>
+          <td data-cell="f3-c3"><div class="element-label"></div><canvas class="table-canvas" data-cell="f3-c3"></canvas></td>
+          <td data-cell="f3-c4"><div class="element-label"></div><canvas class="table-canvas" data-cell="f3-c4"></canvas></td>
+          <td class="inferior-der" data-cell="f3-c5">
+            <div class="element-label">Lápiz</div>
+            <img src="https://imgs.search.brave.com/kyTquIgxh9-sk3DV5uNdlAKDGvYCm1S5WR4uW4DEEYo/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90NC5m/dGNkbi5uZXQvanBn/LzAwLzE2LzI3Lzkz/LzM2MF9GXzE2Mjc5/Mzc4X1p4dDlWOHRS/RmRuWDg4Qjd3UmQy/MjI0MlZmR2JScGFx/LmpwZw" alt="Lápiz" class="celda-img">
+            <canvas class="table-canvas" data-cell="f3-c5"></canvas>
+          </td>
+        </tr>
+        <!-- Fila 4 -->
+        <tr>
+          <td data-cell="f4-c1"><div class="element-label"></div><canvas class="table-canvas" data-cell="f4-c1"></canvas></td>
+          <td data-cell="f4-c2"><div class="element-label"></div><canvas class="table-canvas" data-cell="f4-c2"></canvas></td>
+          <td data-cell="f4-c3"><div class="element-label"></div><canvas class="table-canvas" data-cell="f4-c3"></canvas></td>
+          <td data-cell="f4-c4"><div class="element-label"></div><canvas class="table-canvas" data-cell="f4-c4"></canvas></td>
+          <td data-cell="f4-c5"><div class="element-label"></div><canvas class="table-canvas" data-cell="f4-c5"></canvas></td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="drawing-area">
+      <canvas id="free-canvas"></canvas>
+      <div class="pencil" id="draggable-pencil">
+        <div class="pencil-eraser"></div>
+        <div class="pencil-eraser-collar"></div>
+        <div class="pencil-body">
+          <div class="wood-line"></div>
+          <div class="wood-line"></div>
+          <div class="wood-line"></div>
+        </div>
+        <div class="pencil-tip"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nota">
+    <p><strong>Nota:</strong> Usa el lápiz para dibujar en las celdas o en el área libre. Las imágenes son solo de referencia y puedes dibujar encima.</p>
+  </div>
+
+  <div class="results-container" id="results-container">
+    <h2>Resultados de la Actividad</h2>
+    <div class="results-grid">
+      <div class="results-stats">
+        <div class="stat-item">
+          <span class="stat-label">Tiempo utilizado:</span>
+          <span id="time-used">00:00</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Aciertos:</span>
+          <span id="correct-answers">0/10</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Puntuación:</span>
+          <span id="final-score">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Velocidad (puntos/minuto):</span>
+          <span id="speed-score">0</span>
+        </div>
+      </div>
+      <div class="chart-container">
+        <canvas id="results-chart"></canvas>
+      </div>
+    </div>
+    <div class="final-score" id="final-score-message">
+      ¡Buen trabajo! Sigue practicando para mejorar tu puntuación.
+    </div>
+    <button class="restart-btn" id="restart-btn">Reiniciar Actividad</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const pencil = document.getElementById('draggable-pencil');
+      const colorPicker = document.getElementById('color-picker');
+      const sizeSlider = document.getElementById('size-slider');
+      const clearTableBtn = document.getElementById('clear-table-btn');
+      const clearFreeBtn = document.getElementById('clear-free-btn');
+      const evaluateBtn = document.getElementById('evaluate-btn');
+      const timerDisplay = document.getElementById('timer');
+      const scoreDisplay = document.getElementById('score-display');
+      const resultsContainer = document.getElementById('results-container');
+      const timeUsedDisplay = document.getElementById('time-used');
+      const correctAnswersDisplay = document.getElementById('correct-answers');
+      const finalScoreDisplay = document.getElementById('final-score');
+      const speedScoreDisplay = document.getElementById('speed-score');
+      const finalScoreMessage = document.getElementById('final-score-message');
+      const restartBtn = document.getElementById('restart-btn');
+
+      let isDrawing = false;
+      let currentColor = '#000000';
+      let currentSize = 3;
+      let currentCanvas = null;
+      let score = 0;
+      let startTime = null;
+      let elapsedTime = 0;
+      let timerInterval = null;
+      let totalTime = 600; // 10 minutos en segundos
+      let remainingTime = totalTime;
+      let activityCompleted = false;
+
+      const freeCanvas = document.getElementById('free-canvas');
+      const freeCtx = freeCanvas.getContext('2d');
+      freeCanvas.width = freeCanvas.offsetWidth;
+      freeCanvas.height = freeCanvas.offsetHeight;
+
+      const tableCanvases = document.querySelectorAll('.table-canvas');
+      const tableContexts = {};
+
+      tableCanvases.forEach(canvas => {
+        const ctx = canvas.getContext('2d');
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+        tableContexts[canvas.dataset.cell] = ctx;
+        canvas.style.pointerEvents = 'auto';
+      });
+
+      pencil.style.left = '50px';
+      pencil.style.top = '50px';
+
+      pencil.addEventListener('mousedown', function(e) {
+        if (e.button !== 0 || activityCompleted) return;
+        let shiftX = e.clientX - pencil.getBoundingClientRect().left;
+        let shiftY = e.clientY - pencil.getBoundingClientRect().top;
+        pencil.style.cursor = 'grabbing';
+
+        function moveAt(pageX, pageY) {
+          const container = document.querySelector('.activity-container');
+          const containerRect = container.getBoundingClientRect();
+          let newX = pageX - containerRect.left - shiftX;
+          let newY = pageY - containerRect.top - shiftY;
+          newX = Math.max(0, Math.min(newX, containerRect.width - pencil.offsetWidth));
+          newY = Math.max(0, Math.min(newY, containerRect.height - pencil.offsetHeight));
+          pencil.style.left = newX + 'px';
+          pencil.style.top = newY + 'px';
+        }
+
+        function onMouseMove(e) {
+          moveAt(e.clientX, e.clientY);
+        }
+
+        document.addEventListener('mousemove', onMouseMove);
+        pencil.onmouseup = function() {
+          document.removeEventListener('mousemove', onMouseMove);
+          pencil.style.cursor = 'grab';
+          pencil.onmouseup = null;
+        };
+      });
+
+      pencil.addEventListener('dragstart', () => false);
+
+      function setupCanvasDrawing(canvas, ctx) {
+        canvas.addEventListener('mousedown', function(e) {
+          if (activityCompleted) return;
+          isDrawing = true;
+          currentCanvas = ctx;
+          const rect = canvas.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.strokeStyle = currentColor;
+          ctx.lineWidth = currentSize;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+        });
+
+        canvas.addEventListener('mousemove', function(e) {
+          if (!isDrawing || currentCanvas !== ctx || activityCompleted) return;
+          const rect = canvas.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          ctx.lineTo(x, y);
+          ctx.stroke();
+        });
+
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+      }
+
+      function stopDrawing() {
+        isDrawing = false;
+        currentCanvas = null;
+      }
+
+      setupCanvasDrawing(freeCanvas, freeCtx);
+      tableCanvases.forEach(canvas => {
+        setupCanvasDrawing(canvas, tableContexts[canvas.dataset.cell]);
+      });
+
+      colorPicker.addEventListener('input', function() {
+        currentColor = this.value;
+      });
+
+      sizeSlider.addEventListener('input', function() {
+        currentSize = this.value;
+      });
+
+      clearTableBtn.addEventListener('click', function() {
+        if (activityCompleted) return;
+        tableCanvases.forEach(canvas => {
+          const ctx = tableContexts[canvas.dataset.cell];
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        });
+      });
+
+      clearFreeBtn.addEventListener('click', function() {
+        if (activityCompleted) return;
+        freeCtx.clearRect(0, 0, freeCanvas.width, freeCanvas.height);
+      });
+
+      // Sistema de puntuación y temporizador
+      function startTimer() {
+        startTime = new Date();
+        timerInterval = setInterval(updateTimer, 1000);
+      }
+
+      function updateTimer() {
+        elapsedTime++;
+        remainingTime = totalTime - elapsedTime;
+        
+        if (remainingTime <= 0) {
+          clearInterval(timerInterval);
+          remainingTime = 0;
+          finishActivity();
+        }
+        
+        const minutes = Math.floor(remainingTime / 60);
+        const seconds = remainingTime % 60;
+        timerDisplay.textContent = `Tiempo: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      }
+
+      function evaluateDrawings() {
+        // Esta función verificaría los dibujos en cada celda
+        // Por simplicidad, aquí simulamos una evaluación aleatoria
+        // En una implementación real, se usaría lógica de visión por computadora o verificación manual
+        
+        let correct = 0;
+        const cells = document.querySelectorAll('td[data-cell]');
+        
+        cells.forEach(cell => {
+          const canvas = cell.querySelector('.table-canvas');
+          const ctx = tableContexts[canvas.dataset.cell];
+          
+          // Simulamos verificación de dibujo (si hay trazos en el canvas)
+          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const hasDrawing = !imageData.data.every(channel => channel === 0);
+          
+          if (hasDrawing) {
+            // Asignamos puntos aleatoriamente para simular evaluación
+            if (Math.random() > 0.3) { // 70% de probabilidad de acierto
+              correct++;
+              cell.style.backgroundColor = '#d4edda'; // Verde claro para aciertos
+            } else {
+              cell.style.backgroundColor = '#f8d7da'; // Rojo claro para errores
+            }
+          }
+        });
+        
+        score = correct;
+        scoreDisplay.textContent = `Puntuación: ${score}/10`;
+        return score;
+      }
+
+      function finishActivity() {
+        clearInterval(timerInterval);
+        activityCompleted = true;
+        
+        // Evaluar dibujos
+        const finalScore = evaluateDrawings();
+        
+        // Calcular tiempo utilizado
+        const minutesUsed = Math.floor(elapsedTime / 60);
+        const secondsUsed = elapsedTime % 60;
+        const timeUsedStr = `${minutesUsed.toString().padStart(2, '0')}:${secondsUsed.toString().padStart(2, '0')}`;
+        
+        // Calcular velocidad (puntos por minuto)
+        const speedScore = elapsedTime > 0 ? Math.round((finalScore / elapsedTime) * 60) : 0;
+        
+        // Mostrar resultados
+        timeUsedDisplay.textContent = timeUsedStr;
+        correctAnswersDisplay.textContent = `${finalScore}/10`;
+        finalScoreDisplay.textContent = finalScore;
+        speedScoreDisplay.textContent = speedScore;
+        
+        // Mensaje según puntuación
+        if (finalScore >= 8) {
+          finalScoreMessage.textContent = '¡Excelente trabajo! Has completado la mayoría de las instrucciones correctamente.';
+          finalScoreMessage.style.backgroundColor = '#d4edda';
+          finalScoreMessage.style.color = '#155724';
+        } else if (finalScore >= 5) {
+          finalScoreMessage.textContent = '¡Buen trabajo! Has completado más de la mitad de las instrucciones.';
+          finalScoreMessage.style.backgroundColor = '#fff3cd';
+          finalScoreMessage.style.color = '#856404';
+        } else {
+          finalScoreMessage.textContent = 'Sigue practicando. Puedes mejorar con un poco más de esfuerzo.';
+          finalScoreMessage.style.backgroundColor = '#f8d7da';
+          finalScoreMessage.style.color = '#721c24';
+        }
+        
+        // Mostrar gráfica de resultados
+        renderResultsChart(finalScore, 10 - finalScore);
+        
+        // Mostrar contenedor de resultados
+        resultsContainer.style.display = 'block';
+        
+        // Desplazar hacia los resultados
+        resultsContainer.scrollIntoView({ behavior: 'smooth' });
+      }
+
+      function renderResultsChart(correct, incorrect) {
+        const ctx = document.getElementById('results-chart').getContext('2d');
+        
+        new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Aciertos', 'Errores'],
+            datasets: [{
+              data: [correct, incorrect],
+              backgroundColor: ['#28a745', '#dc3545'],
+              borderWidth: 1
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'bottom'
+              },
+              title: {
+                display: true,
+                text: 'Distribución de Aciertos'
+              }
+            }
+          }
+        });
+      }
+
+      evaluateBtn.addEventListener('click', function() {
+        if (!activityCompleted) {
+          finishActivity();
+        }
+      });
+
+      restartBtn.addEventListener('click', function() {
+        // Reiniciar todo el estado
+        clearInterval(timerInterval);
+        
+        // Limpiar todos los canvases
+        tableCanvases.forEach(canvas => {
+          const ctx = tableContexts[canvas.dataset.cell];
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        });
+        freeCtx.clearRect(0, 0, freeCanvas.width, freeCanvas.height);
+        
+        // Reiniciar variables
+        score = 0;
+        elapsedTime = 0;
+        remainingTime = totalTime;
+        activityCompleted = false;
+        
+        // Actualizar displays
+        scoreDisplay.textContent = `Puntuación: ${score}/10`;
+        timerDisplay.textContent = `Tiempo: 10:00`;
+        
+        // Ocultar resultados
+        resultsContainer.style.display = 'none';
+        
+        // Restablecer colores de celdas
+        const cells = document.querySelectorAll('td[data-cell]');
+        cells.forEach(cell => {
+          if (cell.classList.contains('superior-izq') || cell.classList.contains('superior-der')) {
+            cell.style.backgroundColor = '#d5f5e3';
+          } else if (cell.classList.contains('inferior-izq') || cell.classList.contains('inferior-der')) {
+            cell.style.backgroundColor = '#fef9e7';
+          } else {
+            cell.style.backgroundColor = '';
+          }
+        });
+        
+        // Reiniciar temporizador
+        startTimer();
+      });
+
+      // Iniciar temporizador al cargar la página
+      startTimer();
+    });
+  </script>
+</body>
+</html>

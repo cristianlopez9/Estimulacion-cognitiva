@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <!-- Configuración básica del documento -->
+<meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario de Login</title>
+    <!-- Importación de Font Awesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset de márgenes y padding para todos los elementos */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        }
+           /* Estilos para el cuerpo de la página */
+        body {
+            background: linear-gradient(135deg, #1c94c8, #33A8DB); /* Fondo con gradiente azul */
+            min-height: 100vh;/* Altura mínima de toda la ventana */
+           display: flex; /* Flexbox para centrar contenido */
+            justify-content: center; /* Centrado horizontal */
+            align-items: center;  /* Centrado vertical */
+            padding: 20px;  /* Espaciado interno */
+        }
+         /* Contenedor principal del formulario */
+        .container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);  /* Sombra exterior */
+            width: 100%; /* Ancho completo */
+            max-width: 400px;  /* Ancho máximo */
+            overflow: hidden; /* Oculta contenido que se salga */
+        }
+         /* Cabecera del formulario */
+        .header {
+            background-color: #33A8DB;  /* Color de fondo azul */
+            color: white; /* Texto blanco */
+            text-align: center;
+            padding: 20px; /* Espaciado interno */
+            font-size: 24px;  /* Tamaño de fuente */
+            font-weight: bold; /* Texto en negrita */
+        }
+         /* Contenedor del formulario */
+        .form-container {
+            padding: 25px;
+        }
+/* Estilos para mensajes de error */
+        #message-container .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+ /* Estilos para mensajes de éxito */
+        #message-container .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+          /* Contenedor de la imagen de usuario */
+        .user-image {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+         /* Estilos para la imagen de usuario */
+        .user-image img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid #33A8DB;
+            object-fit: cover;
+        }
+         /* Grupo de campos de entrada */
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+         /* Etiquetas de los campos */
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #353A46;
+            font-size: 16px;
+        }
+         /* Iconos dentro de los campos */
+        .input-group i {
+            position: absolute;
+            left: 12px;
+            top: 38px;
+            color: #1c94c8;
+        }
+           /* Campos de entrada */
+        .input-group input {
+            width: 100%;
+            padding: 12px 12px 12px 40px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+           /* Efecto al enfocar un campo */
+        .input-group input:focus {
+            border-color: #1c94c8;
+            outline: none;
+        }
+        /* Estilos del botón */
+        .btn {
+            background-color: #1c94c8;
+            color: white;
+            border: none;
+            padding: 14px;
+            width: 100%;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+         /* Efecto hover del botón */
+        .btn:hover {
+            background-color: #167ba3;
+        }
+        /* Contenedor de enlaces */
+        .links {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+         /* Estilos de enlaces */
+        .links a {
+            color: #1c94c8;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+        /* Efecto hover en enlaces */
+        .links a:hover {
+            color: #167ba3;
+            text-decoration: underline;
+        }
+         /* Pie del formulario */
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+         /* Media query para dispositivos móviles */
+        @media (max-width: 480px) {
+            .container {
+                max-width: 100%;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Contenedor principal -->
+    <div class="container">
+         <!-- Cabecera con título -->
+        <div class="header">
+            <span>Iniciar Sesión</span>
+        </div>
+          <!-- Contenedor del formulario -->
+        <div class="form-container">
+           
+              <!-- Contenedor para mensajes de error/éxito -->
+            <div id="message-container"></div>
+
+  <!-- Imagen de usuario -->
+            <div class="user-image">
+                <img src="user.jpg" alt="Usuario">
+            </div>
+             <!-- Formulario de login -->
+            <form method="post" action="login.php">
+                 <!-- Campo de usuario --> 
+                <div class="input-group">
+                    <label for="usuario">Usuario</label>
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="usuario" name="txtusuario" placeholder="Ingresa tu usuario" required>
+                </div>
+                 <!-- Campo de contraseña -->
+                <div class="input-group">
+                    <label for="password">Contraseña</label>
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password" name="txtpassword" placeholder="Ingresa tu contraseña" required>
+                </div>
+                  <!-- Botón de envío -->
+                <button type="submit" class="btn">
+                    <i class="fas fa-sign-in-alt"></i> Ingresar
+                </button>
+            </form>
+            
+            <div class="links">
+                <a href="index.html" style="margin: 0 auto;"><i class="fas fa-user-plus"></i> Crear una nueva cuenta</a>
+            </div>
+             <!-- Enlaces adicionales -->
+            <div class="footer">
+               
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Script para mostrar mensajes de error o éxito desde la URL
+        document.addEventListener('DOMContentLoaded', function() {
+            const messageContainer = document.getElementById('message-container');
+            if (!messageContainer) return;
+
+            const params = new URLSearchParams(window.location.search);
+            let message = '';
+            let messageClass = '';
+
+            if (params.has('error')) {
+                messageClass = 'error';
+                switch (params.get('error')) {
+                    case 'campos_vacios':
+                        message = 'Por favor, completa todos los campos.';
+                        break;
+                    case 'credenciales_invalidas':
+                        message = 'Usuario o contraseña incorrectos.';
+                        break;
+                    default:
+                        message = 'Ha ocurrido un error inesperado.';
+                        break;
+                }
+            } else if (params.has('success')) {
+                messageClass = 'success';
+                switch (params.get('success')) {
+                    case 'reseteo_exitoso':
+                        message = 'Tu contraseña ha sido actualizada. Ya puedes iniciar sesión.';
+                        break;
+                }
+            }
+
+            if (message) {
+                messageContainer.innerHTML = `<div class="${messageClass}">${message}</div>`;
+            }
+        });
+    </script>
+</body>
+</html>

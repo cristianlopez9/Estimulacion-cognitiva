@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memoria Animal 🐾</title>
+    <style>
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --dark: #292F36;
+            --light: #F7FFF7;
+            --accent: #FFE66D;
+        }
+        
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--dark);
+        }
+        
+        h1 {
+            color: var(--light);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            width: 440px;
+            margin-bottom: 20px;
+            background: rgba(255,255,255,0.8);
+            padding: 10px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .memory-game {
+            display: grid;
+            grid-template-columns: repeat(4, 100px);
+            gap: 15px;
+            perspective: 1000px;
+        }
+        
+        .card {
+            width: 100px;
+            height: 100px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: all 0.5s ease;
+            cursor: pointer;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+        }
+        
+        .card-front {
+            background: var(--light);
+            transform: rotateY(180deg);
+        }
+        
+        .card-back {
+            background: var(--accent);
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="%23FF6B6B" d="M30,10 Q50,0 70,10 Q90,20 90,40 Q90,60 70,70 Q50,80 30,70 Q10,60 10,40 Q10,20 30,10 Z"/></svg>');
+            background-size: 60%;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+        
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .card.matched {
+            transform: rotateY(180deg);
+            cursor: default;
+            box-shadow: 0 0 15px var(--secondary);
+        }
+        
+        .card.matched .card-front {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin-top: 20px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+        
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: var(--accent);
+            opacity: 0;
+            animation: confetti-fall 3s ease-in-out forwards;
+        }
+        
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(1000px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Nuevos estilos para el sistema de puntuación */
+        .timer {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--dark);
+            background: var(--accent);
+            padding: 5px 15px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .results-container {
+            display: none;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            width: 80%;
+            max-width: 600px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .results-container h2 {
+            color: var(--primary);
+            text-align: center;
+            margin-top: 0;
+        }
+        
+        .results-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+        
+        .stat-box {
+            text-align: center;
+            padding: 10px;
+            background: var(--light);
+            border-radius: 10px;
+            min-width: 100px;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .chart-container {
+            width: 100%;
+            height: 200px;
+            position: relative;
+            margin: 20px 0;
+        }
+        
+        .history-container {
+            display: none;
+            margin-top: 30px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            width: 80%;
+            max-width: 600px;
+        }
+        
+        .history-container h2 {
+            color: var(--primary);
+            text-align: center;
+        }
+        
+        #historyChart {
+            width: 100%;
+            height: 200px;
+        }
+    </style>
+</head>
+<body>
+    <button onclick="window.history.back()" class="back-button">volver menu</button>
+    <h1>🐾 Memoria Animal 🐾</h1>
+    
+    <div class="timer" id="timer">Tiempo: 02:00</div>
+    
+    <div class="game-info">
+        <div>Intentos: <span id="attempts">0</span></div>
+        <div>Pares encontrados: <span id="matches">0</span>/8</div>
+        <div>Puntuación: <span id="score">0</span></div>
+    </div>
+    
+    <div class="memory-game" id="game"></div>
+    
+    <button id="reset-btn">Reiniciar Juego</button>
+    
+    <div class="results-container" id="results">
+        <h2>¡Juego Terminado!</h2>
+        <div class="results-stats">
+            <div class="stat-box">
+                <div class="stat-label">Puntuación</div>
+                <div class="stat-value" id="final-score">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Tiempo</div>
+                <div class="stat-value" id="final-time">0s</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Aciertos</div>
+                <div class="stat-value" id="final-matches">0/8</div>
+            </div>
+        </div>
+        <div class="chart-container">
+            <canvas id="scoreChart"></canvas>
+        </div>
+    </div>
+    
+    <div class="history-container" id="historyContainer">
+        <h2>Historial de Partidas</h2>
+        <canvas id="historyChart"></canvas>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Emojis de animales más expresivos
+        const symbols = ['🦊', '🐻', '🐼', '🦁', '🐮', '🐨', '🐯', '🐸'];
+        let cards = [...symbols, ...symbols];
+        
+        // Variables de estado del juego
+        let hasFlippedCard = false;
+        let lockBoard = false;
+        let firstCard, secondCard;
+        let matchedPairs = 0;
+        let attempts = 0;
+        let score = 0;
+        let timeLeft = 120; // 2 minutos en segundos
+        let timerInterval;
+        let gameActive = false;
+        let gameHistory = [];
+        
+        // Elementos del DOM
+        const game = document.getElementById('game');
+        const attemptsDisplay = document.getElementById('attempts');
+        const matchesDisplay = document.getElementById('matches');
+        const scoreDisplay = document.getElementById('score');
+        const resetBtn = document.getElementById('reset-btn');
+        const timerDisplay = document.getElementById('timer');
+        const resultsContainer = document.getElementById('results');
+        const finalScoreDisplay = document.getElementById('final-score');
+        const finalTimeDisplay = document.getElementById('final-time');
+        const finalMatchesDisplay = document.getElementById('final-matches');
+        const historyContainer = document.getElementById('historyContainer');
+        
+        // Inicializar el juego
+        initGame();
+        
+        function initGame() {
+            // Resetear estadísticas
+            matchedPairs = 0;
+            attempts = 0;
+            score = 0;
+            timeLeft = 120;
+            updateStats();
+            
+            // Detener temporizador anterior si existe
+            clearInterval(timerInterval);
+            updateTimerDisplay();
+            
+            // Ocultar resultados
+            resultsContainer.style.display = 'none';
+            
+            // Barajar cartas
+            shuffleCards();
+            
+            // Limpiar tablero
+            game.innerHTML = '';
+            
+            // Crear cartas
+            cards.forEach((symbol, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.symbol = symbol;
+                
+                const cardFront = document.createElement('div');
+                cardFront.className = 'card-face card-front';
+                cardFront.textContent = symbol;
+                
+                const cardBack = document.createElement('div');
+                cardBack.className = 'card-face card-back';
+                
+                card.appendChild(cardFront);
+                card.appendChild(cardBack);
+                card.addEventListener('click', flipCard);
+                game.appendChild(card);
+            });
+            
+            gameActive = false;
+        }
+        
+        function startGame() {
+            if (!gameActive) {
+                gameActive = true;
+                startTimer();
+            }
+        }
+        
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+        
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.textContent = `Tiempo: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Cambiar color cuando el tiempo sea crítico
+            if (timeLeft <= 30) {
+                timerDisplay.style.color = 'red';
+                timerDisplay.style.animation = 'pulse 1s infinite';
+            } else {
+                timerDisplay.style.color = 'var(--dark)';
+                timerDisplay.style.animation = 'none';
+            }
+        }
+        
+        function shuffleCards() {
+            // Algoritmo de Fisher-Yates para barajar
+            for (let i = cards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cards[i], cards[j]] = [cards[j], cards[i]];
+            }
+        }
+        
+        function flipCard() {
+            if (!gameActive) startGame();
+            if (lockBoard) return;
+            if (this === firstCard) return;
+            if (this.classList.contains('matched')) return;
+            
+            this.classList.add('flipped');
+            
+            if (!hasFlippedCard) {
+                // Primer clic
+                hasFlippedCard = true;
+                firstCard = this;
+                return;
+            }
+            
+            // Segundo clic
+            secondCard = this;
+            attempts++;
+            checkForMatch();
+        }
+        
+        function checkForMatch() {
+            const isMatch = firstCard.dataset.symbol === secondCard.dataset.symbol;
+            
+            if (isMatch) {
+                disableCards();
+                matchedPairs++;
+                
+                // Calcular puntuación por acierto (más puntos por encontrar pares rápido)
+                const matchScore = Math.max(100, 500 - (120 - timeLeft) * 2);
+                score += matchScore;
+                
+                updateStats();
+                checkGameOver();
+            } else {
+                // Penalización por error
+                score = Math.max(0, score - 50);
+                updateStats();
+                unflipCards();
+            }
+        }
+        
+        function disableCards() {
+            firstCard.classList.add('matched');
+            secondCard.classList.add('matched');
+            resetBoard();
+        }
+        
+        function unflipCards() {
+            lockBoard = true;
+            
+            setTimeout(() => {
+                firstCard.classList.remove('flipped');
+                secondCard.classList.remove('flipped');
+                resetBoard();
+            }, 1000);
+        }
+        
+        function resetBoard() {
+            [hasFlippedCard, lockBoard] = [false, false];
+            [firstCard, secondCard] = [null, null];
+        }
+        
+        function updateStats() {
+            attemptsDisplay.textContent = attempts;
+            matchesDisplay.textContent = matchedPairs;
+            scoreDisplay.textContent = score;
+        }
+        
+        function checkGameOver() {
+            if (matchedPairs === symbols.length) {
+                // Bonus por terminar rápido
+                const timeBonus = timeLeft * 10;
+                score += timeBonus;
+                updateStats();
+                
+                endGame();
+            }
+        }
+        
+        function endGame() {
+            clearInterval(timerInterval);
+            gameActive = false;
+            
+            // Guardar resultados en el historial
+            const gameResult = {
+                score: score,
+                time: 120 - timeLeft,
+                matches: matchedPairs,
+                attempts: attempts,
+                date: new Date().toLocaleString()
+            };
+            
+            gameHistory.push(gameResult);
+            localStorage.setItem('memoryGameHistory', JSON.stringify(gameHistory));
+            
+            // Mostrar resultados
+            showResults(gameResult);
+            
+            // Mostrar historial si hay suficientes partidas
+            if (gameHistory.length > 1) {
+                showHistoryChart();
+            }
+        }
+        
+        function showResults(result) {
+            finalScoreDisplay.textContent = result.score;
+            finalTimeDisplay.textContent = `${result.time}s`;
+            finalMatchesDisplay.textContent = `${result.matches}/8`;
+            
+            // Crear gráfica de resultados
+            createScoreChart(result);
+            
+            resultsContainer.style.display = 'block';
+        }
+        
+        function createScoreChart(result) {
+            const ctx = document.getElementById('scoreChart').getContext('2d');
+            
+            // Destruir gráfica anterior si existe
+            if (window.scoreChartInstance) {
+                window.scoreChartInstance.destroy();
+            }
+            
+            window.scoreChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Puntuación', 'Tiempo (s)', 'Aciertos', 'Intentos'],
+                    datasets: [{
+                        label: 'Resultados de la Partida',
+                        data: [result.score, result.time, result.matches, result.attempts],
+                        backgroundColor: [
+                            'rgba(255, 107, 107, 0.7)',
+                            'rgba(78, 205, 196, 0.7)',
+                            'rgba(255, 230, 109, 0.7)',
+                            'rgba(255, 159, 243, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgb(255, 107, 107)',
+                            'rgb(78, 205, 196)',
+                            'rgb(255, 230, 109)',
+                            'rgb(255, 159, 243)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+        
+        function showHistoryChart() {
+            historyContainer.style.display = 'block';
+            const ctx = document.getElementById('historyChart').getContext('2d');
+            
+            // Destruir gráfica anterior si existe
+            if (window.historyChartInstance) {
+                window.historyChartInstance.destroy();
+            }
+            
+            // Preparar datos para la gráfica
+            const labels = gameHistory.map((game, index) => `Partida ${index + 1}`);
+            const scores = gameHistory.map(game => game.score);
+            const times = gameHistory.map(game => game.time);
+            
+            window.historyChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Puntuación',
+                            data: scores,
+                            borderColor: 'rgb(255, 107, 107)',
+                            backgroundColor: 'rgba(255, 107, 107, 0.2)',
+                            yAxisID: 'y',
+                            tension: 0.3,
+                            fill: true
+                        },
+                        {
+                            label: 'Tiempo (s)',
+                            data: times,
+                            borderColor: 'rgb(78, 205, 196)',
+                            backgroundColor: 'rgba(78, 205, 196, 0.2)',
+                            yAxisID: 'y1',
+                            tension: 0.3,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Puntuación'
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Tiempo (s)'
+                            },
+                            grid: {
+                                drawOnChartArea: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function createConfetti() {
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = `${Math.random() * 100}vw`;
+                confetti.style.backgroundColor = getRandomColor();
+                confetti.style.animationDuration = `${Math.random() * 2 + 2}s`;
+                document.body.appendChild(confetti);
+                
+                // Eliminar después de la animación
+                setTimeout(() => {
+                    confetti.remove();
+                }, 3000);
+            }
+        }
+        
+        function getRandomColor() {
+            const colors = ['#FF6B6B', '#4ECDC4', '#FFE66D', '#FF9FF3', '#FECA57'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+        
+        // Cargar historial desde localStorage al iniciar
+        const savedHistory = localStorage.getItem('memoryGameHistory');
+        if (savedHistory) {
+            gameHistory = JSON.parse(savedHistory);
+            if (gameHistory.length > 0) {
+                historyContainer.style.display = 'block';
+                showHistoryChart();
+            }
+        }
+        
+        // Evento para reiniciar el juego
+        resetBtn.addEventListener('click', initGame);
+        
+        // Añadir animación de pulso para el temporizador
+        document.styleSheets[0].insertRule(`
+            @keyframes pulse {
+                0% { opacity: 1; }
+                50% { opacity: 0.5; }
+                100% { opacity: 1; }
+            }
+        `, 0);
+    </script>
+</body>
+</html>
